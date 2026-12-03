@@ -35,25 +35,40 @@ require "stringio"
 require "tmpdir"
 require "lutaml/model"
 
-# The XML engine behind lutaml-model, chosen by what actually loads on
-# this machine: leptris (pure-C99, precompiled everywhere) when its
-# library loads, then nokogiri if present, then REXML (stdlib). The
-# probe is load-bearing: leptris's precompiled linux builds need
+# The XML engine behind lutaml-model: leptris (pure-C99, precompiled
+# everywhere) when its library loads AND the bundled lutaml-model knows it,
+# then nokogiri if present, then REXML (stdlib). Both probes are
+# load-bearing. The library probe: leptris's precompiled linux builds need
 # glibc >= 2.34, and forcing the adapter on an older glibc would crash
-# every boot — e.g. inside the rake-compiler-dock cross builds.
-xml_adapter = begin
-  require "leptris"
-  :leptris
+# every boot — e.g. inside the rake-compiler-dock cross builds. The
+# acceptance probe: the leptris adapter exists in lutaml-model only since
+# 0.8.158, and a bundle may legally hold an older one (any 0.8.x satisfies
+# fontisan; a rubyzip 2.3 pin elsewhere resolves lutaml-model to 0.8.14),
+# where lutaml-model raises at configure time and took every boot down.
+loadable = lambda do |library|
+  require library
+  true
 rescue LoadError
-  begin
-    require "nokogiri"
-    :nokogiri
-  rescue LoadError
-    :rexml
-  end
+  false
 end
-Lutaml::Model::Config.configure do |config|
-  config.xml_adapter_type = xml_adapter
+
+accepted = lambda do |adapter|
+  Lutaml::Model::Config.configure do |config|
+    config.xml_adapter_type = adapter
+  end
+  true
+rescue ArgumentError
+  false
+end
+
+# [adapter, library to probe]; rexml is stdlib, so there is nothing to probe.
+xml_adapter = [[:leptris, "leptris"], [:nokogiri, "nokogiri"], [:rexml, nil]].find do |adapter, library|
+  (library.nil? || loadable.call(library)) && accepted.call(adapter)
+end
+
+unless xml_adapter
+  # Nothing was accepted: let lutaml-model's own error surface.
+  Lutaml::Model::Config.configure { |config| config.xml_adapter_type = :rexml }
 end
 
 module Fontisan
