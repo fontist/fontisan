@@ -8,7 +8,7 @@ module Fontisan
     # extracted from various font tables (name, head, OS/2, etc.)
     #
     # This model provides a unified interface for accessing font information
-    # and supports serialization to YAML and JSON formats through lutaml-model.
+    # and supports serialization to YAML and JSON formats through lutaml.
     class FontInfo < Lutaml::Model::Serializable
       attribute :font_format, :string
       attribute :is_variable, Lutaml::Model::Type::Boolean

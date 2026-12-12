@@ -35,7 +35,7 @@ module Fontisan
       # This method must be implemented by subclasses.
       #
       # @raise [NotImplementedError] if not implemented by subclass
-      # @return [Models::*] Command-specific result as lutaml-model object
+      # @return [Models::*] Command-specific result as lutaml object
       def run
         raise NotImplementedError, "Subclasses must implement the run method"
       end

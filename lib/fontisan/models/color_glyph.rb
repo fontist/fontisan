@@ -10,7 +10,7 @@ module Fontisan
     # multiple layers that are rendered in order to create the final
     # multi-colored glyph.
     #
-    # This model uses lutaml-model for structured serialization to YAML/JSON/XML.
+    # This model uses lutaml for structured serialization to YAML/JSON/XML.
     #
     # @example Creating a color glyph
     #   glyph = ColorGlyph.new

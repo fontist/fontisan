@@ -10,7 +10,7 @@ module Fontisan
     # an array of RGBA colors in hex format that can be referenced by
     # COLR layer palette indices.
     #
-    # This model uses lutaml-model for structured serialization to YAML/JSON/XML.
+    # This model uses lutaml for structured serialization to YAML/JSON/XML.
     #
     # @example Creating a color palette
     #   palette = ColorPalette.new

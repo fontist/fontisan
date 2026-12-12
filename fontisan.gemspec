@@ -54,7 +54,7 @@ Gem::Specification.new do |spec|
   # aarch64-mingw-ucrt), replacing the nokogiri native build.
   spec.add_dependency "leptris", "~> 1.9"
   spec.add_dependency "logger"
-  spec.add_dependency "lutaml-model", "~> 0.8"
+  spec.add_dependency "lutaml", "~> 0.12.0"
   spec.add_dependency "moxml", "~> 0.6"
   spec.add_dependency "rb_sys", "~> 0.9"
   spec.add_dependency "thor", "~> 1.3"

@@ -9,7 +9,7 @@ module Fontisan
     # Represents a single color layer in a COLR glyph. Each layer specifies
     # a glyph ID to render and the palette index for its color.
     #
-    # This model uses lutaml-model for structured serialization to YAML/JSON/XML.
+    # This model uses lutaml for structured serialization to YAML/JSON/XML.
     #
     # @example Creating a color layer
     #   layer = ColorLayer.new

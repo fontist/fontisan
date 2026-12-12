@@ -13,7 +13,7 @@ architecture, supporting extraction of information from OpenType, TrueType,
 and Adobe Type 1 fonts (OTF, TTF, OTC, TTC, dfont, PFB, PFA).
 
 The gem provides both a Ruby library API and a command-line interface, with
-structured output formats (YAML, JSON, text) via lutaml-model.
+structured output formats (YAML, JSON, text) via lutaml.
 
 Fontisan is designed to replace the following tools (see
 link:docs/FEATURE_PARITY.adoc[Feature Parity] for the full list and

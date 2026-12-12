@@ -9,7 +9,7 @@ module Fontisan
     # Represents a bitmap strike (size) from the CBLC table. Each strike contains
     # bitmap glyphs at a specific ppem (pixels per em) size.
     #
-    # This model uses lutaml-model for structured serialization to YAML/JSON/XML.
+    # This model uses lutaml for structured serialization to YAML/JSON/XML.
     #
     # @example Creating a bitmap strike
     #   strike = BitmapStrike.new

@@ -33,7 +33,7 @@ module Fontisan
     #
     # This model contains the SFNT version identifier, the number of tables,
     # and a collection of TableEntry objects representing each table in the font.
-    # It supports serialization to YAML and JSON formats through lutaml-model.
+    # It supports serialization to YAML and JSON formats through lutaml.
     class TableInfo < Lutaml::Model::Serializable
       attribute :sfnt_version, :string
       attribute :num_tables, :integer

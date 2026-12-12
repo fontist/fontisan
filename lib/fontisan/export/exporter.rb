@@ -70,7 +70,7 @@ module Fontisan
       # Export font and return as TTX XML string
       #
       # Uses model-based architecture with FontToTtx transformer
-      # and lutaml-model serialization.
+      # and lutaml serialization.
       #
       # @param options [Hash] Export options
       # @option options [Array<String>] :tables Specific tables to export
@@ -82,7 +82,7 @@ module Fontisan
         transformer = Transformers::FontToTtx.new(@font)
         ttx_model = transformer.transform(options)
 
-        # Let lutaml-model handle XML serialization
+        # Let lutaml handle XML serialization
         ttx_model.to_xml(
           pretty: options.fetch(:pretty, true),
           indent: options.fetch(:indent, 2),

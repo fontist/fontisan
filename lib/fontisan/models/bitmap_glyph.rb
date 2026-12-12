@@ -9,7 +9,7 @@ module Fontisan
     # Represents a bitmap glyph from the CBDT/CBLC tables. Each glyph contains
     # bitmap image data at a specific ppem size.
     #
-    # This model uses lutaml-model for structured serialization to YAML/JSON/XML.
+    # This model uses lutaml for structured serialization to YAML/JSON/XML.
     #
     # @example Creating a bitmap glyph
     #   glyph = BitmapGlyph.new

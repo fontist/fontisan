@@ -35,16 +35,15 @@ require "stringio"
 require "tmpdir"
 require "lutaml/model"
 
-# The XML engine behind lutaml-model: leptris (pure-C99, precompiled
-# everywhere) when its library loads AND the bundled lutaml-model knows it,
+# The XML engine behind lutaml: leptris (pure-C99, precompiled
+# everywhere) when its library loads AND the bundled lutaml knows it,
 # then nokogiri if present, then REXML (stdlib). Both probes are
 # load-bearing. The library probe: leptris's precompiled linux builds need
 # glibc >= 2.34, and forcing the adapter on an older glibc would crash
 # every boot — e.g. inside the rake-compiler-dock cross builds. The
-# acceptance probe: the leptris adapter exists in lutaml-model only since
-# 0.8.158, and a bundle may legally hold an older one (any 0.8.x satisfies
-# fontisan; a rubyzip 2.3 pin elsewhere resolves lutaml-model to 0.8.14),
-# where lutaml-model raises at configure time and took every boot down.
+# acceptance probe: the leptris adapter exists only since lutaml-model
+# 0.8.158 (the gem now published as lutaml), and an engine that does not
+# know it raises at configure time, which took every boot down.
 loadable = lambda do |library|
   require library
   true
@@ -67,7 +66,7 @@ xml_adapter = [[:leptris, "leptris"], [:nokogiri, "nokogiri"], [:rexml, nil]].fi
 end
 
 unless xml_adapter
-  # Nothing was accepted: let lutaml-model's own error surface.
+  # Nothing was accepted: let lutaml's own error surface.
   Lutaml::Model::Config.configure { |config| config.xml_adapter_type = :rexml }
 end
 

@@ -9,7 +9,7 @@ module Fontisan
     # Represents an SVG document for a glyph or range of glyphs from the SVG table.
     # Each SVG document can cover multiple glyph IDs and may be compressed.
     #
-    # This model uses lutaml-model for structured serialization to YAML/JSON/XML.
+    # This model uses lutaml for structured serialization to YAML/JSON/XML.
     #
     # @example Creating an SVG glyph
     #   svg_glyph = SvgGlyph.new
