@@ -19,6 +19,7 @@ RSpec.describe "an .otc input through the engine tiers" do
   let(:ttc) { File.join(fixtures, "fonttools", "TestTTC.ttc") }
   let(:otc) { File.join(fixtures, "local", "TestOTC.otc") }
   let(:probe_text) { "AB" }
+  let(:stamp) { 1_735_689_600 }
 
   def with_engine(selection, strict: true)
     saved = ENV.to_h.slice("FONTISAN_ENGINE", "FONTISAN_ENGINE_STRICT")
@@ -134,11 +135,13 @@ RSpec.describe "an .otc input through the engine tiers" do
           %i[ttc woff2].each do |target|
             engine = File.join(dir, "engine.#{target}")
             reference = File.join(dir, "ruby.#{target}")
+            # A fixed timestamp: a WOFF2 encode stamps head.modified, and two
+            # runs a moment apart would differ for that reason alone.
             tier do
-              Fontisan::Reference.convert(otc, output: engine, to: target)
+              Fontisan::Reference.convert(otc, output: engine, to: target, timestamp: stamp)
               expect(Fontisan::Engine.served_by(:convert)).to eq(name)
             end
-            ruby { Fontisan::Reference.convert(otc, output: reference, to: target) }
+            ruby { Fontisan::Reference.convert(otc, output: reference, to: target, timestamp: stamp) }
             expect(File.binread(engine)).to eq(File.binread(reference)), "#{otc} to #{target} differs"
           end
         end
