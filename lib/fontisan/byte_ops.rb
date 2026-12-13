@@ -14,6 +14,11 @@ module Fontisan
     # The caller's `.ttc`/`.otc` extension decision for a `ttcf` input
     # (#192 gap 7): the engine's bytes carry no path.
     SOURCE_HINT_CODES = { ttc: 1, otc: 2 }.freeze
+    # The sfnt table directory: header size, entry size, and the tags that
+    # mean CFF outlines (the `type1` target's Ruby-served source family).
+    SFNT_HEADER_SIZE = 12
+    SFNT_ENTRY_SIZE = 16
+    CFF_TABLE_TAGS = ["CFF ", "CFF2"].freeze
     CONVERT_OPTIONS = %i[to output timestamp quiet].freeze
     SUBSET_PROFILES = %w[web pdf minimal].freeze
     MAX_CODEPOINT = 0x10FFFF
@@ -91,6 +96,21 @@ module Fontisan
       otc_hint?(path) ? SOURCE_HINT_CODES.fetch(:otc) : SOURCE_HINT_CODES.fetch(:ttc)
     end
 
+    # A plain sfnt whose outlines are CFF (`CFF ` or `CFF2` in its table
+    # directory). The type1 target hands these to Ruby (see {convert_options?});
+    # an unreadable or non-sfnt path counts as CFF, so the direction stays with
+    # the reference tier rather than serving unverified bytes.
+    def cff_source?(path)
+      header = File.binread(path, SFNT_HEADER_SIZE)
+      num_tables = header.byteslice(4, 2).unpack1("n")
+      directory = File.binread(path, num_tables * SFNT_ENTRY_SIZE, SFNT_HEADER_SIZE)
+      (0...num_tables).any? do |index|
+        CFF_TABLE_TAGS.include?(directory.byteslice(index * SFNT_ENTRY_SIZE, 4))
+      end
+    rescue SystemCallError, NoMethodError, RangeError, ArgumentError
+      true
+    end
+
     # Single target `to:` (no multi-format), a format pair the engine
     # serves, no `coordinates:` / `preserve_hints` / compression knobs.
     def convert_options?(options, path)
@@ -101,11 +121,17 @@ module Fontisan
       target = convert_target(options[:to]) or return false
       return false unless path.is_a?(String)
 
-      # WOFF encode stays with Ruby for sfnt sources: the engine's pure-Rust
-      # DEFLATE produces different streams than the Ruby tier's libz. A WOFF
-      # or WOFF2 source keeps the engine - its decode is the brotli-dependent
-      # detour (a brotli-less JRuby has no Ruby-side decode or encode, and
-      # the engine's bytes for these conversions are identical everywhere).
+      # WOFF encode stays with Ruby for sfnt sources, measured at engine rev
+      # 89c64de: the engine's DEFLATE is zlib-rs (fontisan-rs keeps its no-C
+      # rule, so it cannot link the libz the Ruby tier uses), and the streams
+      # differ on every source - 16 fixtures compared, each with the same
+      # header and the same decoded tables, and a different compressed stream
+      # per compressible table (TestTTF: 1416 bytes on Ruby, 1404 on the
+      # engine). fontisan-rs's own `woff_encode_parity` pins the engine's
+      # bytes and documents the same divergence. A WOFF or WOFF2 source keeps
+      # the engine - its decode is the brotli-dependent detour (a brotli-less
+      # JRuby has no Ruby-side decode or encode, and the engine's bytes for
+      # these conversions are identical everywhere).
       if target == :woff
         source = begin
           FontLoader.detect_format(path)
@@ -114,6 +140,14 @@ module Fontisan
         end
         return %i[woff woff2].include?(source)
       end
+
+      # The `type1` target keeps CFF sources with Ruby: the engine's CFF walk
+      # writes an `hsbw` width of 0 where Ruby writes the glyph's own width
+      # (SourceSans3-Regular.otf at the same rev: 62 of 2478 charstrings
+      # differ, 43 of them in the width alone; NotoSansJP-Regular.otc likewise).
+      # The glyf direction byte-matches, OTTO-flavoured glyf sources included,
+      # so it serves. Reopen when the engine's width extraction matches.
+      return false if target == :type1 && cff_source?(path)
 
       (collection_file?(path) ? COLLECTION_TARGETS : SINGLE_TARGETS).include?(target)
     end
