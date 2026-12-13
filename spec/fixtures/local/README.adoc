@@ -1,0 +1,32 @@
+= Committed local fixtures
+
+== TestOTC.otc
+
+An OpenType Collection *input* for the engine tiers (#192 gap 7): a `ttcf`
+file whose path ends in `.otc`, which is the whole of the caller's source
+decision — Ruby's `detect_collection_type` reads the extension, and the engine
+tiers carry it to the engine as the op prefix's source hint.
+
+It is derived, not downloaded: the Ruby tier's own `ttc` to `otc` conversion of
+`spec/fixtures/fonttools/TestTTC.ttc` (fonttools, MIT), which repacks the
+collection rather than copying it:
+
+    FONTISAN_ENGINE=ruby ruby -Ilib -rfontisan -e \
+      'Fontisan::Reference.convert("spec/fixtures/fonttools/TestTTC.ttc",
+                                  output: "spec/fixtures/local/TestOTC.otc", to: :otc)'
+
+[cols="1,3"]
+|===
+| input    | `spec/fixtures/fonttools/TestTTC.ttc`
+| input sha256  | `a8521588045ed5f1f8b07eecaac06ed3186c644655bfac00dd4507cd316fbdc5` (2608 bytes)
+| output sha256 | `2e563fa7030a78b2f41c8e643a903e0aaf971f10b44ce22a7e34af36df88e5f6` (2608 bytes)
+|===
+
+The conversion is deterministic (a collection conversion stamps no
+`head.modified`), so `spec/fontisan/otc_input_spec.rb` regenerates the file on
+the Ruby tier and asserts the committed bytes equal it: the fixture cannot
+drift from the code that made it.
+
+The two members are TrueType (`glyf`) fonts, like the collection they came
+from; an `.otc` of CFF members is not what the source hint decides, so a
+renamed `ttc` exercises exactly the decision the engine carries.
