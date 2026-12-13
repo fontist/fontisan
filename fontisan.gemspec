@@ -47,7 +47,7 @@ Gem::Specification.new do |spec|
   # is optional, and `auto` only reaches the ffi tier when the native one is gone.
 
   spec.add_dependency "base64"
-  spec.add_dependency "bindata", "~> 2.5"
+  spec.add_dependency "bindata", "~> 3.0.1"
   spec.add_dependency "brotli", "~> 0.5"
   # leptris is the XML engine behind moxml: a pure-C99 parser consumed
   # through precompiled FFI gems on every supported platform (including
