@@ -48,6 +48,30 @@ RSpec.describe ".otc input tier parity" do # rubocop:disable RSpec/SpecFilePathF
     false
   end
 
+  def woff2?(path)
+    File.binread(path, 4).to_s == "wOF2"
+  rescue SystemCallError
+    false
+  end
+
+  def brotli?
+    Fontisan::Utilities::BrotliWrapper.available?
+  rescue StandardError, ScriptError
+    false
+  end
+
+  # A WOFF2 the Ruby tier cannot decode (the java gem omits `brotli`): the gate
+  # raises before any tier serves, so the Ruby tier's outcome is an error the
+  # engine tier must NOT reproduce - the engine decodes the WOFF2 itself, which
+  # is the one case where the tiers are allowed to differ.
+  def unreadable_on_ruby?(path)
+    woff2?(path) && !brotli?
+  end
+
+  def engaged?(outcome)
+    outcome == :ok || !(outcome.is_a?(String) && outcome.include?("Woff2Unavailable"))
+  end
+
   def outcome
     yield
     :ok
@@ -101,13 +125,24 @@ RSpec.describe ".otc input tier parity" do # rubocop:disable RSpec/SpecFilePathF
       Dir.mktmpdir("otc-input") do |dir|
         path = File.join(dir, "#{entry['id']}.otc")
         FileUtils.cp(source, path)
+        unreadable = unreadable_on_ruby?(path)
         surfaces(path).each do |operation, call|
           expected = with_tier("ruby") { call.call }
           with_tier(forced) do
             got = call.call
-            expect(got).to eq(expected),
-                           "#{entry['id']} #{operation} under #{forced}: #{got.inspect} vs #{expected.inspect}"
-            next if operation == :convert && File.binread(path, 4) == "wOF2"
+            if unreadable && forced != "ruby"
+              # The Ruby tier's answer is its own WOFF2 gate, not a parity
+              # baseline: the engine tier must engage the file itself.
+              expect(engaged?(got)).to be(true),
+                                       "#{entry['id']} #{operation} under #{forced}: the engine tier must engage the WOFF2 " \
+                                       "itself, got #{got.inspect}"
+            else
+              expect(got).to eq(expected),
+                             "#{entry['id']} #{operation} under #{forced}: #{got.inspect} vs #{expected.inspect}"
+            end
+            # Under a forced Ruby tier the gate raises before anything serves,
+            # so there is no served_by to assert for that file.
+            next if unreadable
 
             served = Fontisan::Engine.served_by(operation).to_s
             expect(served).to eq(expected_tier(path, forced, operation)),
@@ -123,7 +158,9 @@ RSpec.describe ".otc input tier parity" do # rubocop:disable RSpec/SpecFilePathF
     forced = OTC_INPUT_FORCED_TIER
     skip "the cells force a tier (FONTISAN_ENGINE unset here)" if forced == "auto"
 
-    collections.reject { |entry| File.binread(ScanGoldens.font_path(entry), 4) == "wOF2" }.each do |entry|
+    # A WOFF2 collection repacks rather than copies, so the copy assertion is
+    # for a `ttcf` source only.
+    collections.reject { |entry| woff2?(ScanGoldens.font_path(entry)) }.each do |entry|
       Dir.mktmpdir("otc-hint") do |dir|
         path = File.join(dir, "hint.otc")
         FileUtils.cp(ScanGoldens.font_path(entry), path)
@@ -131,7 +168,7 @@ RSpec.describe ".otc input tier parity" do # rubocop:disable RSpec/SpecFilePathF
         with_tier(forced) do
           result = Fontisan::Reference.convert(path, output: out, to: :otc)
           expect(result[:source_format]).to eq(:otc), "#{entry['id']} lost the .otc hint"
-          expect(File.binread(out)).to eq(File.binread(path)) if File.binread(path, 4) == "ttcf"
+          expect(File.binread(out)).to eq(File.binread(path))
         end
       end
     end
