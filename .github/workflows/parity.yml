@@ -16,6 +16,11 @@
 #   outline_hashes_parity_spec ditto for outline_hashes (the same engine reads, sans the
 #     glyph_ids collection split: the engine decodes every WOFF2 and reads dfonts)
 #                         and message) on every ci-tier font, asserts served_by (#192 gap 1)
+#   otc_input_parity_spec every surface of an `.otc` path equals the Ruby tier's, served by
+#                         the forced tier: the source hint rides the op prefix (#192 gap 7)
+#   type1_target_parity_spec every committed format:type1 golden reproduced byte for byte -
+#                         served by the tier for a glyf source, by Ruby for a CFF source
+#                         (#192 gap 4, stage 2)
 #
 # The platform gems come from gem-build.yml (same run, workflow_call). For the cells the
 # native extension and cdylib are copied out of the gem into the checkout's lib/, so the
@@ -154,6 +159,8 @@ jobs:
           spec/corpus/malformed_verify_spec.rb spec/corpus/convert_verify_spec.rb
           spec/corpus/glyph_ids_parity_spec.rb
           spec/corpus/outline_hashes_parity_spec.rb
+          spec/corpus/otc_input_parity_spec.rb
+          spec/corpus/type1_target_parity_spec.rb
 
   # linux-musl: Alpine, with the C toolchain the brotli and woff2 builds need (not Rust).
   cell-musl:
@@ -198,7 +205,9 @@ jobs:
                 spec/corpus/verify_spec.rb spec/corpus/scan_goldens_spec.rb \
                 spec/corpus/malformed_verify_spec.rb spec/corpus/convert_verify_spec.rb \
                 spec/corpus/glyph_ids_parity_spec.rb \
-                spec/corpus/outline_hashes_parity_spec.rb
+                spec/corpus/outline_hashes_parity_spec.rb \
+                spec/corpus/otc_input_parity_spec.rb \
+                spec/corpus/type1_target_parity_spec.rb
             '
 
   # JRuby on linux-glibc: the java gem has the cdylib of every platform and no brotli, so
@@ -281,6 +290,8 @@ jobs:
           spec/corpus/malformed_verify_spec.rb spec/corpus/convert_verify_spec.rb
           spec/corpus/glyph_ids_parity_spec.rb
           spec/corpus/outline_hashes_parity_spec.rb
+          spec/corpus/otc_input_parity_spec.rb
+          spec/corpus/type1_target_parity_spec.rb
 
   # Strict OFF, installed gem, outside the checkout (scripts/tier_fallback.rb).
   fallback:

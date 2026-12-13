@@ -33,6 +33,7 @@ on:
       - "Cargo.lock"
       - "lib/fontisan/native.rb"
       - "lib/fontisan/ffi.rb"
+      - "lib/fontisan/byte_ops.rb"
       - "lib/fontisan/ffi/**"
       - "scripts/tier_smoke.rb"
       - "lib/fontisan/engine.rb"

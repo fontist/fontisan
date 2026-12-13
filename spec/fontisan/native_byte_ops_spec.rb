@@ -4,6 +4,8 @@ require "spec_helper"
 require "tmpdir"
 require "timeout"
 require "fileutils"
+require "zlib"
+require "digest"
 
 # Cards 2f and 2f-ffi: convert, extract, instance and subset through the
 # native and ffi gates. Needs the built extension (`bundle exec rake compile`)
@@ -13,8 +15,21 @@ RSpec.describe "native byte ops" do
   let(:fixtures) { File.expand_path("../fixtures", __dir__) }
   let(:ttf) { File.join(fixtures, "fonttools", "TestTTF.ttf") }
   let(:ttc) { File.join(fixtures, "fonttools", "TestTTC.ttc") }
+  let(:otf) { File.join(fixtures, "fonttools", "TestOTF.otf") }
   let(:vf) { File.join(fixtures, "fonts", "MonaSansVF", "MonaSansMonoVF[wght].ttf") }
   let(:stamp) { 1_735_689_600 }
+
+  # A WOFF's tables, inflated: what two encoders of the same font must agree on
+  # even when their DEFLATE streams differ.
+  def decoded_tables(woff)
+    num_tables = woff.byteslice(12, 2).unpack1("n")
+    (0...num_tables).to_h do |index|
+      tag, offset, compressed, original = woff.byteslice(44 + (index * 20), 20).unpack("a4NNN")
+      body = woff.byteslice(offset, compressed)
+      inflated = compressed == original ? body : Zlib::Inflate.new(15).inflate(body)
+      [tag, Digest::SHA256.hexdigest(inflated)]
+    end
+  end
 
   def with_engine(selection, strict: true)
     saved = ENV.to_h.slice("FONTISAN_ENGINE", "FONTISAN_ENGINE_STRICT")
@@ -61,9 +76,32 @@ RSpec.describe "native byte ops" do
         it "serves Fontisan.convert by the tier too" do
           Dir.mktmpdir do |dir|
             tier do
-              Fontisan.convert(ttf, to: :woff, output: File.join(dir, "o.woff"))
+              # ttf → woff encode keeps Ruby (byte_ops.rb: the engine's DEFLATE
+              # is zlib-rs, not the Ruby tier's libz), so this asserts the
+              # direction the tier serves.
+              Fontisan.convert(ttf, to: :woff2, output: File.join(dir, "o.woff2"))
               expect(Fontisan::Engine.served_by(:convert)).to eq(name)
             end
+          end
+        end
+
+        it "keeps a WOFF encode of an sfnt source with Ruby, whose bytes differ from the engine's" do
+          Dir.mktmpdir do |dir|
+            reference = File.join(dir, "r.woff")
+            ruby { Fontisan::Reference.convert(ttf, output: reference, to: :woff) }
+            tier do
+              Fontisan::Reference.convert(ttf, output: File.join(dir, "n.woff"), to: :woff)
+              expect(Fontisan::Engine.served_by(:convert)).to eq(:ruby)
+            end
+            expect(File.binread(File.join(dir, "n.woff"))).to eq(File.binread(reference))
+
+            # The engine's own encode, past the gate: the same decoded tables
+            # in a different DEFLATE stream (zlib-rs, where the Ruby tier links
+            # libz). The day these bytes equal Ruby's, the gate opens.
+            engine = File.join(dir, "e.woff")
+            mod.call(:convert, ttf, output: engine, to: :woff, timestamp: stamp)
+            expect(File.binread(engine)).not_to eq(File.binread(reference))
+            expect(decoded_tables(File.binread(engine))).to eq(decoded_tables(File.binread(reference)))
           end
         end
 
@@ -90,6 +128,27 @@ RSpec.describe "native byte ops" do
               # A same-type conversion copies the input, like Ruby's.
               expect(File.binread(File.join(dir, "o.otc"))).to eq(File.binread(otc))
             end
+          end
+        end
+
+        it "serves a glyf source to type1 byte-identically, and keeps a CFF source with Ruby" do
+          Dir.mktmpdir do |dir|
+            tier do
+              n = Fontisan::Reference.convert(ttf, to: :type1, output: File.join(dir, "n.pfb"))
+                .tap { expect(Fontisan::Engine.served_by(:convert)).to eq(name) }
+              expect(n[:target_format]).to eq(:type1)
+            end
+            ruby { Fontisan::Reference.convert(ttf, to: :type1, output: File.join(dir, "r.pfb")) }
+            expect(File.binread(File.join(dir, "n.pfb"))).to eq(File.binread(File.join(dir, "r.pfb")))
+
+            # CFF outlines keep Ruby: the engine's CFF walk writes an `hsbw`
+            # width of 0 where Ruby writes the glyph's own (byte_ops.rb).
+            tier do
+              Fontisan::Reference.convert(otf, to: :type1, output: File.join(dir, "c.pfb"))
+              expect(Fontisan::Engine.served_by(:convert)).to eq(:ruby)
+            end
+            expect(mod.supports_options?(:convert, { to: :type1, output: File.join(dir, "x.pfb") }, otf)).to be(false)
+            expect(mod.supports_options?(:convert, { to: :type1, output: File.join(dir, "y.pfb") }, ttf)).to be(true)
           end
         end
 

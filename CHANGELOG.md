@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A CFF source converted to `type1` (PFB) stays with the Ruby tier. The engine
+  tier's CFF walk writes an `hsbw` width of 0 where the Ruby tier writes the
+  glyph's own width, so the served bytes were not the reference tier's:
+  measured at engine rev 89c64de, `SourceSans3-Regular.otf` differs in 62 of
+  2478 charstrings (43 of them in the width alone) and `NotoSansJP-Regular.otf`
+  likewise, while every `glyf` source — a variable source, and an
+  OTTO-flavoured one, included — byte-matches. `ByteOps#convert_options?` now
+  keys the `type1` target on the source's outline family (`CFF `/`CFF2` in its
+  table directory), which reopens when the engine's width extraction matches.
+
 ### Changed
 
 - `FONTISAN_ENGINE=auto` (the default) resolves to the Ruby tier until the
@@ -34,6 +46,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `.otc` input coverage for the engine tiers (#192 gap 7): a committed
+  `spec/fixtures/local/TestOTC.otc` (the Ruby tier's own `ttc` to `otc`
+  conversion of the fonttools TTC, with a spec that regenerates it so it cannot
+  drift), `spec/fontisan/otc_input_spec.rb` over every read-side surface on
+  both tiers, and `spec/corpus/otc_input_parity_spec.rb` in every parity cell.
+- `spec/corpus/type1_target_parity_spec.rb` in every parity cell: every
+  committed `format:type1` golden reproduced byte for byte, served by the tier
+  for a `glyf` source and by Ruby for a CFF source.
+- `native_byte_ops_spec` pins why a WOFF encode stays with Ruby: the routed
+  bytes are the Ruby tier's, and the engine's own encode decodes to the same
+  tables in a different stream.
 - `Stitcher` explicit subfont declaration model: every `include_*`
   method accepts an `into:` keyword that names the target subfont.
   The user controls collection structure upfront rather than relying
