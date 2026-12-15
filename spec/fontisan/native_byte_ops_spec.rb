@@ -131,7 +131,7 @@ RSpec.describe "native byte ops" do
           end
         end
 
-        it "serves a glyf source to type1 byte-identically, and keeps a CFF source with Ruby" do
+        it "serves a glyf and a CFF source to type1 byte-identically" do
           Dir.mktmpdir do |dir|
             tier do
               n = Fontisan::Reference.convert(ttf, to: :type1, output: File.join(dir, "n.pfb"))
@@ -141,13 +141,13 @@ RSpec.describe "native byte ops" do
             ruby { Fontisan::Reference.convert(ttf, to: :type1, output: File.join(dir, "r.pfb")) }
             expect(File.binread(File.join(dir, "n.pfb"))).to eq(File.binread(File.join(dir, "r.pfb")))
 
-            # CFF outlines keep Ruby: the engine's CFF walk writes an `hsbw`
-            # width of 0 where Ruby writes the glyph's own (byte_ops.rb).
             tier do
-              Fontisan::Reference.convert(otf, to: :type1, output: File.join(dir, "c.pfb"))
-              expect(Fontisan::Engine.served_by(:convert)).to eq(:ruby)
+              Fontisan::Reference.convert(otf, to: :type1, output: File.join(dir, "nc.pfb"))
+              expect(Fontisan::Engine.served_by(:convert)).to eq(name)
             end
-            expect(mod.supports_options?(:convert, { to: :type1, output: File.join(dir, "x.pfb") }, otf)).to be(false)
+            ruby { Fontisan::Reference.convert(otf, to: :type1, output: File.join(dir, "rc.pfb")) }
+            expect(File.binread(File.join(dir, "nc.pfb"))).to eq(File.binread(File.join(dir, "rc.pfb")))
+            expect(mod.supports_options?(:convert, { to: :type1, output: File.join(dir, "x.pfb") }, otf)).to be(true)
             expect(mod.supports_options?(:convert, { to: :type1, output: File.join(dir, "y.pfb") }, ttf)).to be(true)
           end
         end

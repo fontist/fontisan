@@ -14,11 +14,6 @@ module Fontisan
     # The caller's `.ttc`/`.otc` extension decision for a `ttcf` input
     # (#192 gap 7): the engine's bytes carry no path.
     SOURCE_HINT_CODES = { ttc: 1, otc: 2 }.freeze
-    # The sfnt table directory: header size, entry size, and the tags that
-    # mean CFF outlines (the `type1` target's Ruby-served source family).
-    SFNT_HEADER_SIZE = 12
-    SFNT_ENTRY_SIZE = 16
-    CFF_TABLE_TAGS = ["CFF ", "CFF2"].freeze
     CONVERT_OPTIONS = %i[to output timestamp quiet].freeze
     SUBSET_PROFILES = %w[web pdf minimal].freeze
     MAX_CODEPOINT = 0x10FFFF
@@ -96,21 +91,6 @@ module Fontisan
       otc_hint?(path) ? SOURCE_HINT_CODES.fetch(:otc) : SOURCE_HINT_CODES.fetch(:ttc)
     end
 
-    # A plain sfnt whose outlines are CFF (`CFF ` or `CFF2` in its table
-    # directory). The type1 target hands these to Ruby (see {convert_options?});
-    # an unreadable or non-sfnt path counts as CFF, so the direction stays with
-    # the reference tier rather than serving unverified bytes.
-    def cff_source?(path)
-      header = File.binread(path, SFNT_HEADER_SIZE)
-      num_tables = header.byteslice(4, 2).unpack1("n")
-      directory = File.binread(path, num_tables * SFNT_ENTRY_SIZE, SFNT_HEADER_SIZE)
-      (0...num_tables).any? do |index|
-        CFF_TABLE_TAGS.include?(directory.byteslice(index * SFNT_ENTRY_SIZE, 4))
-      end
-    rescue SystemCallError, NoMethodError, RangeError, ArgumentError
-      true
-    end
-
     # Single target `to:` (no multi-format), a format pair the engine
     # serves, no `coordinates:` / `preserve_hints` / compression knobs.
     def convert_options?(options, path)
@@ -141,14 +121,10 @@ module Fontisan
         return %i[woff woff2].include?(source)
       end
 
-      # The `type1` target keeps CFF sources with Ruby: the engine's CFF walk
-      # writes an `hsbw` width of 0 where Ruby writes the glyph's own width
-      # (SourceSans3-Regular.otf at the same rev: 62 of 2478 charstrings
-      # differ, 43 of them in the width alone; NotoSansJP-Regular.otc likewise).
-      # The glyf direction byte-matches, OTTO-flavoured glyf sources included,
-      # so it serves. Reopen when the engine's width extraction matches.
-      return false if target == :type1 && cff_source?(path)
-
+      # The `type1` target serves from the engine for every sfnt source: the
+      # CFF walk's hsbw widths and header now byte-match the Ruby tier
+      # (fontisan-rs#20). Type 1 *sources* stay with Ruby: the engine has no
+      # Type 1 outline reader (it reproduces the facade's error surface).
       (collection_file?(path) ? COLLECTION_TARGETS : SINGLE_TARGETS).include?(target)
     end
 

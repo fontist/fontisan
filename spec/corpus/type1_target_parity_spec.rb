@@ -14,10 +14,9 @@ TYPE1_TARGET_FORCED_TIER = ENV.fetch("FONTISAN_ENGINE", "auto").strip.downcase
 # a committed `format:type1` golden case converts under the forced tier and
 # must reproduce the golden's bytes — the goldens are the Ruby tier's, so this
 # is byte-identity against the reference tier — and must be served by the
-# expected tier: the forced tier for a glyf source, Ruby for a CFF source,
-# whose `hsbw` widths the engine's CFF walk does not reproduce (ByteOps
-# `convert_options?`). Runs in every parity cell, strict mode on, so a byte
-# difference or a silent fall back to Ruby fails the cell.
+# forced tier (glyf and CFF sources alike; ByteOps `convert_options?`). Runs
+# in every parity cell, strict mode on, so a byte difference or a silent fall
+# back to Ruby fails the cell.
 RSpec.describe "type1 target tier parity" do # rubocop:disable RSpec/SpecFilePathFormat
   let(:cases) do
     Dir.glob(File.join(CorpusPaths::ROOT, "corpus", "goldens", "convert", "*.json")).to_h { |f| [File.basename(f, ".json"), JSON.parse(File.read(f))] }
@@ -39,19 +38,7 @@ RSpec.describe "type1 target tier parity" do # rubocop:disable RSpec/SpecFilePat
     Fontisan::Engine.reset!
   end
 
-  # CFF outlines in the table directory: the sources the type1 target keeps
-  # with Ruby, by the same rule the gate applies.
-  def cff_source?(path)
-    header = File.binread(path, 12)
-    count = header.byteslice(4, 2).unpack1("n")
-    directory = File.binread(path, count * 16, 12)
-    (0...count).any? { |i| %w[CFF\  CFF2].include?(directory.byteslice(i * 16, 4)) }
-  rescue SystemCallError, NoMethodError, RangeError
-    true
-  end
-
   def expected_tier(path, forced)
-    return "ruby" if cff_source?(path)
     return forced unless forced == "auto"
 
     Fontisan::Engine.resolve(:convert, path, to: :type1, output: "#{path}.pfb").to_s
@@ -76,7 +63,7 @@ RSpec.describe "type1 target tier parity" do # rubocop:disable RSpec/SpecFilePat
           served = Fontisan::Engine.served_by(:convert).to_s
           expect(served).to eq(expected_tier(path, forced)),
                             "#{id} served_by #{served.inspect}, want #{expected_tier(path, forced).inspect} " \
-                            "(#{forced}; CFF source #{cff_source?(path)})"
+                            "(#{forced})"
         end
         expect(File.size(output)).to eq(case_data.dig("output", "size")), "#{id}: size"
         expect(Digest::SHA256.file(output).hexdigest).to eq(case_data.dig("output", "sha256")),
