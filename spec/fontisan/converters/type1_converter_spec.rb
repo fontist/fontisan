@@ -270,6 +270,20 @@ RSpec.describe Fontisan::Converters::Type1Converter do
     end
   end
 
+  describe "CFF to Type 1 FontInfo Weight" do
+    let(:black_otf) do
+      fixture_path("fonts/SourceSans3/OTF/SourceSans3-Black.otf")
+    end
+
+    it "writes the source OS/2 weight class name in the PFB header" do
+      font = Fontisan::FontLoader.load(black_otf)
+
+      result = converter.convert_otf_to_type1(font)
+
+      expect(result[:pfb]).to include("/Weight (Black) def")
+    end
+  end
+
   describe "#build_head_table" do
     let(:mock_font_dict) do
       dict = Fontisan::SpecHelpers::FakeFontDictionary.new("")
