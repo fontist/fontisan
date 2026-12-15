@@ -94,9 +94,13 @@ RSpec.describe "WOFF2 Round-Trip Validation", :woff2 do
     let(:font) { Fontisan::FontLoader.load(font_path) }
 
     it "produces deterministic output" do
-      # Same input should always produce same output
-      result1 = encoder.convert(font, transform_tables: true)
-      result2 = encoder.convert(font, transform_tables: true)
+      # Same input should always produce same output. head.modified
+      # defaults to the wall clock (Chrome OTS requires it past
+      # head.created), so pin the timestamp to hold the input constant.
+      result1 = encoder.convert(font, transform_tables: true,
+                                      timestamp: 1_735_689_600)
+      result2 = encoder.convert(font, transform_tables: true,
+                                      timestamp: 1_735_689_600)
 
       expect(result1[:woff2_binary]).to eq(result2[:woff2_binary])
     end
