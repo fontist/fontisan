@@ -35,6 +35,7 @@ gem "win32ole", platforms: %i[mswin mingw mswin64]
 # Dev-only: the fontist parity spec (spec/corpus/fontist_parity_spec.rb) compares
 # Fontisan::Reference.scan rows with fontist's FontFile/CollectionFile at this ref.
 group :fontist_parity do
-  gem "fontist", git: "https://github.com/fontist/fontist.git",
-                 branch: "deps/marcel-2"
+  # The parity spec compares against the released fontist (3.0.54+ carries
+  # marcel ~> 2.1.0, matching this gem's own tree).
+  gem "fontist", "~> 3.0", ">= 3.0.54"
 end
