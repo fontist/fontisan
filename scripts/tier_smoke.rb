@@ -10,9 +10,9 @@
 #   * auto resolves to the first tier of Engine::AUTO_ORDER this gem has (the
 #     phase-3 order native, ffi, ruby; #160),
 #   * every row equals the committed scan golden (minus the served_by key);
-#   * served_by is EXPECTED_TIER, except for files the engine hands to Ruby
-#     (Type 1; dfont is served natively since #192 gap 5), which may say ruby;
-#     with EXPECTED_TIER=ruby nothing else.
+#   * served_by is EXPECTED_TIER, except for files the engine detector cannot
+#     name (malformed or unrecognised bytes), which may say ruby; with
+#     EXPECTED_TIER=ruby nothing else.
 # Exit status 0 only when all hold.
 require "json"
 
@@ -27,8 +27,6 @@ Fontisan::Reference # autoloading it installs the engine gates
 
 lib_dir = Gem.loaded_specs.fetch("fontisan").full_gem_path
 abort "smoke must run an installed gem, loaded #{lib_dir}" unless File.basename(File.dirname(lib_dir)) == "gems"
-
-HANDED_TO_RUBY = %w[.pfa .pfb].freeze # dfont is served since #192 gap 5
 
 manifest = JSON.parse(File.read(File.join(root, "manifest.json"))).fetch("fonts")
 entries = manifest.select { |f| f["tier"] == "ci" }.sort_by { |f| f["id"] }
@@ -46,7 +44,7 @@ entries.each do |entry|
   problems << "#{entry['id']}: rows differ from golden" unless JSON.parse(JSON.generate(actual)) == golden
 
   allowed = [expected]
-  handed = HANDED_TO_RUBY.include?(File.extname(path).downcase) || Fontisan::FontLoader.detect_format(path).nil?
+  handed = Fontisan::FontLoader.detect_format(path).nil?
   allowed << "ruby" if expected != "ruby" && handed
   rows.each do |row|
     problems << "#{entry['id']}: served_by #{row['served_by']}, expected #{allowed.join('|')}" unless allowed.include?(row["served_by"])

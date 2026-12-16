@@ -12,7 +12,8 @@ module Fontisan
   # {Fontisan::Reference} operations (read, audit, audit_dir, scan) and the
   # byte operations (convert, extract, instance, subset: card 2f-ffi, the same
   # routing rules as {Fontisan::Native} through {Fontisan::ByteOps}); every
-  # other operation, and dfont / Type 1 files, are the Ruby tier's.
+  # other operation, and files the format detector cannot name, are the Ruby
+  # tier's.
   #
   # `glyph_ids` is the one operation the tiers split on: the native tier
   # serves it through magnus, this tier through the ABI's OP_GLYPH_IDS
@@ -37,10 +38,6 @@ module Fontisan
     LIBRARY = "fontisan_cdylib"
     OPERATIONS = %i[read audit audit_dir scan convert extract instance subset
                     glyph_ids outline_hashes].freeze
-    # Type 1 is served through the op surfaces (#192 gap 4) — but scan and
-    # convert keep Type 1 with Ruby (the goldens record Ruby's rows; Ruby's
-    # converters produce the Type 1 conversions).
-    RUBY_ONLY_FORMATS = %i[pfa pfb].freeze
 
     OP_CONVERT = 1
     OP_EXTRACT = 2
@@ -76,22 +73,15 @@ module Fontisan
         remove_instance_variable(:@available) if defined?(@available)
       end
 
-      # Whether this tier serves +operation+ for +path+: the read-side
-      # operations on anything but dfont and Type 1 files.
+      # Whether this tier serves +operation+ for +path+.
       def supports?(operation, path = nil)
         return false unless available? && OPERATIONS.include?(operation)
 
         # A file the detector cannot name stays with Ruby on every operation
         # (the regular-file check comes first: detection reads bytes, and
-        # reading a FIFO would block). scan and convert keep Type 1 with
-        # Ruby — the scan goldens record Ruby's rows, and Ruby's converters
-        # produce the Type 1 conversions; the read-side ops serve the
-        # measured surfaces (#192 gap 4).
-        if path.is_a?(String)
-          return false if File.file?(path) && undetectable?(path)
-
-          return false if %i[scan convert].include?(operation) && File.file?(path) && type1_file?(path)
-        end
+        # reading a FIFO would block). Type 1 is served through every op the
+        # engine reads since fontisan-rs#18.
+        return false if path.is_a?(String) && File.file?(path) && undetectable?(path)
 
         case operation
         when *ByteOps::BYTE_OPERATIONS then path.is_a?(String) && File.file?(path)
@@ -161,15 +151,6 @@ module Fontisan
         platform = FfiPlatform.dir
         bundled = platform && File.expand_path("ffi/#{platform}/#{file}", __dir__)
         bundled && File.file?(bundled) ? bundled : File.expand_path("ffi/#{file}", __dir__)
-      end
-
-      # Type 1 (a detected PFB segment file or PFA header): scan hands those
-      # to Ruby; the op surfaces serve through here.
-      def type1_file?(path)
-        format = FontLoader.detect_format(path)
-        !format.nil? && RUBY_ONLY_FORMATS.include?(format)
-      rescue StandardError
-        false
       end
 
       # Writes the converted font to +output+; returns the ConvertCommand hash.
@@ -348,7 +329,7 @@ module Fontisan
         end
       end
 
-      # A file the engine does not read (dfont, Type 1): the Ruby tier audits it.
+      # A Type 1 row handed back by the audit_dir walk: the Ruby tier audits it.
       def ruby_entry(dir, rel, validate)
         file = File.join(dir, rel)
         seen_by(file, :ruby)

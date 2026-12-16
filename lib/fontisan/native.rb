@@ -26,7 +26,7 @@ module Fontisan
     # engine pin in ext/*/Cargo.toml, which each build embeds. ABI_VERSION does
     # not move on a repin, so this is what keeps a stale binary from serving old
     # behaviour. A repin seds it with the Cargo files (repin-push162.sh).
-    ENGINE_REV = "92f5294171fc70de6256d2dbb45d8b1c08c66ff8"
+    ENGINE_REV = "b6a4116c162701548a510f98cd4a1b3ce14b6b80"
 
     # Operations served natively. Convert, extract, instance and subset are
     # path-based only (card 2f): the object-based entry points
@@ -63,21 +63,18 @@ module Fontisan
       end
 
       # @return [Boolean] whether the extension serves +operation+ for +path+.
-      #   Type 1 stays with the Ruby tier for scan and audit_dir (its rows are
-      #   what the scan goldens record; #192 gap 4); missing files and
+      #   Type 1 is served through the engine since fontisan-rs#18; audit_dir
+      #   still hands Type 1 rows back to Ruby; missing files and
       #   non-directories (for audit_dir) stay with the Ruby tier too.
       def supports?(operation, path = nil)
         return false unless available? && OPERATIONS.include?(operation)
         return false unless path.is_a?(String)
 
         # The regular-file check comes first: detection reads bytes, and
-        # reading a FIFO would block. scan and convert keep Type 1 with Ruby
-        # (the scan goldens record Ruby's rows; Ruby's converters produce the
-        # Type 1 conversions). audit_dir serves the walk and hands the Type 1
-        # rows back (audit_with_ruby). Undetectable bytes decline through
-        # native_supports_file.
+        # reading a FIFO would block. audit_dir serves the walk and hands the
+        # Type 1 rows back (audit_with_ruby). Undetectable bytes decline
+        # through native_supports_file.
         regular = File.file?(path)
-        return false if %i[scan convert].include?(operation) && regular && path_is_type1?(path)
 
         case operation
         when :audit_dir then File.directory?(path)
@@ -86,14 +83,6 @@ module Fontisan
         # Timeout can interrupt it. Ruby's read is interruptible.
         else regular && native_supports_file(path)
         end
-      end
-
-      # A detected PFB segment file or PFA header.
-      def path_is_type1?(path)
-        format = FontLoader.detect_format(path)
-        !format.nil? && %i[pfa pfb].include?(format)
-      rescue StandardError
-        false
       end
 
       # Options the extension honours; anything else is served by Ruby.
@@ -264,7 +253,7 @@ module Fontisan
         end
       end
 
-      # A file the engine does not read (Type 1): the Ruby tier audits it.
+      # A Type 1 row handed back by the audit_dir walk: the Ruby tier audits it.
       def audit_with_ruby(file, rel, validate)
         seen_by(file, :ruby)
         { "faces" => Engine.ruby_call(:audit, file, validate: validate), "path" => rel }

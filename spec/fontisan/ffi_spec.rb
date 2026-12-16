@@ -21,7 +21,7 @@ RSpec.describe Fontisan::Ffi do
 
   def fonts = self.class.fonts
 
-  def ruby_only = %w[.dfont .pfa .pfb]
+  def type1_extensions = %w[.pfa .pfb]
 
   around do |example|
     saved = ENV.to_h.slice("FONTISAN_ENGINE", "FONTISAN_ENGINE_STRICT", "FONTISAN_CDYLIB")
@@ -142,7 +142,7 @@ RSpec.describe Fontisan::Ffi do
     end
 
     it "lists the fixtures it compares" do
-      expect(fonts.map { |f| File.extname(f) }).to include(*ruby_only)
+      expect(fonts.map { |f| File.extname(f) }).to include(*type1_extensions)
     end
 
     describe "parity with the Ruby tier" do
@@ -151,17 +151,11 @@ RSpec.describe Fontisan::Ffi do
           name = File.basename(font)
           # Ruby's own detection decides: anything it does not recognise as
           # a font (matrix.pfa has no Type 1 header, the malformed fixtures
-          # none at all) is handed to the Ruby tier. dfont is served since
-          # #192 gap 5; Type 1 read/audit serve the surface since gap 4 —
-          # but scan keeps Type 1 rows with Ruby.
+          # none at all) is handed to the Ruby tier. Type 1 is served through
+          # every read-side op and scan since fontisan-rs#18.
           format = Fontisan::FontLoader.detect_format(font)
-          type1 = !format.nil? && format.to_s.match?(/\A(pfa|pfb)\z/)
-          served = lambda { |operation|
-            if format.nil? || (type1 && operation == :scan)
-              :ruby
-            else
-              :ffi
-            end
+          served = lambda { |_operation|
+            format.nil? ? :ruby : :ffi
           }
           calls = {
             read: [%i[metadata full].product([true, false]).map do |mode, lazy|
