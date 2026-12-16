@@ -121,10 +121,9 @@ module Fontisan
         return %i[woff woff2].include?(source)
       end
 
-      # The `type1` target serves from the engine for every sfnt source: the
-      # CFF walk's hsbw widths and header now byte-match the Ruby tier
-      # (fontisan-rs#20). Type 1 *sources* stay with Ruby: the engine has no
-      # Type 1 outline reader (it reproduces the facade's error surface).
+      # The `type1` target serves from the engine for every source: Type 1
+      # sources convert through the engine reader (fontisan-rs#18) and the
+      # sfnt CFF walk byte-matches the Ruby tier (fontisan-rs#20).
       (collection_file?(path) ? COLLECTION_TARGETS : SINGLE_TARGETS).include?(target)
     end
 
@@ -181,15 +180,6 @@ module Fontisan
       FontLoader.detect_format(path).nil?
     rescue StandardError
       true
-    end
-
-    # A detected PFB segment file or PFA header (#192 gap 4): scan keeps
-    # these with Ruby; the op surfaces serve through the tiers.
-    def type1_file?(path)
-      format = FontLoader.detect_format(path)
-      !format.nil? && %i[pfa pfb].include?(format)
-    rescue StandardError
-      false
     end
 
     # Codepoints and/or text on any engine-readable input; collections
@@ -272,7 +262,8 @@ module Fontisan
     end
 
     def single_format(path)
-      FontLoader.detect_format(path)
+      format = FontLoader.detect_format(path)
+      %i[pfa pfb].include?(format) ? :type1 : format
     end
 
     # A WOFF2 collection is counted from its directory, not decoded: the
@@ -288,6 +279,8 @@ module Fontisan
 
     def variable_font?(path)
       return woff2_tags(path).include?("fvar") if File.binread(path, 4) == "wOF2"
+      # Type 1 is never a variable font, and Type1Font has no has_table?.
+      return false if %i[pfa pfb].include?(FontLoader.detect_format(path))
 
       font = FontLoader.load(path, mode: :metadata, lazy: true)
       font.has_table?("fvar")

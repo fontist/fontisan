@@ -194,13 +194,14 @@ dependencies = [
 [[package]]
 name = "fontisan"
 version = "0.0.0"
-source = "git+https://github.com/fontist/fontisan-rs?rev=92f5294171fc70de6256d2dbb45d8b1c08c66ff8#92f5294171fc70de6256d2dbb45d8b1c08c66ff8"
+source = "git+https://github.com/fontist/fontisan-rs?rev=b6a4116c162701548a510f98cd4a1b3ce14b6b80#b6a4116c162701548a510f98cd4a1b3ce14b6b80"
 dependencies = [
  "brotli",
  "brotli-decompressor",
  "flate2",
  "miniz_oxide",
  "read-fonts",
+ "regex",
  "sha2",
 ]
 

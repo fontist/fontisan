@@ -12,10 +12,10 @@ RSpec.describe Fontisan::Native do
   let(:woff) { File.join(fixtures, "TestWOFF.woff") }
   let(:ttc) { File.join(fixtures, "TestTTC.ttc") }
   let(:dfont) { File.join(fixtures, "TestDFONT.dfont") }
-  # Type 1 stays with Ruby (gap 4): the handed-back file in the audit_dir
-  # tests. The PFB's 0x8001 magic is detected natively, so the engine hands
-  # it back; the corpus's PFA carries a %!FontType1 header neither tier
-  # detects, and errors identically on both.
+  # Type 1 is served through the engine since fontisan-rs#18; its audit_dir
+  # row is still handed back (the directory walk audits it on Ruby). The
+  # corpus's PFA carries a %!FontType1 header neither tier detects, and
+  # errors identically on both.
   let(:pfb) { File.join(corpus, "fonttools-test-t1-pfb", "TestT1-Regular.pfb") }
   let(:corpus) { ENV.fetch("FONTISAN_TEST_CORPUS", "corpus/fonts") }
 
@@ -189,8 +189,7 @@ RSpec.describe Fontisan::Native do
       expect(described_class.supports_options?(:glyph_ids, { unicodes: [65], text: "A" }, ttf)).to be(true)
       expect(described_class.supports_options?(:glyph_ids, { profile: "web" }, ttf)).to be(false)
       expect(described_class.supports_options?(:glyph_ids, { unicodes: [-1] }, ttf)).to be(false)
-      # Collections are served since #192 gap 5 (face 0); the format gate
-      # (supports?, not the options check) keeps Type 1 on Ruby.
+      # Collections are served since #192 gap 5 (face 0).
       expect(described_class.supports_options?(:glyph_ids, {}, ttc)).to be(true)
       # Type 1's glyph_ids surface serves since #192 gap 4.
       expect(described_class.supports?(:glyph_ids, pfb)).to be(true)

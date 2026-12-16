@@ -117,7 +117,6 @@ end
 
 # --- checks ---------------------------------------------------------------
 
-HANDED_TO_RUBY = %w[.pfa .pfb].freeze # dfont is served since #192 gap 5
 manifest = JSON.parse(File.read(File.join(root, "manifest.json"))).fetch("fonts")
 entries = manifest.select { |f| f["tier"] == "ci" }.sort_by { |f| f["id"] }
 problems = []
@@ -184,13 +183,13 @@ begin
     tiers.each do |tier|
       ENV["FONTISAN_ENGINE"] = tier
       Fontisan::Engine.reset!
-      # PFB must be ruby's; dfont is served since #192 gap 5. Ruby's
-      # detect_format does not recognise a PFA (nil), so the tier may take it;
-      # its error row equals the golden either way. Anything detect_format
-      # cannot name (empty or garbage bytes) is Ruby's too.
+      # PFB and dfont are served since fontisan-rs#18 / #192 gap 5. Ruby's
+      # detect_format does not recognise the corpus PFA (nil), so the tier may
+      # take it; its error row equals the golden either way. Anything
+      # detect_format cannot name (empty or garbage bytes) is Ruby's too.
       scan_corpus.call(lambda { |path|
         case File.extname(path).downcase
-        when ".pfb" then ["ruby"]
+        when ".pfb" then [tier]
         when ".pfa" then ["ruby", tier]
         else Fontisan::FontLoader.detect_format(path).nil? ? ["ruby"] : [tier]
         end
@@ -218,12 +217,12 @@ begin
     present = { "auto_all" => tiers, "auto_no_native" => tiers - ["native"], "auto_none" => [] }.fetch(scenario)
     want = Fontisan::Engine::AUTO_ORDER.map(&:to_s).find { |t| t == "ruby" || present.include?(t) }
     problems << "auto resolved #{resolved.call}, expected #{want}" unless resolved.call == want
-    # The allowed set per row mirrors scripts/tier_smoke.rb: handed extensions
-    # AND detect_format-nil files (the malformed corpus) always serve via Ruby,
-    # whatever tier auto picks — post-flip `want` can be native/ffi, which
-    # previously masked these rows.
+    # The allowed set per row mirrors scripts/tier_smoke.rb: detect_format-nil
+    # files (the malformed corpus and the unrecognised PFA) always serve via
+    # Ruby, whatever tier auto picks — post-flip `want` can be native/ffi,
+    # which previously masked these rows.
     served = scan_corpus.call(lambda { |path|
-      handed = HANDED_TO_RUBY.include?(File.extname(path).downcase) || Fontisan::FontLoader.detect_format(path).nil?
+      handed = Fontisan::FontLoader.detect_format(path).nil?
       [want, *("ruby" if handed)]
     })
     problems << "no #{want} row served" if served[want].zero?

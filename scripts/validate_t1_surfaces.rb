@@ -87,7 +87,7 @@ end
     failures << "#{tier} #{operation} served_by #{served}" unless served == tier
   end
 
-  # convert keeps Type 1 with Ruby, which now converts it for real: the
+  # convert serves Type 1 sources through the tier since fontisan-rs#18: the
   # corpus PFB converts to a loadable TTF (sfnt magic 00 01 00 00).
   require "tmpdir"
   ENV["FONTISAN_ENGINE"] = tier
@@ -98,15 +98,15 @@ end
     File.binread(out)
   end
   served = Fontisan::Engine.served_by(:convert).to_s
-  failures << "#{tier} convert served_by #{served}" unless served == "ruby"
+  failures << "#{tier} convert served_by #{served}" unless served == tier
   failures << "#{tier} convert produced #{converted.bytesize} bytes, head #{converted[0, 4].inspect}" unless
     converted[0, 4] == "\x00\x01\x00\x00"
 
-  # scan keeps its Ruby rows (the goldens record Ruby's); audit_dir serves
-  # the walk through the tier and hands the Type 1 row back to Ruby.
+  # scan serves its Type 1 row through the tier; audit_dir serves the walk
+  # through the tier and still hands the Type 1 row back to Ruby.
   outcome(tier, :scan, [FONT])
   served = served_scan(tier, FONT)
-  failures << "#{tier} scan served_by #{served}" unless served == "ruby"
+  failures << "#{tier} scan served_by #{served}" unless served == tier
 
   served, row_ok = served_audit_dir(tier, FONT)
   failures << "#{tier} audit_dir served_by #{served}" unless served == tier
