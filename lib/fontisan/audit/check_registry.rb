@@ -48,7 +48,9 @@ module Fontisan
                         cmap/format_12 no_vert_and_vrt2
                         colr_glyph_entry_with_no_layers
                         varfont/instances_in_order required_tables
-                        name/italic_names],
+                        name/italic_names mandatory_glyphs
+                        empty_glyph_on_gid1_for_colrv0
+                        typoascender_exceeds_Agrave],
       }.freeze
 
       # @param profile [Symbol]
@@ -117,6 +119,11 @@ module Fontisan
           Checks::VarfontInstancesInOrderCheck
         when :required_tables then Checks::RequiredTablesCheck
         when :"name/italic_names" then Checks::NameItalicNamesCheck
+        when :mandatory_glyphs then Checks::MandatoryGlyphsCheck
+        when :empty_glyph_on_gid1_for_colrv0
+          Checks::EmptyGlyphOnGid1ForColrV0Check
+        when :typoascender_exceeds_Agrave
+          Checks::TypoascenderExceedsAgraveCheck
         end
       end
     end

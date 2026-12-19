@@ -14,7 +14,7 @@ module Fontisan
           colr = font.table("COLR")
           return [] unless colr
 
-          records = colr.respond_to?(:base_glyph_records) ? colr.base_glyph_records : []
+          records = colr.base_glyph_records
           bad = Array(records).select { |rec| rec.num_layers.to_i.zero? }
           return [] if bad.empty?
 
