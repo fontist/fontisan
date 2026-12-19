@@ -64,6 +64,14 @@ module Fontisan
                "fontisan/audit/checks/name_char_restrictions_check"
       autoload :NameFamilyAndStyleMaxLengthCheck,
                "fontisan/audit/checks/name_family_and_style_max_length_check"
+      autoload :MandatoryAvarTableCheck,
+               "fontisan/audit/checks/mandatory_avar_table_check"
+      autoload :VarfontUnsupportedAxesCheck,
+               "fontisan/audit/checks/varfont_unsupported_axes_check"
+      autoload :FvarInstancePsNamesCheck,
+               "fontisan/audit/checks/fvar_instance_ps_names_check"
+      autoload :FvarNameEntriesCheck,
+               "fontisan/audit/checks/fvar_name_entries_check"
     end
   end
 end
