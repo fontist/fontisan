@@ -44,7 +44,8 @@ module Fontisan
                         name/char_restrictions
                         name/family_and_style_max_length mandatory_avar_table
                         varfont/unsupported_axes fvar_instance_ps_names
-                        fvar_name_entries],
+                        fvar_name_entries soft_hyphen rupee math_signs_width
+                        cmap/format_12],
       }.freeze
 
       # @param profile [Symbol]
@@ -102,6 +103,10 @@ module Fontisan
         when :"varfont/unsupported_axes" then Checks::VarfontUnsupportedAxesCheck
         when :fvar_instance_ps_names then Checks::FvarInstancePsNamesCheck
         when :fvar_name_entries then Checks::FvarNameEntriesCheck
+        when :soft_hyphen then Checks::SoftHyphenCheck
+        when :rupee then Checks::RupeeCheck
+        when :math_signs_width then Checks::MathSignsWidthCheck
+        when :"cmap/format_12" then Checks::CmapFormat12Check
         end
       end
     end
