@@ -39,8 +39,9 @@ module Fontisan
           return [] unless font.has_table?("post")
 
           post = font.table("post")
-          names = post.respond_to?(:glyph_names) ? post.glyph_names : nil
-          Array(names).map(&:to_s)
+          return [] unless post
+
+          Array(post.glyph_names).map(&:to_s)
         end
         private_class_method :glyph_names
 

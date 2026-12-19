@@ -52,7 +52,9 @@ module Fontisan
 
         def self.glyph_name(font, gid)
           post = font.table("post")
-          names = post.respond_to?(:glyph_names) ? post.glyph_names : nil
+          return "glyph#{gid}" unless post
+
+          names = post.glyph_names
           names && names[gid] && !names[gid].empty? ? names[gid] : "glyph#{gid}"
         rescue StandardError
           "glyph#{gid}"

@@ -12,7 +12,7 @@ module Fontisan
           return [] unless font.has_table?("COLR")
 
           colr = font.table("COLR")
-          return [] unless colr.respond_to?(:version) && colr.version.to_i.zero?
+          return [] unless colr && colr.version.to_i.zero?
 
           outline = GlyphAccessor.new(font).outline_for_id(1)
           return [] unless outline && !outline.contours.empty?
