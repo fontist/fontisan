@@ -38,7 +38,9 @@ module Fontisan
         per_table: OT_TABLE_CHECKS,
         fontspector: %i[sfnt_version unwanted_tables unwanted_aat_tables linegaps
                         os2_metrics_match_hhea integer_ppem_if_hinted
-                        whitespace_glyphs whitespace_widths],
+                        whitespace_glyphs whitespace_widths dsig no_mac_entries
+                        control_chars name/trailing_spaces
+                        name/no_copyright_on_description],
       }.freeze
 
       # @param profile [Symbol]
@@ -81,6 +83,12 @@ module Fontisan
         when :integer_ppem_if_hinted then Checks::IntegerPpemIfHintedCheck
         when :whitespace_glyphs then Checks::WhitespaceGlyphsCheck
         when :whitespace_widths then Checks::WhitespaceWidthsCheck
+        when :dsig then Checks::DsigCheck
+        when :no_mac_entries then Checks::NoMacEntriesCheck
+        when :control_chars then Checks::ControlCharsCheck
+        when :"name/trailing_spaces" then Checks::NameTrailingSpacesCheck
+        when :"name/no_copyright_on_description"
+          Checks::NameNoCopyrightOnDescriptionCheck
         end
       end
     end
