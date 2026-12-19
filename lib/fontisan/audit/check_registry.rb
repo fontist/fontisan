@@ -45,7 +45,9 @@ module Fontisan
                         name/family_and_style_max_length mandatory_avar_table
                         varfont/unsupported_axes fvar_instance_ps_names
                         fvar_name_entries soft_hyphen rupee math_signs_width
-                        cmap/format_12],
+                        cmap/format_12 no_vert_and_vrt2
+                        colr_glyph_entry_with_no_layers
+                        varfont/instances_in_order],
       }.freeze
 
       # @param profile [Symbol]
@@ -107,6 +109,11 @@ module Fontisan
         when :rupee then Checks::RupeeCheck
         when :math_signs_width then Checks::MathSignsWidthCheck
         when :"cmap/format_12" then Checks::CmapFormat12Check
+        when :no_vert_and_vrt2 then Checks::NoVertAndVrt2Check
+        when :colr_glyph_entry_with_no_layers
+          Checks::ColrGlyphEntryWithNoLayersCheck
+        when :"varfont/instances_in_order"
+          Checks::VarfontInstancesInOrderCheck
         end
       end
     end

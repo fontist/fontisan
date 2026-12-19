@@ -77,6 +77,12 @@ module Fontisan
       autoload :MathSignsWidthCheck,
                "fontisan/audit/checks/math_signs_width_check"
       autoload :CmapFormat12Check, "fontisan/audit/checks/cmap_format_12_check"
+      autoload :NoVertAndVrt2Check,
+               "fontisan/audit/checks/no_vert_and_vrt2_check"
+      autoload :ColrGlyphEntryWithNoLayersCheck,
+               "fontisan/audit/checks/colr_glyph_entry_with_no_layers_check"
+      autoload :VarfontInstancesInOrderCheck,
+               "fontisan/audit/checks/varfont_instances_in_order_check"
     end
   end
 end
