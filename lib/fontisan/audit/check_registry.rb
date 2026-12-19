@@ -42,7 +42,9 @@ module Fontisan
                         control_chars name/trailing_spaces
                         name/no_copyright_on_description smart_dropout
                         name/char_restrictions
-                        name/family_and_style_max_length],
+                        name/family_and_style_max_length mandatory_avar_table
+                        varfont/unsupported_axes fvar_instance_ps_names
+                        fvar_name_entries],
       }.freeze
 
       # @param profile [Symbol]
@@ -96,6 +98,10 @@ module Fontisan
           Checks::NameCharRestrictionsCheck
         when :"name/family_and_style_max_length"
           Checks::NameFamilyAndStyleMaxLengthCheck
+        when :mandatory_avar_table then Checks::MandatoryAvarTableCheck
+        when :"varfont/unsupported_axes" then Checks::VarfontUnsupportedAxesCheck
+        when :fvar_instance_ps_names then Checks::FvarInstancePsNamesCheck
+        when :fvar_name_entries then Checks::FvarNameEntriesCheck
         end
       end
     end

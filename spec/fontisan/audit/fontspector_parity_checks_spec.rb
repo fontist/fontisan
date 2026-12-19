@@ -319,10 +319,105 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe Fontisan::Audit::Checks::MandatoryAvarTableCheck do
+    it ".code returns :mandatory_avar_table" do
+      expect(described_class.code).to eq(:mandatory_avar_table)
+    end
+
+    it "warns when a variable font has no avar table" do
+      font = Struct.new(:tags) do
+        def has_table?(tag)
+          tags.include?(tag)
+        end
+      end.new(["fvar"])
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("warning")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::VarfontUnsupportedAxesCheck do
+    it ".code returns :varfont/unsupported_axes" do
+      expect(described_class.code).to eq(:"varfont/unsupported_axes")
+    end
+
+    it "flags an ital axis" do
+      axis = Struct.new(:axis_tag).new("ital")
+      fvar = Struct.new(:axes).new([axis])
+      font = Struct.new(:fvar) do
+        def has_table?(tag)
+          tag == "fvar"
+        end
+
+        def table(tag)
+          fvar if tag == "fvar"
+        end
+      end.new(fvar)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::FvarInstancePsNamesCheck do
+    it ".code returns :fvar_instance_ps_names" do
+      expect(described_class.code).to eq(:fvar_instance_ps_names)
+    end
+
+    it "flags an instance without a PostScript name" do
+      fvar = Struct.new(:instances).new([{ name_id: 260, postscript_name_id: nil }])
+      font = Struct.new(:fvar) do
+        def has_table?(tag)
+          tag == "fvar"
+        end
+
+        def table(tag)
+          fvar if tag == "fvar"
+        end
+      end.new(fvar)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::FvarNameEntriesCheck do
+    it ".code returns :fvar_name_entries" do
+      expect(described_class.code).to eq(:fvar_name_entries)
+    end
+
+    it "flags an instance name ID missing from the name table" do
+      axis = Struct.new(:axis_tag, :axis_name_id).new("wght", 256)
+      fvar = Struct.new(:axes, :instances).new([axis], [{ name_id: 260, coordinates: [400.0] }])
+      rec = Struct.new(:name_id).new(1)
+      name = Struct.new(:name_records) do
+        def english_name(_id)
+          nil
+        end
+      end.new([rec])
+      font = Struct.new(:tables) do
+        def has_table?(tag)
+          %w[fvar name].include?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+      end.new({ "fvar" => fvar, "name" => name })
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.message).to include("nameID=260")
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1 + wave-2 + wave-3 parity checks" do
+    it ".for(:fontspector) returns the wave-1..4 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(16)
+      expect(checks.size).to eq(20)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
