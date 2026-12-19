@@ -485,10 +485,82 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe Fontisan::Audit::Checks::NoVertAndVrt2Check do
+    it ".code returns :no_vert_and_vrt2" do
+      expect(described_class.code).to eq(:no_vert_and_vrt2)
+    end
+
+    it "flags a GSUB with both vert and vrt2 features" do
+      gsub = Struct.new(:script_features).new({ "DFLT" => %w[vert vrt2] })
+      font = Struct.new(:gsub) do
+        def has_table?(tag)
+          tag == "GSUB"
+        end
+
+        def table(tag)
+          gsub if tag == "GSUB"
+        end
+      end.new(gsub)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::ColrGlyphEntryWithNoLayersCheck do
+    it ".code returns :colr_glyph_entry_with_no_layers" do
+      expect(described_class.code).to eq(:colr_glyph_entry_with_no_layers)
+    end
+
+    it "flags a COLR base glyph record with zero layers" do
+      rec = Struct.new(:glyph_id, :num_layers).new(42, 0)
+      colr = Struct.new(:base_glyph_records).new([rec])
+      font = Struct.new(:colr) do
+        def has_table?(tag)
+          tag == "COLR"
+        end
+
+        def table(tag)
+          colr if tag == "COLR"
+        end
+      end.new(colr)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.message).to include("42")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::VarfontInstancesInOrderCheck do
+    it ".code returns :varfont/instances_in_order" do
+      expect(described_class.code).to eq(:"varfont/instances_in_order")
+    end
+
+    it "flags instances ordered by descending weight" do
+      axis = Struct.new(:axis_tag).new("wght")
+      instances = [{ coordinates: [700.0] }, { coordinates: [400.0] }]
+      fvar = Struct.new(:axes, :instances).new([axis], instances)
+      font = Struct.new(:fvar) do
+        def has_table?(tag)
+          tag == "fvar"
+        end
+
+        def table(tag)
+          fvar if tag == "fvar"
+        end
+      end.new(fvar)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..5 parity checks" do
+    it ".for(:fontspector) returns the wave-1..6 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(24)
+      expect(checks.size).to eq(27)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
