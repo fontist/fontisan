@@ -414,10 +414,81 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe Fontisan::Audit::Checks::SoftHyphenCheck do
+    it ".code returns :soft_hyphen" do
+      expect(described_class.code).to eq(:soft_hyphen)
+    end
+
+    it "warns when U+00AD is mapped" do
+      cmap = Struct.new(:unicode_mappings).new({ 0x00AD => 5 })
+      font = Struct.new(:cmap) do
+        def table(tag)
+          cmap if tag == "cmap"
+        end
+      end.new(cmap)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("warning")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::RupeeCheck do
+    it ".code returns :rupee" do
+      expect(described_class.code).to eq(:rupee)
+    end
+
+    it "fails for an Indic font without the rupee sign" do
+      cmap = Struct.new(:unicode_mappings).new({ 0x0988 => 5 })
+      font = Struct.new(:cmap) do
+        def table(tag)
+          cmap if tag == "cmap"
+        end
+      end.new(cmap)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+    end
+
+    it "warns for a non-Indic font without the rupee sign" do
+      cmap = Struct.new(:unicode_mappings).new({ 0x0041 => 5 })
+      font = Struct.new(:cmap) do
+        def table(tag)
+          cmap if tag == "cmap"
+        end
+      end.new(cmap)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("warning")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::MathSignsWidthCheck do
+    it ".code returns :math_signs_width" do
+      expect(described_class.code).to eq(:math_signs_width)
+    end
+
+    it "returns an Array of Issues on a real font" do
+      expect(described_class.call(ttf)).to be_an(Array)
+    end
+  end
+
+  describe Fontisan::Audit::Checks::CmapFormat12Check do
+    it ".code returns :cmap/format_12" do
+      expect(described_class.code).to eq(:"cmap/format_12")
+    end
+
+    it "returns an Array of Issues on a real font" do
+      expect(described_class.call(ttf)).to be_an(Array)
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..4 parity checks" do
+    it ".for(:fontspector) returns the wave-1..5 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(20)
+      expect(checks.size).to eq(24)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)

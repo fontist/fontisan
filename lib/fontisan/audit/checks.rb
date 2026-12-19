@@ -72,6 +72,11 @@ module Fontisan
                "fontisan/audit/checks/fvar_instance_ps_names_check"
       autoload :FvarNameEntriesCheck,
                "fontisan/audit/checks/fvar_name_entries_check"
+      autoload :SoftHyphenCheck, "fontisan/audit/checks/soft_hyphen_check"
+      autoload :RupeeCheck, "fontisan/audit/checks/rupee_check"
+      autoload :MathSignsWidthCheck,
+               "fontisan/audit/checks/math_signs_width_check"
+      autoload :CmapFormat12Check, "fontisan/audit/checks/cmap_format_12_check"
     end
   end
 end
