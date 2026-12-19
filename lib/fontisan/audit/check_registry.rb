@@ -36,6 +36,9 @@ module Fontisan
                  ot_name ot_post ot_kern ot_cff ot_glyf ot_layout
                  naming_consistency],
         per_table: OT_TABLE_CHECKS,
+        fontspector: %i[sfnt_version unwanted_tables unwanted_aat_tables linegaps
+                        os2_metrics_match_hhea integer_ppem_if_hinted
+                        whitespace_glyphs whitespace_widths],
       }.freeze
 
       # @param profile [Symbol]
@@ -70,6 +73,14 @@ module Fontisan
         when :ot_cff then Checks::CffTableCheck
         when :ot_glyf then Checks::GlyfTableCheck
         when :ot_layout then Checks::LayoutTableCheck
+        when :sfnt_version then Checks::SfntVersionCheck
+        when :unwanted_tables then Checks::UnwantedTablesCheck
+        when :unwanted_aat_tables then Checks::UnwantedAatTablesCheck
+        when :linegaps then Checks::LinegapsCheck
+        when :os2_metrics_match_hhea then Checks::Os2MetricsMatchHheaCheck
+        when :integer_ppem_if_hinted then Checks::IntegerPpemIfHintedCheck
+        when :whitespace_glyphs then Checks::WhitespaceGlyphsCheck
+        when :whitespace_widths then Checks::WhitespaceWidthsCheck
         end
       end
     end

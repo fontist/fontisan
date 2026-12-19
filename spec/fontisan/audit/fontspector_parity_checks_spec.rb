@@ -1,0 +1,187 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+
+RSpec.describe "Audit Fontspector parity checks (wave 1)" do
+  let(:font_path) { "spec/fixtures/fonttools/TestTTF.ttf" }
+  let(:otf_path) { "spec/fixtures/fonttools/TestOTF.otf" }
+  let(:ttf) { Fontisan::FontLoader.load(font_path) }
+  let(:otf) { Fontisan::FontLoader.load(otf_path) }
+
+  describe Fontisan::Audit::Checks::SfntVersionCheck do
+    it ".code returns :sfnt_version" do
+      expect(described_class.code).to eq(:sfnt_version)
+    end
+
+    it "passes on real TrueType and CFF fonts" do
+      expect(described_class.call(ttf)).to be_empty
+      expect(described_class.call(otf)).to be_empty
+    end
+
+    it "flags a TrueType-outline font with a non-0x00010000 sfntVersion" do
+      header = Struct.new(:sfnt_version).new(0x4F54544F)
+      font = Struct.new(:header) do
+        def has_table?(tag)
+          tag == "glyf"
+        end
+      end.new(header)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+      expect(issues.first.category).to eq("sfnt_version")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::UnwantedTablesCheck do
+    it ".code returns :unwanted_tables" do
+      expect(described_class.code).to eq(:unwanted_tables)
+    end
+
+    it "flags an unwanted table by tag" do
+      font = Struct.new(:tags) do
+        def has_table?(tag)
+          tags.include?(tag)
+        end
+      end.new(["head", "FFTM"])
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.message).to include("FFTM")
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::UnwantedAatTablesCheck do
+    it ".code returns :unwanted_aat_tables" do
+      expect(described_class.code).to eq(:unwanted_aat_tables)
+    end
+
+    it "flags an AAT table by tag" do
+      font = Struct.new(:tags) do
+        def has_table?(tag)
+          tags.include?(tag)
+        end
+      end.new(["head", "morx"])
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.message).to include("morx")
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::LinegapsCheck do
+    it ".code returns :linegaps" do
+      expect(described_class.code).to eq(:linegaps)
+    end
+
+    it "warns on non-zero hhea and OS/2 line gaps" do
+      os2 = Struct.new(:s_typo_line_gap).new(250)
+      hhea = Struct.new(:line_gap).new(100)
+      font = Struct.new(:tables) do
+        def has_table?(tag)
+          %w[OS/2 hhea].include?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+      end.new({ "OS/2" => os2, "hhea" => hhea })
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(2)
+      expect(issues.map(&:severity).uniq).to eq(["warning"])
+    end
+  end
+
+  describe Fontisan::Audit::Checks::Os2MetricsMatchHheaCheck do
+    it ".code returns :os2_metrics_match_hhea" do
+      expect(described_class.code).to eq(:os2_metrics_match_hhea)
+    end
+
+    it "flags mismatched ascender/descender/lineGap" do
+      os2 = Struct.new(:s_typo_ascender, :s_typo_descender,
+                       :s_typo_line_gap).new(800, -200, 0)
+      hhea = Struct.new(:ascent, :descent, :line_gap).new(900, -100, 0)
+      font = Struct.new(:tables) do
+        def has_table?(tag)
+          %w[OS/2 hhea].include?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+      end.new({ "OS/2" => os2, "hhea" => hhea })
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(2)
+      expect(issues.map(&:severity).uniq).to eq(["error"])
+    end
+
+    it "returns an Array of Issues on a real font" do
+      issues = described_class.call(ttf)
+      expect(issues).to be_an(Array)
+      issues.each do |i|
+        expect(i).to be_a(Fontisan::Models::ValidationReport::Issue)
+        expect(i.category).to eq("os2_metrics_match_hhea")
+      end
+    end
+  end
+
+  describe Fontisan::Audit::Checks::IntegerPpemIfHintedCheck do
+    it ".code returns :integer_ppem_if_hinted" do
+      expect(described_class.code).to eq(:integer_ppem_if_hinted)
+    end
+
+    it "is empty for a font without an fpgm table" do
+      font = Struct.new(:tags) do
+        def has_table?(tag)
+          tags.include?(tag)
+        end
+      end.new(["head"])
+
+      expect(described_class.call(font)).to be_empty
+    end
+  end
+
+  describe Fontisan::Audit::Checks::WhitespaceGlyphsCheck do
+    it ".code returns :whitespace_glyphs" do
+      expect(described_class.code).to eq(:whitespace_glyphs)
+    end
+
+    it "flags missing SPACE and NBSP mappings" do
+      cmap = Struct.new(:unicode_mappings).new({ 0x41 => 1 })
+      font = Struct.new(:cmap) do
+        def table(tag)
+          cmap if tag == "cmap"
+        end
+      end.new(cmap)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(2)
+      expect(issues.map(&:category).uniq).to eq(["whitespace_glyphs"])
+    end
+  end
+
+  describe Fontisan::Audit::Checks::WhitespaceWidthsCheck do
+    it ".code returns :whitespace_widths" do
+      expect(described_class.code).to eq(:whitespace_widths)
+    end
+
+    it "returns an Array of Issues on a real font" do
+      issues = described_class.call(ttf)
+      expect(issues).to be_an(Array)
+      expect(issues).to all(be_a(Fontisan::Models::ValidationReport::Issue))
+    end
+  end
+
+  describe Fontisan::Audit::CheckRegistry do
+    it ".for(:fontspector) returns the wave-1 parity checks" do
+      checks = described_class.for(:fontspector)
+      expect(checks.size).to eq(8)
+      expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
+    end
+  end
+end

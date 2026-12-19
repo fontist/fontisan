@@ -37,6 +37,20 @@ module Fontisan
       autoload :LayoutTableCheck, "fontisan/audit/checks/layout_table_check"
       autoload :NamingConsistencyCheck,
                "fontisan/audit/checks/naming_consistency_check"
+      autoload :SfntVersionCheck, "fontisan/audit/checks/sfnt_version_check"
+      autoload :UnwantedTablesCheck,
+               "fontisan/audit/checks/unwanted_tables_check"
+      autoload :UnwantedAatTablesCheck,
+               "fontisan/audit/checks/unwanted_aat_tables_check"
+      autoload :LinegapsCheck, "fontisan/audit/checks/linegaps_check"
+      autoload :Os2MetricsMatchHheaCheck,
+               "fontisan/audit/checks/os2_metrics_match_hhea_check"
+      autoload :IntegerPpemIfHintedCheck,
+               "fontisan/audit/checks/integer_ppem_if_hinted_check"
+      autoload :WhitespaceGlyphsCheck,
+               "fontisan/audit/checks/whitespace_glyphs_check"
+      autoload :WhitespaceWidthsCheck,
+               "fontisan/audit/checks/whitespace_widths_check"
     end
   end
 end
