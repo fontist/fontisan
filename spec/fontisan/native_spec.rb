@@ -242,6 +242,24 @@ RSpec.describe Fontisan::Native do
       end
     end
 
+    it "serves the :fontspector profile natively with the Ruby tier's output" do
+      want = ruby_result { Fontisan::Reference.audit(ttf, validate: :fontspector) }
+      with_engine("native") do
+        expect(Fontisan::Reference.audit(ttf, validate: :fontspector)).to eq(want)
+        expect(Fontisan::Engine.served_by(:audit)).to eq(:native)
+      end
+      expect(described_class.supports_options?(:audit, { validate: :fontspector })).to be(true)
+      expect(described_class.supports_options?(:audit, { validate: :orts })).to be(false)
+    end
+
+    it "serves fontspector audit_dir entries natively with the Ruby tier's output" do
+      want = ruby_result { Fontisan::Reference.audit_dir(fixtures, validate: :fontspector) }
+      with_engine("native") do
+        expect(Fontisan::Reference.audit_dir(fixtures, validate: :fontspector)).to eq(want)
+        expect(Fontisan::Engine.served_by(:audit_dir)).to eq(:native)
+      end
+    end
+
     it "rebuilds the Ruby tier's error class, message and cause chain" do
       Dir.mktmpdir("bad") do |dir|
         bad = File.join(dir, "bad.ttf")

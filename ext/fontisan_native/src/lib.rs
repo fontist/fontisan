@@ -29,7 +29,7 @@ use std::path::Path;
 
 /// Bumped on any change to the functions below. `lib/fontisan/native.rb` refuses a
 /// mismatch (then the tier is simply unavailable).
-const ABI_VERSION: u32 = 2;
+const ABI_VERSION: u32 = 3;
 
 /// What the engine reported, before it becomes a Ruby exception.
 enum Fail {
@@ -267,7 +267,24 @@ fn native_read(ruby: &Ruby, path: String, metadata: bool, lazy: bool) -> Result<
     rows(ruby, &docs)
 }
 
-fn native_audit(ruby: &Ruby, path: String, validate: bool) -> Result<RArray, Error> {
+/// The validation profile the Ruby `validate:` option asks for: `true` runs
+/// the default checks, `:fontspector` the Fontspector universal profile.
+fn validate_profile(validate: bool, fontspector: bool) -> Option<audit::ValidateProfile> {
+    if fontspector {
+        Some(audit::ValidateProfile::Fontspector)
+    } else if validate {
+        Some(audit::ValidateProfile::Default)
+    } else {
+        None
+    }
+}
+
+fn native_audit(
+    ruby: &Ruby,
+    path: String,
+    validate: bool,
+    fontspector: bool,
+) -> Result<RArray, Error> {
     let docs = finish(
         ruby,
         nogvl(move || {
@@ -275,8 +292,12 @@ fn native_audit(ruby: &Ruby, path: String, validate: bool) -> Result<RArray, Err
             let name = Path::new(&path)
                 .file_name()
                 .map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
-            let reports = audit::audit_staged(&bytes, &name, validate)
-                .map_err(|(e, stage)| Fail::from_doc(&audit::command_error_json(&e, stage)))?;
+            let reports = audit::audit_staged_profile(
+                &bytes,
+                &name,
+                validate_profile(validate, fontspector),
+            )
+            .map_err(|(e, stage)| Fail::from_doc(&audit::command_error_json(&e, stage)))?;
             Ok(reports.iter().map(audit::Report::to_json).collect::<Vec<_>>())
         }),
     )?;
@@ -302,16 +323,22 @@ fn native_scan(ruby: &Ruby, path: String) -> Result<RArray, Error> {
     rows(ruby, &docs)
 }
 
-/// One engine row per font file below `dir` (see `audit::dir_row`).
-fn native_audit_dir_rows(ruby: &Ruby, dir: String, validate: bool) -> Result<RArray, Error> {
+/// One engine row per font file below `dir` (see `audit::dir_row_profile`).
+fn native_audit_dir_rows(
+    ruby: &Ruby,
+    dir: String,
+    validate: bool,
+    fontspector: bool,
+) -> Result<RArray, Error> {
     let docs = finish(
         ruby,
         nogvl(move || {
             let files = scan::font_files(Path::new(&dir))
                 .map_err(|e| Fail::simple("IOError", format!("cannot read {dir}: {e}")))?;
+            let profile = validate_profile(validate, fontspector);
             Ok(files
                 .iter()
-                .map(|file| audit::dir_row(file, validate))
+                .map(|file| audit::dir_row_profile(file, profile))
                 .collect::<Vec<_>>())
         }),
     )?;
@@ -480,9 +507,9 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     native.define_singleton_method("extension_abi_version", function!(extension_abi_version, 0))?;
     native.define_singleton_method("extension_engine_rev", function!(extension_engine_rev, 0))?;
     native.define_singleton_method("native_read", function!(native_read, 3))?;
-    native.define_singleton_method("native_audit", function!(native_audit, 2))?;
+    native.define_singleton_method("native_audit", function!(native_audit, 3))?;
     native.define_singleton_method("native_scan", function!(native_scan, 1))?;
-    native.define_singleton_method("native_audit_dir_rows", function!(native_audit_dir_rows, 2))?;
+    native.define_singleton_method("native_audit_dir_rows", function!(native_audit_dir_rows, 3))?;
     native.define_singleton_method("native_supports_file", function!(native_supports_file, 1))?;
     native.define_singleton_method("native_convert", function!(native_convert, 4))?;
     native.define_singleton_method("native_extract", function!(native_extract, 3))?;

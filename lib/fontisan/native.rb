@@ -20,13 +20,13 @@ module Fontisan
     # Cross-compiled platform gems ship one build per Ruby minor, in a
     # directory named for it (rake-compiler's fat-binary layout).
     VERSIONED_EXTENSION = "fontisan/native/#{RUBY_VERSION[/\A\d+\.\d+/]}/fontisan_native".freeze
-    ABI_VERSION = 2
+    ABI_VERSION = 3
 
     # The fontisan-rs commit both binaries must be built from: the `rev` of the
     # engine pin in ext/*/Cargo.toml, which each build embeds. ABI_VERSION does
     # not move on a repin, so this is what keeps a stale binary from serving old
     # behaviour. A repin seds it with the Cargo files (repin-push162.sh).
-    ENGINE_REV = "b6a4116c162701548a510f98cd4a1b3ce14b6b80"
+    ENGINE_REV = "5ceacb476621a008ab672935e41b71c301a673e2"
 
     # Operations served natively. Convert, extract, instance and subset are
     # path-based only (card 2f): the object-based entry points
@@ -95,7 +95,7 @@ module Fontisan
         when *ByteOps::BYTE_OPERATIONS then byte_options?(operation, options, path)
         when :glyph_ids then glyph_ids_options?(options, path)
         when :outline_hashes then outline_hashes_options?(options, path)
-        when :audit, :audit_dir then options.keys.all?(:validate) && [true, false, nil].include?(options[:validate])
+        when :audit, :audit_dir then audit_options?(options)
         when :scan then options.empty?
         else false
         end
@@ -166,6 +166,17 @@ module Fontisan
           [true, false].include?(options.fetch(:lazy, true))
       end
 
+      # `validate:` values the engine serves: false/nil (no checks), true (the
+      # default checks) and the Rust-backed :fontspector profile.
+      def audit_options?(options)
+        options.keys.all?(:validate) &&
+          ([true, false, nil].include?(options[:validate]) || fontspector?(options[:validate]))
+      end
+
+      def fontspector?(validate)
+        [:fontspector, "fontspector"].include?(validate)
+      end
+
       # Writes the converted font to +output+ and returns the ConvertCommand
       # result hash, rebuilt from the engine's bytes and the input header.
       def convert(path, output:, timestamp: nil, **options)
@@ -220,7 +231,7 @@ module Fontisan
       end
 
       def audit(path, validate: false)
-        native_audit(File.path(path), validate ? true : false)
+        native_audit(File.path(path), validate ? true : false, fontspector?(validate))
       end
 
       def scan(paths)
@@ -232,7 +243,7 @@ module Fontisan
       # :ruby.
       def audit_dir(dir, validate: false)
         dir = File.path(dir)
-        native_audit_dir_rows(dir, validate ? true : false).filter_map do |row|
+        native_audit_dir_rows(dir, validate ? true : false, fontspector?(validate)).filter_map do |row|
           rel = Fontisan::Reference.relative_row_path(dir, row["path"])
           next if rel.split("/").any? { |part| part.start_with?(".") }
 
