@@ -557,10 +557,37 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe Fontisan::Audit::Checks::RequiredTablesCheck do
+    it ".code returns :required_tables" do
+      expect(described_class.code).to eq(:required_tables)
+    end
+
+    it "reports missing required tables from the flavour" do
+      font = Struct.new(:tags, :sfnt_version) do
+        def has_table?(tag)
+          tags.include?(tag)
+        end
+
+        def header
+          Struct.new(:sfnt_version).new(sfnt_version)
+        end
+      end.new(%w[cmap head], 0x00010000)
+
+      issues = described_class.call(font)
+      expect(issues.any? { |i| i.severity == "error" && i.message.include?("missing") }).to be(true)
+    end
+  end
+
+  describe Fontisan::Audit::Checks::NameItalicNamesCheck do
+    it ".code returns :name/italic_names" do
+      expect(described_class.code).to eq(:"name/italic_names")
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..6 parity checks" do
+    it ".for(:fontspector) returns the wave-1..7 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(27)
+      expect(checks.size).to eq(29)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)

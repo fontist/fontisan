@@ -47,7 +47,8 @@ module Fontisan
                         fvar_name_entries soft_hyphen rupee math_signs_width
                         cmap/format_12 no_vert_and_vrt2
                         colr_glyph_entry_with_no_layers
-                        varfont/instances_in_order],
+                        varfont/instances_in_order required_tables
+                        name/italic_names],
       }.freeze
 
       # @param profile [Symbol]
@@ -114,6 +115,8 @@ module Fontisan
           Checks::ColrGlyphEntryWithNoLayersCheck
         when :"varfont/instances_in_order"
           Checks::VarfontInstancesInOrderCheck
+        when :required_tables then Checks::RequiredTablesCheck
+        when :"name/italic_names" then Checks::NameItalicNamesCheck
         end
       end
     end
