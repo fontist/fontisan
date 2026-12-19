@@ -83,6 +83,10 @@ module Fontisan
                "fontisan/audit/checks/colr_glyph_entry_with_no_layers_check"
       autoload :VarfontInstancesInOrderCheck,
                "fontisan/audit/checks/varfont_instances_in_order_check"
+      autoload :RequiredTablesCheck,
+               "fontisan/audit/checks/required_tables_check"
+      autoload :NameItalicNamesCheck,
+               "fontisan/audit/checks/name_italic_names_check"
     end
   end
 end
