@@ -176,12 +176,82 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe Fontisan::Audit::Checks::DsigCheck do
+    it ".code returns :dsig" do
+      expect(described_class.code).to eq(:dsig)
+    end
+
+    it "returns an Array of Issues on a real font" do
+      expect(described_class.call(ttf)).to be_an(Array)
+    end
+  end
+
+  describe Fontisan::Audit::Checks::NoMacEntriesCheck do
+    it ".code returns :no_mac_entries" do
+      expect(described_class.code).to eq(:no_mac_entries)
+    end
+
+    it "flags Macintosh-platform name records" do
+      records = [
+        Struct.new(:platform_id, :name_id).new(1, 6),
+        Struct.new(:platform_id, :name_id).new(3, 6),
+      ]
+      name = Struct.new(:name_records).new(records)
+      font = Struct.new(:name_table) do
+        def has_table?(tag)
+          tag == "name"
+        end
+
+        def table(tag)
+          name_table if tag == "name"
+        end
+      end.new(name)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.message).to include("name ID 6")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::ControlCharsCheck do
+    it ".code returns :control_chars" do
+      expect(described_class.code).to eq(:control_chars)
+    end
+
+    it "flags a mapped control character except CR" do
+      cmap = Struct.new(:unicode_mappings).new({ 0x01 => 3, 0x0D => 4 })
+      font = Struct.new(:cmap) do
+        def table(tag)
+          cmap if tag == "cmap"
+        end
+      end.new(cmap)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.message).to include("U+0001")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::NameTrailingSpacesCheck do
+    it ".code returns :name/trailing_spaces" do
+      expect(described_class.code).to eq(:"name/trailing_spaces")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::NameNoCopyrightOnDescriptionCheck do
+    it ".code returns :name/no_copyright_on_description" do
+      expect(described_class.code).to eq(:"name/no_copyright_on_description")
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1 parity checks" do
+    it ".for(:fontspector) returns the wave-1 + wave-2 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(8)
+      expect(checks.size).to eq(13)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::ControlCharsCheck)
     end
   end
 end

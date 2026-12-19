@@ -51,6 +51,13 @@ module Fontisan
                "fontisan/audit/checks/whitespace_glyphs_check"
       autoload :WhitespaceWidthsCheck,
                "fontisan/audit/checks/whitespace_widths_check"
+      autoload :DsigCheck, "fontisan/audit/checks/dsig_check"
+      autoload :NoMacEntriesCheck, "fontisan/audit/checks/no_mac_entries_check"
+      autoload :ControlCharsCheck, "fontisan/audit/checks/control_chars_check"
+      autoload :NameTrailingSpacesCheck,
+               "fontisan/audit/checks/name_trailing_spaces_check"
+      autoload :NameNoCopyrightOnDescriptionCheck,
+               "fontisan/audit/checks/name_no_copyright_on_description_check"
     end
   end
 end
