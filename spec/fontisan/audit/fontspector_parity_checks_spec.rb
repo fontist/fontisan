@@ -584,10 +584,40 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe Fontisan::Audit::Checks::MandatoryGlyphsCheck do
+    it ".code returns :mandatory_glyphs" do
+      expect(described_class.code).to eq(:mandatory_glyphs)
+    end
+
+    it "returns an Array of Issues on a real font" do
+      expect(described_class.call(ttf)).to be_an(Array)
+    end
+  end
+
+  describe Fontisan::Audit::Checks::EmptyGlyphOnGid1ForColrV0Check do
+    it ".code returns :empty_glyph_on_gid1_for_colrv0" do
+      expect(described_class.code).to eq(:empty_glyph_on_gid1_for_colrv0)
+    end
+
+    it "skips a font without a COLR table" do
+      expect(described_class.call(ttf)).to eq([])
+    end
+  end
+
+  describe Fontisan::Audit::Checks::TypoascenderExceedsAgraveCheck do
+    it ".code returns :typoascender_exceeds_Agrave" do
+      expect(described_class.code).to eq(:typoascender_exceeds_Agrave)
+    end
+
+    it "returns an Array of Issues on a real font" do
+      expect(described_class.call(ttf)).to be_an(Array)
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..7 parity checks" do
+    it ".for(:fontspector) returns the wave-1..8 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(29)
+      expect(checks.size).to eq(32)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)

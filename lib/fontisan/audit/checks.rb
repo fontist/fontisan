@@ -87,6 +87,12 @@ module Fontisan
                "fontisan/audit/checks/required_tables_check"
       autoload :NameItalicNamesCheck,
                "fontisan/audit/checks/name_italic_names_check"
+      autoload :MandatoryGlyphsCheck,
+               "fontisan/audit/checks/mandatory_glyphs_check"
+      autoload :EmptyGlyphOnGid1ForColrV0Check,
+               "fontisan/audit/checks/empty_glyph_on_gid1_for_colrv0_check"
+      autoload :TypoascenderExceedsAgraveCheck,
+               "fontisan/audit/checks/typoascender_exceeds_agrave_check"
     end
   end
 end
