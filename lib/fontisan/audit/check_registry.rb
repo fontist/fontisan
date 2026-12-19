@@ -40,7 +40,9 @@ module Fontisan
                         os2_metrics_match_hhea integer_ppem_if_hinted
                         whitespace_glyphs whitespace_widths dsig no_mac_entries
                         control_chars name/trailing_spaces
-                        name/no_copyright_on_description],
+                        name/no_copyright_on_description smart_dropout
+                        name/char_restrictions
+                        name/family_and_style_max_length],
       }.freeze
 
       # @param profile [Symbol]
@@ -89,6 +91,11 @@ module Fontisan
         when :"name/trailing_spaces" then Checks::NameTrailingSpacesCheck
         when :"name/no_copyright_on_description"
           Checks::NameNoCopyrightOnDescriptionCheck
+        when :smart_dropout then Checks::SmartDropoutCheck
+        when :"name/char_restrictions"
+          Checks::NameCharRestrictionsCheck
+        when :"name/family_and_style_max_length"
+          Checks::NameFamilyAndStyleMaxLengthCheck
         end
       end
     end

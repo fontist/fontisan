@@ -58,6 +58,12 @@ module Fontisan
                "fontisan/audit/checks/name_trailing_spaces_check"
       autoload :NameNoCopyrightOnDescriptionCheck,
                "fontisan/audit/checks/name_no_copyright_on_description_check"
+      autoload :SmartDropoutCheck,
+               "fontisan/audit/checks/smart_dropout_check"
+      autoload :NameCharRestrictionsCheck,
+               "fontisan/audit/checks/name_char_restrictions_check"
+      autoload :NameFamilyAndStyleMaxLengthCheck,
+               "fontisan/audit/checks/name_family_and_style_max_length_check"
     end
   end
 end

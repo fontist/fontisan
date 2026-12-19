@@ -244,14 +244,90 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe Fontisan::Audit::Checks::SmartDropoutCheck do
+    it ".code returns :smart_dropout" do
+      expect(described_class.code).to eq(:smart_dropout)
+    end
+
+    it "flags a prep table without the smart-dropout instructions" do
+      font = Struct.new(:tables) do
+        def has_table?(tag)
+          %w[glyf prep].include?(tag)
+        end
+
+        def table_data(tag)
+          tables[tag]
+        end
+      end.new({ "prep" => "\x00\x01".b })
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::NameCharRestrictionsCheck do
+    it ".code returns :name/char_restrictions" do
+      expect(described_class.code).to eq(:"name/char_restrictions")
+    end
+
+    it "flags a PostScript name with a disallowed character" do
+      record = Struct.new(:name_id, :string).new(6, "Bad/Name")
+      name = Struct.new(:name_records) do
+        def decode_all_strings; end
+      end.new([record])
+      font = Struct.new(:name_table) do
+        def has_table?(tag)
+          tag == "name"
+        end
+
+        def table(tag)
+          name_table if tag == "name"
+        end
+      end.new(name)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.message).to include("disallowed characters")
+    end
+  end
+
+  describe Fontisan::Audit::Checks::NameFamilyAndStyleMaxLengthCheck do
+    it ".code returns :name/family_and_style_max_length" do
+      expect(described_class.code).to eq(:"name/family_and_style_max_length")
+    end
+
+    it "flags a full name over 32 characters after stripping RIBBI" do
+      record = Struct.new(:name_id, :platform_id, :encoding_id, :language_id,
+                          :string).new(4, 3, 1, 0x409, "A" * 33)
+      name = Struct.new(:name_records) do
+        def decode_all_strings; end
+      end.new([record])
+      font = Struct.new(:name_table) do
+        def has_table?(tag)
+          tag == "name"
+        end
+
+        def table(tag)
+          name_table if tag == "name"
+        end
+      end.new(name)
+
+      issues = described_class.call(font)
+      expect(issues.size).to eq(1)
+      expect(issues.first.severity).to eq("error")
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1 + wave-2 parity checks" do
+    it ".for(:fontspector) returns the wave-1 + wave-2 + wave-3 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(13)
+      expect(checks.size).to eq(16)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
       expect(checks).to include(Fontisan::Audit::Checks::ControlCharsCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::SmartDropoutCheck)
     end
   end
 end
