@@ -15,4 +15,4 @@ crate-type = ["cdylib"]
 [dependencies]
 # TEMPORARY (decision D3: the crate is not on crates.io yet). Replace with
 # `fontisan = { version = "=<release>", features = ["ffi"] }` once published.
-fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "b6a4116c162701548a510f98cd4a1b3ce14b6b80", features = ["ffi"] }
+fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "5ceacb476621a008ab672935e41b71c301a673e2", features = ["ffi"] }

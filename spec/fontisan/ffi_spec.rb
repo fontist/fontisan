@@ -55,7 +55,7 @@ RSpec.describe Fontisan::Ffi do
   # tier difference to hide: validate: true is left out for that one file until
   # the reference is triaged (reported on the card).
   def validate_modes(name)
-    name == "malformed-bad-checksum.ttf" ? [false] : [false, true]
+    name == "malformed-bad-checksum.ttf" ? [false] : [false, true, :fontspector]
   end
 
   # A WOFF1 face reads as mode "metadata" from the engine and "full" from Ruby

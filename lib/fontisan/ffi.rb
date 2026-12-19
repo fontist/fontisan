@@ -52,6 +52,7 @@ module Fontisan
     FLAG_METADATA = 1
     FLAG_LAZY = 2
     FLAG_VALIDATE = 1
+    FLAG_FONTSPECTOR = 2
 
     CONVERT_FAILED = 8
     SUBSET_PROFILE_CODES = { "pdf" => 0, "web" => 1, "minimal" => 2 }.freeze
@@ -279,14 +280,28 @@ module Fontisan
       end
 
       def serve_audit(path, validate: false)
-        return ruby(:audit, path, validate: validate) unless [true, false, nil].include?(validate)
+        unless [true, false, nil].include?(validate) || fontspector?(validate)
+          return ruby(:audit, path, validate: validate)
+        end
 
         path = reference_path(path)
         input = [File.basename(path).bytesize].pack("N") + File.basename(path).b + load_font_bytes(path)
-        reply = client.call(OP_AUDIT, input, validate ? FLAG_VALIDATE : 0)
+        reply = client.call(OP_AUDIT, input, audit_flag(validate))
         return ruby(:audit, path, validate: validate) if reply.status == Client::UNSUPPORTED
 
         rows(reply)
+      end
+
+      # The audit flags: `:fontspector` selects the Fontspector profile (the
+      # engine treats it as validation too); `true` the default checks.
+      def audit_flag(validate)
+        return FLAG_FONTSPECTOR if fontspector?(validate)
+
+        validate ? FLAG_VALIDATE : 0
+      end
+
+      def fontspector?(validate)
+        [:fontspector, "fontspector"].include?(validate)
       end
 
       # An unreadable file is a Fontisan::Error, as the Ruby loader raises it.
@@ -307,10 +322,12 @@ module Fontisan
       end
 
       def serve_audit_dir(dir, validate: false)
-        return ruby(:audit_dir, dir, validate: validate) unless [true, false, nil].include?(validate)
+        unless [true, false, nil].include?(validate) || fontspector?(validate)
+          return ruby(:audit_dir, dir, validate: validate)
+        end
 
         dir = reference_path(dir)
-        reply = client.call(OP_AUDIT_DIR, dir, validate ? FLAG_VALIDATE : 0)
+        reply = client.call(OP_AUDIT_DIR, dir, audit_flag(validate))
         raise Fontisan::Error, reply.message unless reply.status == Client::OK
 
         decode(reply.payload).filter_map { |row| dir_entry(dir, row, validate) }
