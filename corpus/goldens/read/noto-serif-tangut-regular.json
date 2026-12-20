@@ -29,6 +29,57 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            12
+          ],
+          "family_name": "Noto Serif Tangut",
+          "font_revision_raw": 142213,
+          "full_name": "Noto Serif Tangut Regular",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 1,
+          "panose": "2 0 5 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifTangut-Regular",
+          "source_file": "NotoSerifTangut-Regular.ttf",
+          "source_format": "ttf",
+          "source_sha256": "edcc5b7727fa4d1345d2fca93305c8b90ad88d4975152d4aed79564c9117db91",
+          "subfamily_name": "Regular",
+          "total_codepoints": 6920,
+          "total_glyphs": 6923,
+          "validation_issues": [
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    vhea\n    vmtx",
+              "severity": "info"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 0,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": true,
+            "total": 2,
+            "warning_count": 1
+          },
+          "version": "Version 2.170",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {

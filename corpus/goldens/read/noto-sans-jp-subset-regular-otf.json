@@ -64,6 +64,122 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Sans JP",
+          "features": [
+            "aalt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "vert",
+            "vhal",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_revision_raw": 131334,
+          "full_name": "Noto Sans JP",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 1,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 11 5 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSansJP-Regular",
+          "source_file": "NotoSansJP-Regular.otf",
+          "source_format": "otf",
+          "source_sha256": "dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073",
+          "subfamily_name": "Regular",
+          "total_codepoints": 16732,
+          "total_glyphs": 17936,
+          "validation_issues": [
+            {
+              "category": "dsig",
+              "location": "tables.DSIG",
+              "message": "This font has a digital signature (DSIG table) which is only required on old programs like MS Office 2013 in order to work properly. The current recommendation is to completely remove the DSIG table.",
+              "severity": "warning"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=555: glyph12, glyph29, glyph30, glyph31, glyph107, glyph575",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 7,
+            "warning_count": 4
+          },
+          "version": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {

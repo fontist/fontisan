@@ -18,10 +18,10 @@ RSpec.describe "read golden completeness" do
     expect(files).to eq(CorpusGoldens.entries(tier).map { |e| e["id"] }.sort)
   end
 
-  it "covers every read op and both audit modes in each golden" do
+  it "covers every read op and every audit mode in each golden" do
     incomplete = files.reject do |id|
       doc = JSON.parse(File.read(CorpusGoldens.golden_path(tier, id)))
-      doc["read"].keys.sort == ops.sort && doc["audit"].keys.sort == %w[default validate]
+      doc["read"].keys.sort == ops.sort && doc["audit"].keys.sort == %w[default fontspector validate]
     end
     expect(incomplete).to eq([])
   end

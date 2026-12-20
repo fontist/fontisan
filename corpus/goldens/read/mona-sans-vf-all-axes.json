@@ -91,6 +91,755 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [
+            {
+              "default_value_raw": 6553600,
+              "max_value_raw": 8192000,
+              "min_value_raw": 4915200,
+              "name_id": 256,
+              "tag": "wdth"
+            },
+            {
+              "default_value_raw": 13107200,
+              "max_value_raw": 58982400,
+              "min_value_raw": 13107200,
+              "name_id": 257,
+              "tag": "wght"
+            },
+            {
+              "default_value_raw": 0,
+              "max_value_raw": 6553600,
+              "min_value_raw": 0,
+              "name_id": 258,
+              "tag": "opsz"
+            },
+            {
+              "default_value_raw": 0,
+              "max_value_raw": 65536,
+              "min_value_raw": 0,
+              "name_id": 259,
+              "tag": "ital"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4
+          ],
+          "family_name": "Mona Sans VF",
+          "features": [
+            "aalt",
+            "case",
+            "ccmp",
+            "dnom",
+            "frac",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "ordn",
+            "pnum",
+            "rlig",
+            "sinf",
+            "ss01",
+            "ss02",
+            "ss03",
+            "ss04",
+            "ss05",
+            "ss06",
+            "ss07",
+            "ss08",
+            "ss09",
+            "ss10",
+            "subs",
+            "sups",
+            "tnum"
+          ],
+          "font_revision_raw": 132841,
+          "full_name": "Mona Sans VF",
+          "is_variable": true,
+          "italic": false,
+          "num_fonts_in_source": 1,
+          "opentype_scripts": [
+            "DFLT",
+            "latn"
+          ],
+          "panose": "0 0 0 0 0 0 0 0 0 0",
+          "postscript_name": "MonaSansVF-Regular",
+          "source_file": "MonaSansVF[wdth,wght,opsz,ital].ttf",
+          "source_format": "ttf",
+          "source_sha256": "ade8e0e711f2798266e12f02b271aba1c345c5a38be4e98cb72d198248ccc8a7",
+          "subfamily_name": "Regular",
+          "total_codepoints": 568,
+          "total_glyphs": 797,
+          "validation_issues": [
+            {
+              "category": "whitespace_widths",
+              "location": "hmtx.advanceWidth",
+              "message": "The space glyph is 255 font units wide, non-breaking space is 240 font units wide; both should be positive and the same.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed ExtraLight' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 260 exceeds 32 characters (9 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Light' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 262 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Medium' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 266 exceeds 32 characters (5 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed SemiBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 268 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Bold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 270 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed ExtraBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 272 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Black' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 274 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed ExtraLight' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 276 exceeds 32 characters (13 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Light' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 278 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 280 exceeds 32 characters (2 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Medium' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 282 exceeds 32 characters (9 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed SemiBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 284 exceeds 32 characters (11 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Bold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 286 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed ExtraBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 288 exceeds 32 characters (12 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Black' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 290 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded ExtraLight' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 308 exceeds 32 characters (12 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Light' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 310 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 312 exceeds 32 characters (1 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Medium' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 314 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded SemiBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 316 exceeds 32 characters (10 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Bold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 318 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded ExtraBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 320 exceeds 32 characters (11 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Black' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 322 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded ExtraLight' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 324 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Light' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 326 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Medium' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 330 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded SemiBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 332 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Bold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 334 exceeds 32 characters (2 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded ExtraBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 336 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Black' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 338 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed ExtraLight' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 340 exceeds 32 characters (1 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed ExtraLight' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 356 exceeds 32 characters (5 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed Medium' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 362 exceeds 32 characters (1 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed SemiBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 364 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed ExtraBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 368 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded ExtraLight' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 386 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded SemiBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 394 exceeds 32 characters (2 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded ExtraBold' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 398 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 418 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 420 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 424 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 426 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 428 exceeds 32 characters (2 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 430 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Condensed Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 432 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 434 exceeds 32 characters (12 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 436 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 438 exceeds 32 characters (1 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 440 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 442 exceeds 32 characters (10 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 444 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 446 exceeds 32 characters (11 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiCondensed Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 448 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Expanded ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 465 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Expanded Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 467 exceeds 32 characters (2 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Expanded Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 471 exceeds 32 characters (3 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Expanded SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 473 exceeds 32 characters (5 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Expanded Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 475 exceeds 32 characters (1 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Expanded ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 477 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Expanded Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 479 exceeds 32 characters (2 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 481 exceeds 32 characters (11 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 483 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 487 exceeds 32 characters (7 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 489 exceeds 32 characters (9 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 491 exceeds 32 characters (5 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 493 exceeds 32 characters (10 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF SemiExpanded Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 495 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 497 exceeds 32 characters (16 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 499 exceeds 32 characters (11 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 501 exceeds 32 characters (5 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 503 exceeds 32 characters (12 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 505 exceeds 32 characters (14 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 507 exceeds 32 characters (10 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 509 exceeds 32 characters (15 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Condensed Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 511 exceeds 32 characters (11 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 513 exceeds 32 characters (20 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 515 exceeds 32 characters (15 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 517 exceeds 32 characters (9 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 519 exceeds 32 characters (16 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 521 exceeds 32 characters (18 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 523 exceeds 32 characters (14 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 525 exceeds 32 characters (19 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiCondensed Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 527 exceeds 32 characters (15 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 529 exceeds 32 characters (6 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 531 exceeds 32 characters (1 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 535 exceeds 32 characters (2 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 537 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 541 exceeds 32 characters (5 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 543 exceeds 32 characters (1 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 545 exceeds 32 characters (19 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 547 exceeds 32 characters (14 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 549 exceeds 32 characters (8 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 551 exceeds 32 characters (15 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 553 exceeds 32 characters (17 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 555 exceeds 32 characters (13 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 557 exceeds 32 characters (18 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display SemiExpanded Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 559 exceeds 32 characters (14 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded ExtraLight Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 561 exceeds 32 characters (15 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Light Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 563 exceeds 32 characters (10 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 565 exceeds 32 characters (4 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Medium Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 567 exceeds 32 characters (11 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded SemiBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 569 exceeds 32 characters (13 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Bold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 571 exceeds 32 characters (9 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded ExtraBold Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 573 exceeds 32 characters (14 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "fvar.instance",
+              "message": "Variable font instance name 'Mona Sans VF Display Expanded Black Italic' formed by space-separated concatenation of font family name (nameID 1) and instance subfamily nameID 575 exceeds 32 characters (10 characters too long). This has been found to cause shaping issues for some accented letters in Microsoft Word on Windows 10 and 11.",
+              "severity": "error"
+            },
+            {
+              "category": "varfont/unsupported_axes",
+              "location": "fvar.axes.ital",
+              "message": "The 'ital' axis is not supported yet in Google Chrome.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    GPOS\n    GSUB",
+              "severity": "info"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 107,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 108,
+            "warning_count": 0
+          },
+          "version": "Version 2.027;Glyphs 3.4.1 (3436)",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {

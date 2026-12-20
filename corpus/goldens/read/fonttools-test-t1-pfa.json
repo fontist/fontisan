@@ -6,6 +6,12 @@
         "message": "Unknown font format. Expected TTF, OTF, TTC, OTC, WOFF, WOFF2, PFB, or PFA file."
       }
     },
+    "fontspector": {
+      "error": {
+        "class": "Fontisan::InvalidFontError",
+        "message": "Unknown font format. Expected TTF, OTF, TTC, OTC, WOFF, WOFF2, PFB, or PFA file."
+      }
+    },
     "validate": {
       "error": {
         "class": "Fontisan::InvalidFontError",

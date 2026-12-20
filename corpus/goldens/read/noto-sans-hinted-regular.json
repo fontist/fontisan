@@ -65,6 +65,99 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            12
+          ],
+          "family_name": "Noto Sans",
+          "features": [
+            "aalt",
+            "c2sc",
+            "case",
+            "ccmp",
+            "dnom",
+            "frac",
+            "kern",
+            "liga",
+            "lnum",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "onum",
+            "ordn",
+            "pnum",
+            "rtlm",
+            "salt",
+            "sinf",
+            "smcp",
+            "ss03",
+            "ss04",
+            "ss06",
+            "ss07",
+            "subs",
+            "sups",
+            "tnum",
+            "zero"
+          ],
+          "font_revision_raw": 132055,
+          "full_name": "Noto Sans Regular",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 1,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "latn"
+          ],
+          "panose": "2 11 5 2 4 5 4 2 2 4",
+          "postscript_name": "NotoSans-Regular",
+          "source_file": "NotoSans-Regular.ttf",
+          "source_format": "ttf",
+          "source_sha256": "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823",
+          "subfamily_name": "Regular",
+          "total_codepoints": 2965,
+          "total_glyphs": 3884,
+          "validation_issues": [
+            {
+              "category": "integer_ppem_if_hinted",
+              "location": "head.flags",
+              "message": "This is a hinted font, so it must have bit 3 set on the flags of the head table, so that PPEM values will be rounded into an integer value.",
+              "severity": "error"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    cvt \n    fpgm\n    prep\n    GPOS\n    GSUB\n    gasp",
+              "severity": "info"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 1,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 3,
+            "warning_count": 1
+          },
+          "version": "Version 2.015; ttfautohint (v1.8.4.7-5d5b)",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {
