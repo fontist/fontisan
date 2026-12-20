@@ -186,7 +186,7 @@ RSpec.describe Fontisan::Ffi do
       expect(outcome { Fontisan::Reference.audit_dir(dir, validate: true) }).to eq(expected)
       # dfont is served since #192 gap 5; the PFB row is handed back to Ruby
       # (gap 4), while every other fixture audits through the tier.
-      tagged = Fontisan::Engine.audit_dir(dir, validate: true).to_h { |e| [e["path"], e["served_by"]] }
+      tagged = Fontisan::Engine.audit_dir(dir, validate: true).to_h { |e| [e.path, e.served_by] }
       expect(tagged.select { |_, t| t == "ruby" }.keys.map { |p| File.extname(p) }.uniq.sort)
         .to eq(%w[.pfb])
       expect(tagged.reject { |p, _| File.extname(p) == ".pfb" }.values.uniq).to eq(["ffi"])
@@ -200,8 +200,8 @@ RSpec.describe Fontisan::Ffi do
       expected = Fontisan::Reference.scan([font])
       tier("ffi")
       rows = Fontisan::Engine.scan([font])
-      expect(rows.map { |r| r.except("served_by") }).to eq(expected)
-      expect(rows.map { |r| r["served_by"] }.uniq).to eq(["ffi"])
+      expect(rows.map { |r| r.data.except("served_by") }).to eq(expected.map(&:data))
+      expect(rows.map(&:served_by).uniq).to eq(["ffi"])
     end
 
     it "hands operations the ABI does not carry to Ruby" do
