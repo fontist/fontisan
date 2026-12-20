@@ -1,0 +1,688 @@
+# frozen_string_literal: true
+
+module Fontisan
+  module Reference
+    # Typed results for the Reference operations.
+    #
+    # Every value object wraps the canonical JSON-ready Hash the engine tiers
+    # produce (sorted String keys — see docs/reference-facade.md) and exposes
+    # named accessors over it. `data` is that canonical Hash: it is what the
+    # goldens serialize, not a navigation API.
+    class Value
+      attr_reader :data
+
+      def initialize(data)
+        @data = data
+      end
+
+      def ==(other)
+        other.class == self.class && other.data == data
+      end
+      alias eql? ==
+
+      def hash
+        [self.class, data].hash
+      end
+
+      def inspect
+        "#<#{self.class.name} #{data.inspect}>"
+      end
+
+      private
+
+      def wrap(value, klass)
+        return nil if value.nil?
+        return value if value.is_a?(klass)
+
+        klass.new(value)
+      end
+
+      def wrap_list(values, klass)
+        Array(values).map { |value| wrap(value, klass) }
+      end
+    end
+
+    # One table digest of a read face ({.read} `tables`).
+    class TableDigest < Value
+      def tag
+        data["tag"]
+      end
+
+      def length
+        data["length"]
+      end
+
+      def sha256
+        data["sha256"]
+      end
+
+      def error
+        data["error"]
+      end
+    end
+
+    # One name record of a read face ({.read} `names`).
+    class NameRecord < Value
+      def platform_id
+        data["platform_id"]
+      end
+
+      def encoding_id
+        data["encoding_id"]
+      end
+
+      def language_id
+        data["language_id"]
+      end
+
+      def name_id
+        data["name_id"]
+      end
+
+      def string
+        data["string"]
+      end
+    end
+
+    # The cmap digest of a read face ({.read} `cmap`).
+    class CmapDigest < Value
+      def count
+        data["count"]
+      end
+
+      def sha256
+        data["sha256"]
+      end
+
+      def subtable_formats
+        data["subtable_formats"]
+      end
+    end
+
+    # One variation axis of a read face ({.read} `fvar.axes`).
+    class FvarAxis < Value
+      def axis_tag
+        data["axis_tag"]
+      end
+
+      def min_value_raw
+        data["min_value_raw"]
+      end
+
+      def default_value_raw
+        data["default_value_raw"]
+      end
+
+      def max_value_raw
+        data["max_value_raw"]
+      end
+
+      def flags
+        data["flags"]
+      end
+
+      def axis_name_id
+        data["axis_name_id"]
+      end
+    end
+
+    # One named instance of a read face ({.read} `fvar.instances`).
+    class FvarInstance < Value
+      def name_id
+        data["name_id"]
+      end
+
+      def flags
+        data["flags"]
+      end
+
+      def postscript_name_id
+        data["postscript_name_id"]
+      end
+
+      def coordinates_raw
+        data["coordinates_raw"]
+      end
+    end
+
+    # The fvar data of a read face ({.read} `fvar`).
+    class FvarData < Value
+      def axes
+        wrap_list(data["axes"], FvarAxis)
+      end
+
+      def instances
+        wrap_list(data["instances"], FvarInstance)
+      end
+    end
+
+    # The outline summary of a read face ({.read} `outlines`).
+    class OutlineSummary < Value
+      def kind
+        data["kind"]
+      end
+
+      def count
+        data["count"]
+      end
+
+      def digest
+        data["digest"]
+      end
+
+      def error
+        data["error"]
+      end
+    end
+
+    # The hmtx digest of a read face ({.read} `hmtx_metrics`).
+    class HmtxMetrics < Value
+      def count
+        data["count"]
+      end
+
+      def sha256
+        data["sha256"]
+      end
+
+      def error
+        data["error"]
+      end
+    end
+
+    # The post table digest of a read face ({.read} `post`).
+    class PostData < Value
+      %w[version_raw italic_angle_raw underline_position underline_thickness
+         is_fixed_pitch min_mem_type42 max_mem_type42 min_mem_type1
+         max_mem_type1 glyph_name_count glyph_names_sha256
+         glyph_names_error].each do |field|
+        define_method(field) { data[field] }
+      end
+    end
+
+    # One layout table (GSUB or GPOS) of a read face ({.read} `layout`).
+    class LayoutTable < Value
+      def scripts
+        data["scripts"]
+      end
+
+      # script tag => feature tags
+      def features
+        data["features"]
+      end
+    end
+
+    # The GSUB / GPOS layout data of a read face ({.read} `layout`).
+    class LayoutData < Value
+      def gsub
+        wrap(data["GSUB"], LayoutTable)
+      end
+
+      def gpos
+        wrap(data["GPOS"], LayoutTable)
+      end
+    end
+
+    # The per-table variation digests of a read face ({.read} `variation`).
+    class VariationData < Value
+      %w[gvar HVAR VVAR MVAR STAT].each do |field|
+        define_method(field.downcase) { data[field] }
+      end
+    end
+
+    # One face of {.read}.
+    class ReadFace < Value
+      def index
+        data["index"]
+      end
+
+      def format
+        data["format"]
+      end
+
+      def mode
+        data["mode"]
+      end
+
+      def lazy?
+        data["lazy"]
+      end
+
+      def file_sha256
+        data["file_sha256"]
+      end
+
+      def tables
+        wrap_list(data["tables"], TableDigest)
+      end
+
+      def names
+        wrap_list(data["names"], NameRecord)
+      end
+
+      # Table tag => its parsed header field snapshot (dynamic per table).
+      def header_fields
+        data["header_fields"]
+      end
+
+      def cmap
+        wrap(data["cmap"], CmapDigest)
+      end
+
+      def fvar
+        wrap(data["fvar"], FvarData)
+      end
+
+      def outlines
+        wrap(data["outlines"], OutlineSummary)
+      end
+
+      def hmtx_metrics
+        wrap(data["hmtx_metrics"], HmtxMetrics)
+      end
+
+      def post
+        wrap(data["post"], PostData)
+      end
+
+      def layout
+        wrap(data["layout"], LayoutData)
+      end
+
+      def variation
+        wrap(data["variation"], VariationData)
+      end
+    end
+
+    # The per-glyph outline hashes of {.outline_hashes}.
+    class OutlineHashes < Value
+      def kind
+        data["kind"]
+      end
+
+      def hashes
+        data["hashes"]
+      end
+    end
+
+    # One variation axis of an audit report ({.audit} `axes`).
+    class AuditAxis < Value
+      def tag
+        data["tag"]
+      end
+
+      def name_id
+        data["name_id"]
+      end
+
+      def min_value_raw
+        data["min_value_raw"]
+      end
+
+      def default_value_raw
+        data["default_value_raw"]
+      end
+
+      def max_value_raw
+        data["max_value_raw"]
+      end
+    end
+
+    # One validation issue of an audit report ({.audit} `validation_issues`).
+    class ValidationIssue < Value
+      def category
+        data["category"]
+      end
+
+      def location
+        data["location"]
+      end
+
+      def message
+        data["message"]
+      end
+
+      def severity
+        data["severity"]
+      end
+    end
+
+    # The validation summary of an audit report ({.audit} `validation_summary`).
+    class ValidationSummary < Value
+      def error_count
+        data["error_count"]
+      end
+
+      def warning_count
+        data["warning_count"]
+      end
+
+      def info_count
+        data["info_count"]
+      end
+
+      def fatal_count
+        data["fatal_count"]
+      end
+
+      def total
+        data["total"]
+      end
+
+      def passed?
+        data["passed"]
+      end
+    end
+
+    # One canonical audit report per face ({.audit}).
+    class AuditReport < Value
+      def source_file
+        data["source_file"]
+      end
+
+      def source_sha256
+        data["source_sha256"]
+      end
+
+      def source_format
+        data["source_format"]
+      end
+
+      def font_index
+        data["font_index"]
+      end
+
+      def num_fonts_in_source
+        data["num_fonts_in_source"]
+      end
+
+      def family_name
+        data["family_name"]
+      end
+
+      def subfamily_name
+        data["subfamily_name"]
+      end
+
+      def full_name
+        data["full_name"]
+      end
+
+      def postscript_name
+        data["postscript_name"]
+      end
+
+      def version
+        data["version"]
+      end
+
+      def font_revision_raw
+        data["font_revision_raw"]
+      end
+
+      def weight_class
+        data["weight_class"]
+      end
+
+      def width_class
+        data["width_class"]
+      end
+
+      def italic?
+        data["italic"]
+      end
+
+      def bold?
+        data["bold"]
+      end
+
+      def panose
+        data["panose"]
+      end
+
+      def variable?
+        data["is_variable"]
+      end
+
+      def axes
+        wrap_list(data["axes"], AuditAxis)
+      end
+
+      def total_codepoints
+        data["total_codepoints"]
+      end
+
+      def total_glyphs
+        data["total_glyphs"]
+      end
+
+      def cmap_subtables
+        data["cmap_subtables"]
+      end
+
+      def opentype_scripts
+        data["opentype_scripts"]
+      end
+
+      def features
+        data["features"]
+      end
+
+      def validation_issues
+        wrap_list(data["validation_issues"], ValidationIssue)
+      end
+
+      def validation_summary
+        wrap(data["validation_summary"], ValidationSummary)
+      end
+    end
+
+    # The class and message of an error recorded in a row.
+    class ErrorInfo < Value
+      def error_class
+        data["class"]
+      end
+
+      def message
+        data["message"]
+      end
+
+      def cause
+        wrap(data["cause"], ErrorInfo)
+      end
+    end
+
+    # One entry of {.audit_dir}: a file's faces or its audit error.
+    class AuditDirRow < Value
+      def path
+        data["path"]
+      end
+
+      def faces
+        wrap_list(data["faces"], AuditReport)
+      end
+
+      def error
+        wrap(data["error"], ErrorInfo)
+      end
+
+      def served_by
+        data["served_by"]
+      end
+    end
+
+    # fontist's six names of a scan row.
+    class ScanNames < Value
+      %w[family_name full_name subfamily_name preferred_family
+         preferred_subfamily postscript_name].each do |field|
+        define_method(field) { data[field] }
+      end
+    end
+
+    # One variable instance of a scan row ({.scan} `variable_instances`).
+    class VariableInstance < Value
+      def family
+        data["family"]
+      end
+
+      def style
+        data["style"]
+      end
+
+      def full_name
+        data["full_name"]
+      end
+    end
+
+    # One validation issue of a scan row ({.scan} `validation.issues`).
+    class ScanIssue < Value
+      def severity
+        data["severity"]
+      end
+
+      def category
+        data["category"]
+      end
+
+      def message
+        data["message"]
+      end
+
+      def location
+        data["location"]
+      end
+    end
+
+    # The indexability validation of a scan row ({.scan} `validation`).
+    class ScanValidation < Value
+      def profile
+        data["profile"]
+      end
+
+      def valid?
+        data["valid"]
+      end
+
+      def status
+        data["status"]
+      end
+
+      def issues
+        wrap_list(data["issues"], ScanIssue)
+      end
+
+      def error_summary
+        data["error_summary"]
+      end
+    end
+
+    # The error slots of a scan row ({.scan} `errors`).
+    class ScanErrors < Value
+      def font_file
+        wrap(data["font_file"], ErrorInfo)
+      end
+
+      def collection_file
+        wrap(data["collection_file"], ErrorInfo)
+      end
+
+      def collection_member
+        wrap(data["collection_member"], ErrorInfo)
+      end
+    end
+
+    # One scan row ({.scan}): one per font face.
+    class ScanRow < Value
+      def path
+        data["path"]
+      end
+
+      def collection_index
+        data["collection_index"]
+      end
+
+      def sha256
+        data["sha256"]
+      end
+
+      def format
+        data["format"]
+      end
+
+      def collection?
+        data["is_collection"]
+      end
+
+      def num_faces
+        data["num_faces"]
+      end
+
+      def fvar?
+        data["has_fvar"]
+      end
+
+      def names
+        wrap(data["names"], ScanNames)
+      end
+
+      def english_names
+        wrap(data["english_names"], ScanNames)
+      end
+
+      def variable_instances
+        wrap_list(data["variable_instances"], VariableInstance)
+      end
+
+      def validation
+        wrap(data["validation"], ScanValidation)
+      end
+
+      def errors
+        wrap(data["errors"], ScanErrors)
+      end
+
+      def served_by
+        data["served_by"]
+      end
+    end
+
+    # The result of {.convert}: the ConvertCommand result fields.
+    class ConvertResult < Value
+      def success?
+        data[:success]
+      end
+
+      def input_path
+        data[:input_path]
+      end
+
+      def output_path
+        data[:output_path]
+      end
+
+      def source_format
+        data[:source_format]
+      end
+
+      def target_format
+        data[:target_format]
+      end
+
+      def input_size
+        data[:input_size]
+      end
+
+      def output_size
+        data[:output_size]
+      end
+
+      def variation_strategy
+        data[:variation_strategy]
+      end
+
+      def num_fonts
+        data[:num_fonts]
+      end
+    end
+  end
+end

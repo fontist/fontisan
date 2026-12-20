@@ -17,7 +17,7 @@ RSpec.describe "audit_dir trailing slash across tiers" do
           FileUtils.mkdir_p(File.join(dir, "sub"))
           FileUtils.cp(ttf, File.join(dir, "a.ttf"))
           FileUtils.cp(ttf, File.join(dir, "sub", "b.ttf"))
-          paths = with_engine(tier) { Fontisan::Reference.audit_dir("#{dir}#{slashes}").map { |row| row["path"] } }
+          paths = with_engine(tier) { Fontisan::Reference.audit_dir("#{dir}#{slashes}").map(&:path) }
           expect(paths).to eq(["a.ttf", "sub/b.ttf"])
         end
       end

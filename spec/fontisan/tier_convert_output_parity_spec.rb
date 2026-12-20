@@ -29,7 +29,9 @@ RSpec.describe "Fontisan.convert output across tiers" do
       Dir.mktmpdir do |dir|
         # This direction keeps Ruby on every tier; the keys are the point here.
         result = with_engine(tier) { Fontisan.convert(ttf, to: :woff, output: File.join(dir, "o.woff")) }
-        expect(result).to include(success: true, source_format: :ttf, target_format: :woff)
+        expect(result.success?).to be(true)
+        expect(result.source_format).to eq(:ttf)
+        expect(result.target_format).to eq(:woff)
       end
     end
   end

@@ -50,8 +50,11 @@ module CorpusGoldens
   }.freeze
 
   # NAME-FULL-REGULAR is derived: it applies to every font whose audit carries
-  # the full-name message, so a new font cannot be missed.
-  FULL_NAME_MESSAGE = /Full name .* doesn't match Family \+ Subfamily/
+  # the full-name message, so a new font cannot be missed. The message reads
+  # "Full name '<full>' doesn't match Family + Subfamily '<family subfamily>'";
+  # two literal substrings keep the check linear on the audit text.
+  FULL_NAME_PREFIX = "Full name "
+  FULL_NAME_SUFFIX = " doesn't match Family + Subfamily"
   FULL_NAME_TAG = "NAME-FULL-REGULAR"
 
   module_function
@@ -107,7 +110,7 @@ module CorpusGoldens
   def strip_variant(result)
     return result unless result["ok"]
 
-    { "ok" => result["ok"].map { |face| face.except("mode", "lazy") } }
+    { "ok" => result["ok"].map { |face| face.data.except("mode", "lazy") } }
   end
 
   def audit_variants(path)
@@ -120,7 +123,10 @@ module CorpusGoldens
 
   def reference_bugs(id, audit)
     tags = KNOWN_REFERENCE_BUGS.fetch(id, []).dup
-    tags << FULL_NAME_TAG if JSON.generate(audit).match?(FULL_NAME_MESSAGE)
+    text = Fontisan::Reference.canonical_json(audit)
+    if text.include?(FULL_NAME_PREFIX) && text.include?(FULL_NAME_SUFFIX)
+      tags << FULL_NAME_TAG
+    end
     tags.sort
   end
 

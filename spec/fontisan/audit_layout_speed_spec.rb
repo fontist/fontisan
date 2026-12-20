@@ -51,7 +51,7 @@ RSpec.describe "audit of a layout-heavy GSUB" do
       result, took = audit_seconds(bytes, validate: validate)
 
       expect(took).to be < 10
-      expect(result.first["opentype_scripts"].size).to eq(10_900)
+      expect(result.first.opentype_scripts.size).to eq(10_900)
     end
   end
 end

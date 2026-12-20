@@ -153,7 +153,9 @@ module MalformedGoldens
 
   def scan(path)
     rows = Timeout.timeout(OP_TIMEOUT) { Fontisan::Reference.scan([path]) }
-    rows.each { |r| r["path"] = File.basename(r["path"]) }
+    rows = rows.map do |row|
+      Fontisan::Reference::ScanRow.new(row.data.merge("path" => File.basename(row.path)))
+    end
     {
       outcome: "ok",
       rows: rows.size,
@@ -167,16 +169,20 @@ module MalformedGoldens
   end
 
   def scan_summary(row)
-    errors = row["errors"].transform_values do |err|
+    errors = {
+      "font_file" => row.errors.font_file,
+      "collection_file" => row.errors.collection_file,
+      "collection_member" => row.errors.collection_member,
+    }.transform_values do |err|
       next nil unless err
 
-      { class: err["class"], message: normalize_message(err["message"]),
-        markers: markers(err["message"]),
-        cause: err["cause"] && { class: err["cause"]["class"],
-                                 message: normalize_message(err["cause"]["message"]) } }
+      { class: err.error_class, message: normalize_message(err.message),
+        markers: markers(err.message),
+        cause: err.cause && { class: err.cause.error_class,
+                              message: normalize_message(err.cause.message) } }
     end
-    { format: row["format"], num_faces: row["num_faces"],
-      validation_status: row["validation"] && row["validation"]["status"],
+    { format: row.format, num_faces: row.num_faces,
+      validation_status: row.validation&.status,
       errors: errors }
   end
 

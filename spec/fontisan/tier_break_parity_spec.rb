@@ -23,7 +23,7 @@ RSpec.describe "break parity across tiers" do
         it "adds the target extension to an output without one" do
           Dir.mktmpdir do |dir|
             result = with_engine(tier) { Fontisan::Reference.convert(ttf, output: File.join(dir, "foo"), to: :ttf) }
-            expect(result[:output_path]).to eq(File.join(dir, "foo.ttf"))
+            expect(result.output_path).to eq(File.join(dir, "foo.ttf"))
             expect(File.file?(File.join(dir, "foo.ttf"))).to be(true)
             expect(File.exist?(File.join(dir, "foo"))).to be(false)
           end
@@ -33,7 +33,7 @@ RSpec.describe "break parity across tiers" do
           Dir.mktmpdir do |dir|
             Dir.mkdir(File.join(dir, "dd"))
             result = with_engine(tier) { Fontisan::Reference.convert(ttf, output: File.join(dir, "dd"), to: :ttf) }
-            expect(result[:output_path]).to eq(File.join(dir, "dd.ttf"))
+            expect(result.output_path).to eq(File.join(dir, "dd.ttf"))
             expect(File.directory?(File.join(dir, "dd"))).to be(true)
           end
         end
@@ -41,7 +41,7 @@ RSpec.describe "break parity across tiers" do
         it "keeps an output that already has the target extension" do
           Dir.mktmpdir do |dir|
             result = with_engine(tier) { Fontisan::Reference.convert(ttf, output: File.join(dir, "o.ttf"), to: :ttf) }
-            expect(result[:output_path]).to eq(File.join(dir, "o.ttf"))
+            expect(result.output_path).to eq(File.join(dir, "o.ttf"))
           end
         end
       end

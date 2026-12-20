@@ -18,9 +18,9 @@ RSpec.describe Fontisan::WoffFont do
 
   it "reports glyf outlines for the TrueType-flavoured WOFF through the facade" do
     outlines = Fontisan::Reference.read(CorpusPaths.path("source-sans-3-regular-ttf-woff"), mode: :full)
-      .first["outlines"]
+      .first.outlines
 
-    expect(outlines).to include("kind" => "glyf")
-    expect(outlines["count"]).to eq(2478)
+    expect(outlines.kind).to eq("glyf")
+    expect(outlines.count).to eq(2478)
   end
 end

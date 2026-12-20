@@ -38,16 +38,16 @@ entries.each do |entry|
   path = File.join(root, dir, entry["file"])
   golden = JSON.parse(File.read(File.join(root, "goldens", "scan", "#{entry['id']}.json"))).fetch("rows")
   rows = Fontisan::Engine.scan([path])
-  rows.each { |row| served[row["served_by"]] += 1 }
+  rows.each { |row| served[row.served_by] += 1 }
 
-  actual = rows.map { |r| r.except("served_by").merge("path" => File.basename(r["path"])) }
+  actual = rows.map { |r| r.data.except("served_by").merge("path" => File.basename(r.path)) }
   problems << "#{entry['id']}: rows differ from golden" unless JSON.parse(JSON.generate(actual)) == golden
 
   allowed = [expected]
   handed = Fontisan::FontLoader.detect_format(path).nil?
   allowed << "ruby" if expected != "ruby" && handed
   rows.each do |row|
-    problems << "#{entry['id']}: served_by #{row['served_by']}, expected #{allowed.join('|')}" unless allowed.include?(row["served_by"])
+    problems << "#{entry['id']}: served_by #{row.served_by}, expected #{allowed.join('|')}" unless allowed.include?(row.served_by)
   end
 end
 

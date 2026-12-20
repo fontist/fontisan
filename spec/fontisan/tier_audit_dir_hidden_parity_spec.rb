@@ -15,7 +15,7 @@ RSpec.describe "audit_dir hidden directories across tiers" do
       Dir.mktmpdir do |dir|
         FileUtils.mkdir_p([File.join(dir, ".hid"), File.join(dir, "sub", ".deep")])
         [".hid/c.ttf", "sub/.deep/d.ttf", "sub/b.ttf", "a.ttf"].each { |rel| FileUtils.cp(ttf, File.join(dir, rel)) }
-        paths = with_engine(tier) { Fontisan::Reference.audit_dir(dir).map { |row| row["path"] } }
+        paths = with_engine(tier) { Fontisan::Reference.audit_dir(dir).map(&:path) }
         expect(paths).to eq(["a.ttf", "sub/b.ttf"])
       end
     end

@@ -131,7 +131,9 @@ module Fontisan
       # Scan rows with a "served_by" tier name per row.
       def scan(paths)
         scan_pairs(paths).flat_map do |tier, rows|
-          rows.map { |row| row.merge("served_by" => tier.to_s) }
+          rows.map do |row|
+            Reference::ScanRow.new(row.merge("served_by" => tier.to_s))
+          end
         end
       end
 
@@ -147,8 +149,8 @@ module Fontisan
           Reference.audit_dir(dir, validate: validate)
         end
         entries.map do |entry|
-          tier = seen[File.join(dir_path, entry["path"])] || whole
-          entry.merge("served_by" => tier.to_s)
+          tier = seen[File.join(dir_path, entry.path)] || whole
+          Reference::AuditDirRow.new(entry.data.merge("served_by" => tier.to_s))
         end
       end
 
@@ -344,7 +346,8 @@ module Fontisan
         previous = Thread.current[IN_OPERATION]
         Thread.current[IN_OPERATION] = true
         begin
-          tier_object(tier).call(operation, *args, **kwargs, &)
+          result = tier_object(tier).call(operation, *args, **kwargs, &)
+          Reference.wrap_result(operation, result)
         ensure
           Thread.current[IN_OPERATION] = previous
         end
@@ -365,7 +368,9 @@ module Fontisan
 
         setup!
 
-        scan_pairs(*args).flat_map { |_tier, rows| rows }
+        scan_pairs(*args).flat_map do |_tier, rows|
+          rows.map { |row| Reference::ScanRow.new(row) }
+        end
       end
 
       # [[tier, rows], ...] one pair per path, in input order.

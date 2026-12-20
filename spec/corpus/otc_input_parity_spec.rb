@@ -97,7 +97,7 @@ RSpec.describe ".otc input tier parity" do # rubocop:disable RSpec/SpecFilePathF
       convert: lambda {
         out = File.join(Dir.mktmpdir("otc-parity"), "out.otc")
         result = Fontisan::Reference.convert(path, output: out, to: :otc)
-        [result[:source_format], Digest::SHA256.file(out).hexdigest]
+        [result.source_format, Digest::SHA256.file(out).hexdigest]
       },
     }.transform_values { |call| -> { outcome(&call) } }
   end
@@ -167,7 +167,7 @@ RSpec.describe ".otc input tier parity" do # rubocop:disable RSpec/SpecFilePathF
         out = File.join(dir, "out.otc")
         with_tier(forced) do
           result = Fontisan::Reference.convert(path, output: out, to: :otc)
-          expect(result[:source_format]).to eq(:otc), "#{entry['id']} lost the .otc hint"
+          expect(result.source_format).to eq(:otc), "#{entry['id']} lost the .otc hint"
           expect(File.binread(out)).to eq(File.binread(path))
         end
       end

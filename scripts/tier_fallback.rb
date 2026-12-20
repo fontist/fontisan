@@ -128,7 +128,7 @@ golden = lambda do |entry|
   JSON.parse(File.read(File.join(root, "goldens", "scan", "#{entry['id']}.json"))).fetch("rows")
 end
 plain = lambda do |rows|
-  JSON.parse(JSON.generate(rows.map { |r| r.except("served_by").merge("path" => File.basename(r["path"])) }))
+  JSON.parse(JSON.generate(rows.map { |r| r.data.except("served_by").merge("path" => File.basename(r.path)) }))
 end
 
 # Scan every font; rows equal the goldens, served_by is in allowed.(path).
@@ -150,9 +150,9 @@ scan_corpus = lambda do |allowed|
     rows = Fontisan::Engine.scan([path])
     problems << "#{entry['id']}: rows differ from the golden" unless plain.call(rows) == golden.call(entry)
     rows.each do |row|
-      served[row["served_by"]] += 1
+      served[row.served_by] += 1
       want = allowed.call(path)
-      problems << "#{entry['id']}: served_by #{row['served_by']}, expected #{want.join('|')}" unless want.include?(row["served_by"])
+      problems << "#{entry['id']}: served_by #{row.served_by}, expected #{want.join('|')}" unless want.include?(row.served_by)
     end
   end
   served
@@ -205,7 +205,7 @@ begin
       tiers.each do |tier|
         ENV["FONTISAN_ENGINE"] = tier
         Fontisan::Engine.reset!
-        by_file = Fontisan::Engine.audit_dir(dir).to_h { |e| [e["path"], e["served_by"]] }
+        by_file = Fontisan::Engine.audit_dir(dir).to_h { |e| [e.path, e.served_by] }
         want = { "TestTTF.ttf" => tier, "TestDFONT.dfont" => tier, "TestT1-Regular.pfb" => "ruby" }
         problems << "#{tier} audit_dir served #{by_file.inspect}, expected #{want.inspect}" unless by_file == want
       end

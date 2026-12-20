@@ -201,7 +201,7 @@ RSpec.describe Fontisan::Native do
         Fontisan::Reference.audit(dfont)
         expect(Fontisan::Engine.counters).to eq(native: { read: 1, audit: 1 })
         rows = Fontisan::Engine.scan([ttf, dfont, woff])
-        expect(rows.to_h { |r| [File.basename(r["path"]), r["served_by"]] })
+        expect(rows.to_h { |r| [File.basename(r.path), r.served_by] })
           .to eq("TestTTF.ttf" => "native", "TestDFONT.dfont" => "native", "TestWOFF.woff" => "native")
       end
     end
@@ -211,9 +211,10 @@ RSpec.describe Fontisan::Native do
         FileUtils.cp([ttf, dfont, woff], dir)
         with_engine("native") do
           entries = Fontisan::Engine.audit_dir(dir)
-          expect(entries.to_h { |e| [e["path"], e["served_by"]] })
+          expect(entries.to_h { |e| [e.path, e.served_by] })
             .to eq("TestTTF.ttf" => "native", "TestDFONT.dfont" => "native", "TestWOFF.woff" => "native")
-          expect(entries.map { |e| e.except("served_by") }).to eq(ruby_result { Fontisan::Reference.audit_dir(dir) })
+          expect(entries.map { |e| e.data.except("served_by") })
+            .to eq(ruby_result { Fontisan::Reference.audit_dir(dir) }.map(&:data))
         end
       end
     end
@@ -229,7 +230,7 @@ RSpec.describe Fontisan::Native do
             original.call(*args).map { |row| row.merge("path" => row["path"].sub(%r{/([^/]+)\z}, '\\\\\1')) }
           end
           entries = Fontisan::Engine.audit_dir(dir)
-          expect(entries.to_h { |e| [e["path"], e["served_by"]] })
+          expect(entries.to_h { |e| [e.path, e.served_by] })
             .to eq("TestTTF.ttf" => "native", "TestT1-Regular.pfb" => "ruby")
         end
       end
