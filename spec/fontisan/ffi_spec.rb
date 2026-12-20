@@ -236,7 +236,7 @@ RSpec.describe Fontisan::Ffi do
       tier("ffi")
       rows = Fontisan::Reference.read(fonts.find { |f| f.end_with?("TestTTC.ttc") })
       expect(rows.size).to be > 1
-      expect(rows).to all(be_a(Hash))
+      expect(rows).to all(be_a(Fontisan::Reference::ReadFace))
     end
 
     it "keeps running Ruby threads while a call is in flight" do
