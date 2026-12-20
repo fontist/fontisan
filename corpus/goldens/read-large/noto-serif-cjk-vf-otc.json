@@ -358,6 +358,1044 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [
+            {
+              "default_value_raw": 13107200,
+              "max_value_raw": 58982400,
+              "min_value_raw": 13107200,
+              "name_id": 265,
+              "tag": "wght"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 0,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP",
+          "is_variable": true,
+          "italic": false,
+          "num_fonts_in_source": 5,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-ExtraLight",
+          "source_file": "NotoSerifCJK-VF.otf.ttc",
+          "source_format": "otc",
+          "source_sha256": "24720ea76c8b13e822059d155cefb0f9f6be1cfdee1e2bb67b61c96067de42c9",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.265.platform",
+              "message": "Please remove name ID 265 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.266.platform",
+              "message": "Please remove name ID 266 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.267.platform",
+              "message": "Please remove name ID 267 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.268.platform",
+              "message": "Please remove name ID 268 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.269.platform",
+              "message": "Please remove name ID 269 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.270.platform",
+              "message": "Please remove name ID 270 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.271.platform",
+              "message": "Please remove name ID 271 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.272.platform",
+              "message": "Please remove name ID 272 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.273.platform",
+              "message": "Please remove name ID 273 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.274.platform",
+              "message": "Please remove name ID 274 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.275.platform",
+              "message": "Please remove name ID 275 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.276.platform",
+              "message": "Please remove name ID 276 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.277.platform",
+              "message": "Please remove name ID 277 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.278.platform",
+              "message": "Please remove name ID 278 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.279.platform",
+              "message": "Please remove name ID 279 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 17,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 21,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [
+            {
+              "default_value_raw": 13107200,
+              "max_value_raw": 58982400,
+              "min_value_raw": 13107200,
+              "name_id": 265,
+              "tag": "wght"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 1,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR",
+          "is_variable": true,
+          "italic": false,
+          "num_fonts_in_source": 5,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-ExtraLight",
+          "source_file": "NotoSerifCJK-VF.otf.ttc",
+          "source_format": "otc",
+          "source_sha256": "24720ea76c8b13e822059d155cefb0f9f6be1cfdee1e2bb67b61c96067de42c9",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.265.platform",
+              "message": "Please remove name ID 265 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.266.platform",
+              "message": "Please remove name ID 266 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.267.platform",
+              "message": "Please remove name ID 267 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.268.platform",
+              "message": "Please remove name ID 268 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.269.platform",
+              "message": "Please remove name ID 269 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.270.platform",
+              "message": "Please remove name ID 270 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.271.platform",
+              "message": "Please remove name ID 271 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.272.platform",
+              "message": "Please remove name ID 272 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.273.platform",
+              "message": "Please remove name ID 273 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.274.platform",
+              "message": "Please remove name ID 274 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.275.platform",
+              "message": "Please remove name ID 275 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.276.platform",
+              "message": "Please remove name ID 276 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.277.platform",
+              "message": "Please remove name ID 277 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.278.platform",
+              "message": "Please remove name ID 278 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.279.platform",
+              "message": "Please remove name ID 279 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 17,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 21,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [
+            {
+              "default_value_raw": 13107200,
+              "max_value_raw": 58982400,
+              "min_value_raw": 13107200,
+              "name_id": 265,
+              "tag": "wght"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 2,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC",
+          "is_variable": true,
+          "italic": false,
+          "num_fonts_in_source": 5,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-ExtraLight",
+          "source_file": "NotoSerifCJK-VF.otf.ttc",
+          "source_format": "otc",
+          "source_sha256": "24720ea76c8b13e822059d155cefb0f9f6be1cfdee1e2bb67b61c96067de42c9",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.265.platform",
+              "message": "Please remove name ID 265 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.266.platform",
+              "message": "Please remove name ID 266 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.267.platform",
+              "message": "Please remove name ID 267 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.268.platform",
+              "message": "Please remove name ID 268 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.269.platform",
+              "message": "Please remove name ID 269 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.270.platform",
+              "message": "Please remove name ID 270 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.271.platform",
+              "message": "Please remove name ID 271 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.272.platform",
+              "message": "Please remove name ID 272 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.273.platform",
+              "message": "Please remove name ID 273 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.274.platform",
+              "message": "Please remove name ID 274 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.275.platform",
+              "message": "Please remove name ID 275 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.276.platform",
+              "message": "Please remove name ID 276 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.277.platform",
+              "message": "Please remove name ID 277 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.278.platform",
+              "message": "Please remove name ID 278 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.279.platform",
+              "message": "Please remove name ID 279 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 17,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 21,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [
+            {
+              "default_value_raw": 13107200,
+              "max_value_raw": 58982400,
+              "min_value_raw": 13107200,
+              "name_id": 265,
+              "tag": "wght"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 3,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC",
+          "is_variable": true,
+          "italic": false,
+          "num_fonts_in_source": 5,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-ExtraLight",
+          "source_file": "NotoSerifCJK-VF.otf.ttc",
+          "source_format": "otc",
+          "source_sha256": "24720ea76c8b13e822059d155cefb0f9f6be1cfdee1e2bb67b61c96067de42c9",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.265.platform",
+              "message": "Please remove name ID 265 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.266.platform",
+              "message": "Please remove name ID 266 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.267.platform",
+              "message": "Please remove name ID 267 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.268.platform",
+              "message": "Please remove name ID 268 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.269.platform",
+              "message": "Please remove name ID 269 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.270.platform",
+              "message": "Please remove name ID 270 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.271.platform",
+              "message": "Please remove name ID 271 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.272.platform",
+              "message": "Please remove name ID 272 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.273.platform",
+              "message": "Please remove name ID 273 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.274.platform",
+              "message": "Please remove name ID 274 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.275.platform",
+              "message": "Please remove name ID 275 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.276.platform",
+              "message": "Please remove name ID 276 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.277.platform",
+              "message": "Please remove name ID 277 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.278.platform",
+              "message": "Please remove name ID 278 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.279.platform",
+              "message": "Please remove name ID 279 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 17,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 21,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [
+            {
+              "default_value_raw": 13107200,
+              "max_value_raw": 58982400,
+              "min_value_raw": 13107200,
+              "name_id": 265,
+              "tag": "wght"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 4,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK",
+          "is_variable": true,
+          "italic": false,
+          "num_fonts_in_source": 5,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-ExtraLight",
+          "source_file": "NotoSerifCJK-VF.otf.ttc",
+          "source_format": "otc",
+          "source_sha256": "24720ea76c8b13e822059d155cefb0f9f6be1cfdee1e2bb67b61c96067de42c9",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.265.platform",
+              "message": "Please remove name ID 265 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.266.platform",
+              "message": "Please remove name ID 266 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.267.platform",
+              "message": "Please remove name ID 267 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.268.platform",
+              "message": "Please remove name ID 268 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.269.platform",
+              "message": "Please remove name ID 269 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.270.platform",
+              "message": "Please remove name ID 270 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.271.platform",
+              "message": "Please remove name ID 271 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.272.platform",
+              "message": "Please remove name ID 272 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.273.platform",
+              "message": "Please remove name ID 273 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.274.platform",
+              "message": "Please remove name ID 274 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.275.platform",
+              "message": "Please remove name ID 275 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.276.platform",
+              "message": "Please remove name ID 276 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.277.platform",
+              "message": "Please remove name ID 277 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.278.platform",
+              "message": "Please remove name ID 278 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.279.platform",
+              "message": "Please remove name ID 279 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 17,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 21,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {

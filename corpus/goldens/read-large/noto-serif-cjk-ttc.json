@@ -2202,6 +2202,3818 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP ExtraLight",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 0,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP ExtraLight",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-ExtraLight",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR ExtraLight",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 1,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR ExtraLight",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-ExtraLight",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC ExtraLight",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 2,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC ExtraLight",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-ExtraLight",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC ExtraLight",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 3,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC ExtraLight",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-ExtraLight",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK ExtraLight",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 4,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK ExtraLight",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 2 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-ExtraLight",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=571: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP Light",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 5,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP Light",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 3 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-Light",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=575: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 300,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR Light",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 6,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR Light",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 3 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-Light",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=575: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 300,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC Light",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 7,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC Light",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 3 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-Light",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=575: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 300,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC Light",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 8,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC Light",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 3 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-Light",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=575: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 300,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK Light",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 9,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK Light",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 3 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-Light",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=575: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 300,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 10,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 4 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-Regular",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=580: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 400,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 11,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 4 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-Regular",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=580: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 400,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 12,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 4 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-Regular",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=580: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 400,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 13,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 4 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-Regular",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=580: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 400,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 14,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 4 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-Regular",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=580: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 400,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP Medium",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 15,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP Medium",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 5 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-Medium",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=587: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 500,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR Medium",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 16,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR Medium",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 5 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-Medium",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=587: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 500,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC Medium",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 17,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC Medium",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 5 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-Medium",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=587: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 500,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC Medium",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 18,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC Medium",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 5 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-Medium",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=587: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 500,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK Medium",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 19,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK Medium",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 5 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-Medium",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=587: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 500,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP SemiBold",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 20,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP SemiBold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 6 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-SemiBold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=593: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 600,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR SemiBold",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 21,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR SemiBold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 6 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-SemiBold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=593: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 600,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC SemiBold",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 22,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC SemiBold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 6 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-SemiBold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=593: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 600,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC SemiBold",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 23,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC SemiBold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 6 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-SemiBold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=593: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 600,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK SemiBold",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 24,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK SemiBold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 6 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-SemiBold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=593: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 600,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": true,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 25,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP Bold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 7 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-Bold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Bold",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=603: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 700,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": true,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 26,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR Bold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 7 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-Bold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Bold",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=603: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 700,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": true,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 27,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC Bold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 7 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-Bold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Bold",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=603: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 700,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": true,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 28,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC Bold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 7 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-Bold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Bold",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=603: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 700,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": true,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 29,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK Bold",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 7 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-Bold",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Bold",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=603: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 700,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK JP Black",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 30,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK JP Black",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 9 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKjp-Black",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=615: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 900,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK KR Black",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 31,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK KR Black",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 9 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKkr-Black",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=615: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 900,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK SC Black",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 32,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK SC Black",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 9 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKsc-Black",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=615: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 900,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK TC Black",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 33,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK TC Black",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 9 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKtc-Black",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=615: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 900,
+          "width_class": 5
+        },
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "family_name": "Noto Serif CJK HK Black",
+          "features": [
+            "aalt",
+            "calt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "kern",
+            "liga",
+            "ljmo",
+            "locl",
+            "mark",
+            "palt",
+            "pwid",
+            "ruby",
+            "tjmo",
+            "vert",
+            "vhal",
+            "vjmo",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ],
+          "font_index": 34,
+          "font_revision_raw": 131268,
+          "full_name": "Noto Serif CJK HK Black",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 35,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "hang",
+            "hani",
+            "kana",
+            "latn"
+          ],
+          "panose": "2 2 9 0 0 0 0 0 0 0",
+          "postscript_name": "NotoSerifCJKhk-Black",
+          "source_file": "NotoSerifCJK.ttc",
+          "source_format": "otc",
+          "source_sha256": "8d1c98899967d431422c21a7a4309cb8b14bae4610ed8ececdb782b9133cb209",
+          "subfamily_name": "Regular",
+          "total_codepoints": 44777,
+          "total_glyphs": 65535,
+          "validation_issues": [
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 1000 among a set of 49 math glyphs. The following math glyphs have a different width, though:\nwidth=615: glyph12, glyph29, glyph30, glyph31, glyph107, glyph832",
+              "severity": "warning"
+            },
+            {
+              "category": "no_vert_and_vrt2",
+              "location": "GSUB.features.vert",
+              "message": "This font has both 'vert' and 'vrt2' GSUB features. The OpenType spec says 'vert' should never be used with 'vrt2', as 'vrt2' is a superset of 'vert'. Please remove the 'vert' feature.",
+              "severity": "error"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    VORG\n    BASE\n    GPOS\n    GSUB\n    vhea\n    vmtx",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
+              "severity": "error"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 2,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 6,
+            "warning_count": 3
+          },
+          "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
+          "weight_class": 900,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {
