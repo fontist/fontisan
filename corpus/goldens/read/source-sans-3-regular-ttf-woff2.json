@@ -92,6 +92,136 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6,
+            12
+          ],
+          "family_name": "Source Sans 3",
+          "features": [
+            "aalt",
+            "c2sc",
+            "case",
+            "ccmp",
+            "cv01",
+            "cv02",
+            "cv03",
+            "cv04",
+            "cv05",
+            "cv06",
+            "cv07",
+            "cv08",
+            "cv09",
+            "cv10",
+            "cv11",
+            "cv12",
+            "cv13",
+            "cv14",
+            "cv15",
+            "cv16",
+            "cv17",
+            "cv18",
+            "cv19",
+            "dlig",
+            "dnom",
+            "frac",
+            "hlig",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "onum",
+            "ordn",
+            "pnum",
+            "salt",
+            "sinf",
+            "size",
+            "smcp",
+            "ss01",
+            "ss02",
+            "ss03",
+            "ss04",
+            "ss05",
+            "ss06",
+            "ss07",
+            "ss08",
+            "ss09",
+            "ss10",
+            "subs",
+            "sups",
+            "titl",
+            "zero"
+          ],
+          "font_revision_raw": 200015,
+          "full_name": "Source Sans 3",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 1,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "latn"
+          ],
+          "panose": "2 11 5 3 3 4 3 2 2 4",
+          "postscript_name": "SourceSans3-Regular",
+          "source_file": "SourceSans3-Regular.ttf.woff2",
+          "source_format": "woff2",
+          "source_sha256": "53492fb3a0def77354f166a55d09b63a10855e91c206c7620a81cf56e97f8ec3",
+          "subfamily_name": "Regular",
+          "total_codepoints": 1614,
+          "total_glyphs": 2478,
+          "validation_issues": [
+            {
+              "category": "sfnt_version",
+              "message": "Check sfnt_version failed to execute: NoMethodError: undefined method 'sfnt_version' for #<Fontisan::Woff2::Woff2Header>",
+              "severity": "fatal"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 497 among a set of 16 math glyphs. The following math glyphs have a different width, though:\nwidth=540: uni2237",
+              "severity": "warning"
+            },
+            {
+              "category": "required_tables",
+              "message": "Check required_tables failed to execute: NoMethodError: undefined method 'sfnt_version' for #<Fontisan::Woff2::Woff2Header>",
+              "severity": "fatal"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": ".notdef has 5 contours. It looks like it is a TOFU with a cross.",
+              "severity": "info"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 0,
+            "fatal_count": 2,
+            "info_count": 1,
+            "passed": false,
+            "total": 5,
+            "warning_count": 2
+          },
+          "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {

@@ -114,6 +114,7 @@ module CorpusGoldens
     {
       "default" => outcome(path) { Fontisan::Reference.audit(path, validate: false) },
       "validate" => outcome(path) { Fontisan::Reference.audit(path, validate: true) },
+      "fontspector" => outcome(path) { Fontisan::Reference.audit(path, validate: :fontspector) },
     }
   end
 

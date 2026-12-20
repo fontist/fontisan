@@ -6,6 +6,12 @@
         "message": "Malformed font data (NoMethodError): undefined method 'has_table?' for an instance of Fontisan::Type1Font"
       }
     },
+    "fontspector": {
+      "error": {
+        "class": "Fontisan::InvalidFontError",
+        "message": "Malformed font data (NoMethodError): undefined method 'has_table?' for an instance of Fontisan::Type1Font"
+      }
+    },
     "validate": {
       "error": {
         "class": "Fontisan::InvalidFontError",

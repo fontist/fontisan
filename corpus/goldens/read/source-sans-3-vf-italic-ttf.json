@@ -97,6 +97,149 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [
+            {
+              "default_value_raw": 13107200,
+              "max_value_raw": 58982400,
+              "min_value_raw": 13107200,
+              "name_id": 299,
+              "tag": "wght"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            12
+          ],
+          "family_name": "SourceSans3VF",
+          "features": [
+            "aalt",
+            "case",
+            "ccmp",
+            "cv01",
+            "cv02",
+            "cv03",
+            "cv04",
+            "cv05",
+            "cv06",
+            "cv07",
+            "cv08",
+            "cv09",
+            "cv10",
+            "cv11",
+            "cv12",
+            "cv13",
+            "cv14",
+            "cv15",
+            "cv16",
+            "cv17",
+            "cv18",
+            "cv19",
+            "dlig",
+            "dnom",
+            "frac",
+            "hlig",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "onum",
+            "ordn",
+            "pnum",
+            "salt",
+            "sinf",
+            "size",
+            "ss01",
+            "ss02",
+            "ss03",
+            "ss04",
+            "ss05",
+            "ss06",
+            "ss07",
+            "ss08",
+            "ss09",
+            "ss10",
+            "subs",
+            "sups",
+            "titl",
+            "zero"
+          ],
+          "font_revision_raw": 200016,
+          "full_name": "SourceSans3VF Italic",
+          "is_variable": true,
+          "italic": true,
+          "num_fonts_in_source": 1,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "latn"
+          ],
+          "panose": "2 11 3 3 3 4 3 9 2 4",
+          "postscript_name": "SourceSans3VF-ExtraLightItalic",
+          "source_file": "SourceSans3VF-Italic.ttf",
+          "source_format": "ttf",
+          "source_sha256": "c34791f4f889af43d84e2f84ebeb02e6eed07058aca21e6729d26e6436d18965",
+          "subfamily_name": "Italic",
+          "total_codepoints": 1615,
+          "total_glyphs": 1998,
+          "validation_issues": [
+            {
+              "category": "dsig",
+              "location": "tables.DSIG",
+              "message": "This font has a digital signature (DSIG table) which is only required on old programs like MS Office 2013 in order to work properly. The current recommendation is to completely remove the DSIG table.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/family_and_style_max_length",
+              "location": "name.nameID.6",
+              "message": "Name ID 6 'PostScript Name' exceeds 27 characters (3 characters too long). This has been found to cause problems with PostScript printers, especially on Mac platforms.",
+              "severity": "warning"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "math_signs_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The most common width is 456 among a set of 16 math glyphs. The following math glyphs have a different width, though:\nwidth=482: uni2237",
+              "severity": "warning"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    BASE\n    GPOS\n    GSUB",
+              "severity": "info"
+            },
+            {
+              "category": "mandatory_glyphs",
+              "location": "glyph.0.outline",
+              "message": ".notdef has 5 contours. It looks like it is a TOFU with a cross.",
+              "severity": "info"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 0,
+            "fatal_count": 0,
+            "info_count": 2,
+            "passed": true,
+            "total": 6,
+            "warning_count": 4
+          },
+          "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
+          "weight_class": 200,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {

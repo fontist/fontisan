@@ -29,6 +29,189 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            6
+          ],
+          "family_name": "Test TTF",
+          "font_revision_raw": 65536,
+          "full_name": "Test TTF",
+          "is_variable": false,
+          "italic": false,
+          "num_fonts_in_source": 1,
+          "panose": "2 11 6 4 4 2 7 8 1 4",
+          "postscript_name": "TestTTF-Regular",
+          "source_file": "quirk-head-version-2.ttf",
+          "source_format": "ttf",
+          "source_sha256": "874e934735ef145605a77d585a406a92febe011fc3c8f0db59948b8f9ad7d3ad",
+          "subfamily_name": "Regular",
+          "total_codepoints": 5,
+          "total_glyphs": 6,
+          "validation_issues": [
+            {
+              "category": "linegaps",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2 sTypoLineGap is not equal to 0 (is 200)",
+              "severity": "warning"
+            },
+            {
+              "category": "os2_metrics_match_hhea",
+              "location": "OS/2.sTypoAscender",
+              "message": "OS/2 sTypoAscender (750) and hhea ascent (900) must be equal.",
+              "severity": "error"
+            },
+            {
+              "category": "os2_metrics_match_hhea",
+              "location": "OS/2.sTypoDescender",
+              "message": "OS/2 sTypoDescender (-250) and hhea descent (-300) must be equal.",
+              "severity": "error"
+            },
+            {
+              "category": "os2_metrics_match_hhea",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2 sTypoLineGap (200) and hhea lineGap (0) must be equal.",
+              "severity": "error"
+            },
+            {
+              "category": "integer_ppem_if_hinted",
+              "location": "head.flags",
+              "message": "This is a hinted font, so it must have bit 3 set on the flags of the head table, so that PPEM values will be rounded into an integer value.",
+              "severity": "error"
+            },
+            {
+              "category": "whitespace_glyphs",
+              "location": "cmap",
+              "message": "Whitespace glyph missing for codepoint 0x00A0",
+              "severity": "error"
+            },
+            {
+              "category": "dsig",
+              "location": "tables.DSIG",
+              "message": "This font has a digital signature (DSIG table) which is only required on old programs like MS Office 2013 in order to work properly. The current recommendation is to completely remove the DSIG table.",
+              "severity": "warning"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.0.platform",
+              "message": "Please remove name ID 0 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.1.platform",
+              "message": "Please remove name ID 1 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.2.platform",
+              "message": "Please remove name ID 2 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.3.platform",
+              "message": "Please remove name ID 3 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.4.platform",
+              "message": "Please remove name ID 4 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.5.platform",
+              "message": "Please remove name ID 5 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.6.platform",
+              "message": "Please remove name ID 6 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.7.platform",
+              "message": "Please remove name ID 7 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.8.platform",
+              "message": "Please remove name ID 8 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.9.platform",
+              "message": "Please remove name ID 9 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.11.platform",
+              "message": "Please remove name ID 11 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.12.platform",
+              "message": "Please remove name ID 12 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.14.platform",
+              "message": "Please remove name ID 14 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.18.platform",
+              "message": "Please remove name ID 18 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "smart_dropout",
+              "location": "prep",
+              "message": "The 'prep' table does not contain TrueType instructions enabling smart dropout control. To fix, export the font with autohinting enabled, or run ttfautohint on the font, or run the `gftools fix-nonhinting` script.",
+              "severity": "error"
+            },
+            {
+              "category": "rupee",
+              "location": "cmap.U+20B9",
+              "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
+              "severity": "warning"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    cvt \n    fpgm\n    prep\n    gasp",
+              "severity": "info"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 20,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 24,
+            "warning_count": 3
+          },
+          "version": "Version 1.000",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {

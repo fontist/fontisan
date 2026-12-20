@@ -80,6 +80,216 @@
         }
       ]
     },
+    "fontspector": {
+      "ok": [
+        {
+          "axes": [
+            {
+              "default_value_raw": 26214400,
+              "max_value_raw": 58982400,
+              "min_value_raw": 6553600,
+              "name_id": 256,
+              "tag": "wght"
+            },
+            {
+              "default_value_raw": 6553600,
+              "max_value_raw": 6553600,
+              "min_value_raw": 4096000,
+              "name_id": 257,
+              "tag": "wdth"
+            }
+          ],
+          "bold": false,
+          "cmap_subtables": [
+            4,
+            12
+          ],
+          "family_name": "Noto Sans",
+          "features": [
+            "aalt",
+            "c2sc",
+            "case",
+            "ccmp",
+            "dnom",
+            "frac",
+            "kern",
+            "liga",
+            "lnum",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "onum",
+            "ordn",
+            "pnum",
+            "rtlm",
+            "salt",
+            "sinf",
+            "smcp",
+            "ss03",
+            "ss04",
+            "ss06",
+            "ss07",
+            "subs",
+            "sups",
+            "tnum",
+            "zero"
+          ],
+          "font_revision_raw": 132055,
+          "full_name": "Noto Sans Regular",
+          "is_variable": true,
+          "italic": false,
+          "num_fonts_in_source": 1,
+          "opentype_scripts": [
+            "DFLT",
+            "cyrl",
+            "grek",
+            "latn"
+          ],
+          "panose": "2 11 5 2 4 5 4 2 2 4",
+          "postscript_name": "NotoSans-Regular",
+          "source_file": "NotoSans[wdth,wght].ttf",
+          "source_format": "ttf",
+          "source_sha256": "511cc04b442ffcc3b24d65c2cc780bdffaf482b20ba0aebdc8f27b37017ff0f5",
+          "subfamily_name": "Regular",
+          "total_codepoints": 2965,
+          "total_glyphs": 3884,
+          "validation_issues": [
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.297.platform",
+              "message": "Please remove name ID 297 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.298.platform",
+              "message": "Please remove name ID 298 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.299.platform",
+              "message": "Please remove name ID 299 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.300.platform",
+              "message": "Please remove name ID 300 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.301.platform",
+              "message": "Please remove name ID 301 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.302.platform",
+              "message": "Please remove name ID 302 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.303.platform",
+              "message": "Please remove name ID 303 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.304.platform",
+              "message": "Please remove name ID 304 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.305.platform",
+              "message": "Please remove name ID 305 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.306.platform",
+              "message": "Please remove name ID 306 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.307.platform",
+              "message": "Please remove name ID 307 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.308.platform",
+              "message": "Please remove name ID 308 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.309.platform",
+              "message": "Please remove name ID 309 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.310.platform",
+              "message": "Please remove name ID 310 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.311.platform",
+              "message": "Please remove name ID 311 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.312.platform",
+              "message": "Please remove name ID 312 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.313.platform",
+              "message": "Please remove name ID 313 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "no_mac_entries",
+              "location": "name.nameID.314.platform",
+              "message": "Please remove name ID 314 (Macintosh platform=1 name record)",
+              "severity": "error"
+            },
+            {
+              "category": "soft_hyphen",
+              "location": "cmap.U+00AD",
+              "message": "This font has a 'Soft Hyphen' character. The 'Soft Hyphen' character is used to mark a hyphenation possibility within a word, but it is recommended to not include it in the font at all, because discretionary hyphenation should be handled at the level of the shaping engine, not the font.",
+              "severity": "warning"
+            },
+            {
+              "category": "required_tables",
+              "location": "tables",
+              "message": "This font contains the following optional tables:\n\n    prep\n    GPOS\n    GSUB\n    gasp",
+              "severity": "info"
+            }
+          ],
+          "validation_summary": {
+            "error_count": 18,
+            "fatal_count": 0,
+            "info_count": 1,
+            "passed": false,
+            "total": 20,
+            "warning_count": 1
+          },
+          "version": "Version 2.015",
+          "weight_class": 400,
+          "width_class": 5
+        }
+      ]
+    },
     "validate": {
       "ok": [
         {
