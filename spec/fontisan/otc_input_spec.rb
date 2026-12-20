@@ -122,9 +122,9 @@ RSpec.describe "an .otc input through the engine tiers" do
           tier do
             result = Fontisan::Reference.convert(otc, output: output, to: :otc)
             expect(Fontisan::Engine.served_by(:convert)).to eq(name)
-            expect(result[:source_format]).to eq(:otc)
-            expect(result[:target_format]).to eq(:otc)
-            expect(result[:num_fonts]).to eq(2)
+            expect(result.source_format).to eq(:otc)
+            expect(result.target_format).to eq(:otc)
+            expect(result.num_fonts).to eq(2)
           end
           expect(File.binread(output)).to eq(File.binread(otc))
         end
@@ -151,9 +151,9 @@ RSpec.describe "an .otc input through the engine tiers" do
         Dir.mktmpdir do |dir|
           tier do
             as_ttc = Fontisan::Reference.convert(ttc, output: File.join(dir, "a.otc"), to: :otc)
-            expect(as_ttc[:source_format]).to eq(:ttc)
+            expect(as_ttc.source_format).to eq(:ttc)
             as_otc = Fontisan::Reference.convert(otc, output: File.join(dir, "b.otc"), to: :otc)
-            expect(as_otc[:source_format]).to eq(:otc)
+            expect(as_otc.source_format).to eq(:otc)
             expect(File.binread(File.join(dir, "b.otc"))).to eq(File.binread(otc))
             expect(File.binread(File.join(dir, "a.otc"))).not_to eq(File.binread(ttc))
           end

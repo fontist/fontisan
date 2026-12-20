@@ -182,11 +182,11 @@ module Fontisan
       end
 
       def print_routed_summary(result)
-        puts "Converting #{File.basename(font_path)} to #{result[:target_format]}..."
+        puts "Converting #{File.basename(font_path)} to #{result.target_format}..."
         puts "Conversion complete!"
-        puts "  Input:  #{font_path} (#{format_size(result[:input_size])})"
-        puts "  Output: #{result[:output_path]} (#{format_size(result[:output_size])})"
-        puts "  Format: #{result[:source_format]} → #{result[:target_format]}"
+        puts "  Input:  #{font_path} (#{format_size(result.input_size)})"
+        puts "  Output: #{result.output_path} (#{format_size(result.output_size)})"
+        puts "  Format: #{result.source_format} → #{result.target_format}"
       end
 
       # @return [Boolean] true when more than one target format was given

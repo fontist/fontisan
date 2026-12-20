@@ -9,7 +9,7 @@ RSpec.describe Fontisan::Tables::Name do
     reports = Fontisan::Reference.audit(path)
 
     expect(reports.size).to eq(1)
-    expect(reports.first["family_name"]).to be_nil
+    expect(reports.first.family_name).to be_nil
   end
 
   it "answers nil for an English name instead of raising" do

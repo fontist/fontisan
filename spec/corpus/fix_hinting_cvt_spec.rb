@@ -4,14 +4,14 @@ require_relative "support/corpus_paths"
 
 RSpec.describe "hinting check cvt lookup" do
   def issues(id)
-    Fontisan::Reference.audit(CorpusPaths.path(id), validate: true).first.fetch("validation_issues")
+    Fontisan::Reference.audit(CorpusPaths.path(id), validate: true).first.validation_issues
   end
 
   it "does not report a missing cvt table for a font that has one" do
     tags = Fontisan::FontLoader.load(CorpusPaths.path("fonttools-test-ttf")).table_names
     expect(tags).to include("cvt ", "fpgm")
 
-    expect(issues("fonttools-test-ttf").map { |i| i["location"] }).not_to include("tables.cvt")
+    expect(issues("fonttools-test-ttf").map(&:location)).not_to include("tables.cvt")
   end
 
   it "still reports a missing cvt table when the font has fpgm but no cvt" do

@@ -107,7 +107,7 @@ module CorpusGoldens
   def strip_variant(result)
     return result unless result["ok"]
 
-    { "ok" => result["ok"].map { |face| face.except("mode", "lazy") } }
+    { "ok" => result["ok"].map { |face| face.data.except("mode", "lazy") } }
   end
 
   def audit_variants(path)
@@ -120,7 +120,7 @@ module CorpusGoldens
 
   def reference_bugs(id, audit)
     tags = KNOWN_REFERENCE_BUGS.fetch(id, []).dup
-    tags << FULL_NAME_TAG if JSON.generate(audit).match?(FULL_NAME_MESSAGE)
+    tags << FULL_NAME_TAG if Fontisan::Reference.canonical_json(audit).match?(FULL_NAME_MESSAGE)
     tags.sort
   end
 

@@ -134,7 +134,7 @@ RSpec.describe Fontisan::Engine do
     end
 
     it "keeps Reference output free of served_by" do
-      expect(Fontisan::Reference.scan([ttf]).first).not_to have_key("served_by")
+      expect(Fontisan::Reference.scan([ttf]).first.served_by).to be_nil
     end
   end
 
@@ -264,8 +264,8 @@ RSpec.describe Fontisan::Engine do
     it "gives per-row served_by for a mixed scan, in input order" do
       configure("native", strict: true)
       rows = described_class.scan([ttf, woff])
-      expect(rows.map { |r| r["served_by"] }).to eq(%w[native ruby])
-      expect(rows.last["format"]).to eq("woff")
+      expect(rows.map(&:served_by)).to eq(%w[native ruby])
+      expect(rows.last.format).to eq("woff")
       expect(Fontisan::Reference.scan([ttf, woff]).size).to eq(2)
     end
 
@@ -276,7 +276,7 @@ RSpec.describe Fontisan::Engine do
       FileUtils.cp(woff, File.join(out, "d"))
       configure("native", strict: true)
       entries = described_class.audit_dir(File.join(out, "d"))
-      expect(entries.to_h { |e| [e["path"], e["served_by"]] })
+      expect(entries.to_h { |e| [e.path, e.served_by] })
         .to eq("TestTTF.ttf" => "native", "TestWOFF.woff" => "ruby")
     end
   end

@@ -69,7 +69,7 @@ RSpec.describe "native byte ops" do
             end
             r = ruby { Fontisan::Reference.convert(ttf, to: :woff2, output: File.join(dir, "r.woff2"), timestamp: stamp) }
             expect(File.binread(File.join(dir, "n.woff2"))).to eq(File.binread(File.join(dir, "r.woff2")))
-            expect(n.except(:output_path)).to eq(r.except(:output_path))
+            expect(n.data.except(:output_path)).to eq(r.data.except(:output_path))
           end
         end
 
@@ -113,7 +113,7 @@ RSpec.describe "native byte ops" do
             end
             r = ruby { Fontisan::Reference.convert(ttc, to: :otc, output: File.join(dir, "r.otc"), timestamp: stamp) }
             expect(File.binread(File.join(dir, "n.otc"))).to eq(File.binread(File.join(dir, "r.otc")))
-            expect(n.except(:output_path)).to eq(r.except(:output_path))
+            expect(n.data.except(:output_path)).to eq(r.data.except(:output_path))
           end
         end
 
@@ -124,7 +124,7 @@ RSpec.describe "native byte ops" do
             tier do
               result = Fontisan::Reference.convert(otc, to: :otc, output: File.join(dir, "o.otc"))
               expect(Fontisan::Engine.served_by(:convert)).to eq(tier_name.to_sym)
-              expect(result[:source_format]).to eq(:otc)
+              expect(result.source_format).to eq(:otc)
               # A same-type conversion copies the input, like Ruby's.
               expect(File.binread(File.join(dir, "o.otc"))).to eq(File.binread(otc))
             end
@@ -136,7 +136,7 @@ RSpec.describe "native byte ops" do
             tier do
               n = Fontisan::Reference.convert(ttf, to: :type1, output: File.join(dir, "n.pfb"))
                 .tap { expect(Fontisan::Engine.served_by(:convert)).to eq(name) }
-              expect(n[:target_format]).to eq(:type1)
+              expect(n.target_format).to eq(:type1)
             end
             ruby { Fontisan::Reference.convert(ttf, to: :type1, output: File.join(dir, "r.pfb")) }
             expect(File.binread(File.join(dir, "n.pfb"))).to eq(File.binread(File.join(dir, "r.pfb")))

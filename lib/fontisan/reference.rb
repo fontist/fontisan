@@ -21,10 +21,11 @@ module Fontisan
   # 3. {.convert} runs `Fontisan.convert` quietly (ConvertCommand prints to
   #    stdout otherwise).
   #
-  # Read-type results ({.read}, {.audit}, {.audit_dir}, {.scan}) are plain
-  # JSON-ready data: Hash with String keys sorted bytewise, Array, String,
-  # Integer, true, false, nil. They never contain a Float (Fixed 16.16 values
-  # are raw integers) or a clock value. See docs/reference-facade.md or
+  # Read-type results ({.read}, {.audit}, {.audit_dir}, {.scan}) are typed
+  # value objects ({ReadFace}, {AuditReport}, {AuditDirRow}, {ScanRow}) over
+  # plain JSON-ready data: Hash with String keys sorted bytewise, Array,
+  # String, Integer, true, false, nil. They never contain a Float (Fixed 16.16
+  # values are raw integers) or a clock value. See docs/reference-facade.md or
   # REFERENCE-FACADE.md at the repository root.
   #
   # Errors: operations let the wrapped class's exception propagate unchanged
@@ -60,6 +61,15 @@ module Fontisan
 
     autoload :TableDigests, "fontisan/reference/table_digests"
 
+    # Typed results (see fontisan/reference/values.rb).
+    %w[AuditAxis AuditDirRow AuditReport CmapDigest ConvertResult ErrorInfo
+       FvarAxis FvarData FvarInstance HmtxMetrics LayoutData LayoutTable
+       NameRecord OutlineHashes OutlineSummary PostData ReadFace ScanErrors
+       ScanIssue ScanNames ScanRow ScanValidation TableDigest ValidationIssue
+       ValidationSummary Value VariationData VariableInstance].each do |name|
+      autoload name.to_sym, "fontisan/reference/values"
+    end
+
     class << self
       # The InvalidFontError text for a leaked parser error, shared with the
       # engine tiers that mirror the Ruby classes the engine reports.
@@ -72,7 +82,7 @@ module Fontisan
       # @param path [String]
       # @param mode [Symbol] :metadata or :full (FontLoader loading mode)
       # @param lazy [Boolean] FontLoader lazy flag
-      # @return [Array<Hash>] one Hash per face (see docs for the schema)
+      # @return [Array<ReadFace>] one typed face per collection member
       def read(path, mode: :metadata, lazy: true)
         path = path_arg(path)
         malformed_font do
@@ -98,7 +108,7 @@ module Fontisan
       # CharString bytes from the CharStrings INDEX. Empty glyphs hash the
       # empty string.
       #
-      # @return [Hash] `{"kind"=>"glyf"|"cff"|nil, "hashes"=>[hex, ...]}`
+      # @return [OutlineHashes] `#kind` ("glyf"/"cff"/"cff2"/nil) and `#hashes`
       def outline_hashes(path, index: 0)
         path = path_arg(path)
         malformed_font do
@@ -117,7 +127,7 @@ module Fontisan
       # @param path [String]
       # @param validate [Boolean, Symbol] false (no checks), true (default
       #   profile) or a profile name
-      # @return [Array<Hash>] one canonical report per face
+      # @return [Array<AuditReport>] one canonical report per face
       def audit(path, validate: false)
         path = path_arg(path)
         result = malformed_font do
@@ -132,8 +142,8 @@ module Fontisan
       #
       # @param dir [String]
       # @param validate [Boolean, Symbol] as for {.audit}
-      # @return [Array<Hash>] one entry per file, sorted by relative path:
-      #   `{"path"=>rel, "faces"=>[...]}` or `{"path"=>rel, "error"=>{...}}`
+      # @return [Array<AuditDirRow>] one entry per file, sorted by relative path:
+      #   `#path`, `#faces` or `#error`
       def audit_dir(dir, validate: false)
         dir = path_arg(dir)
         files = font_files(dir)
@@ -173,7 +183,7 @@ module Fontisan
       # One row per font face for every path (see {Fontisan::Scan}).
       #
       # @param paths [Array<String>]
-      # @return [Array<Hash>] rows in input order; never raises for a bad font
+      # @return [Array<ScanRow>] rows in input order; never raises for a bad font
       def scan(paths)
         paths = Array(paths).map { |p| path_arg(p, must_exist: false) }
         normalize(Scan.call(paths))
@@ -187,9 +197,9 @@ module Fontisan
       # @param output [String] output path
       # @param timestamp [Integer, Time, nil] fixed head.modified for WOFF2
       #   output; ignored for other targets
-      # @return [Hash] the ConvertCommand result (success, input_path,
-      #   output_path, source_format, target_format, input_size, output_size,
-      #   variation_strategy | num_fonts)
+      # @return [ConvertResult] the ConvertCommand result (`success?`,
+      #   `input_path`, `output_path`, `source_format`, `target_format`,
+      #   `input_size`, `output_size`, `variation_strategy` | `num_fonts`)
       # @raise [Fontisan::Error] "Conversion failed: ..."
       def convert(path, output:, timestamp: nil, **options)
         path = path_arg(path)
@@ -273,9 +283,25 @@ module Fontisan
         when Array then value.map { |v| normalize(v) }
         when Symbol then value.to_s
         when BinData::Base then normalize(value.snapshot)
+        when Value then normalize(value.data)
         when Float
           raise ArgumentError, "Float #{value} in canonical output"
         else value
+        end
+      end
+
+      # Wrap a raw engine result (canonical JSON-ready data) in its typed
+      # value objects: {ReadFace}, {AuditReport}, {AuditDirRow}, {ScanRow},
+      # {ConvertResult}, {OutlineHashes}.
+      def wrap_result(operation, result)
+        case operation
+        when :read then Array(result).map { |face| ReadFace.new(face) }
+        when :audit then Array(result).map { |report| AuditReport.new(report) }
+        when :audit_dir then Array(result).map { |row| AuditDirRow.new(row) }
+        when :scan then Array(result).map { |row| ScanRow.new(row) }
+        when :convert then ConvertResult.new(result)
+        when :outline_hashes then OutlineHashes.new(result)
+        else result
         end
       end
 

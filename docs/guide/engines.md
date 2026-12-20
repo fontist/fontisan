@@ -35,7 +35,7 @@ Set `FONTISAN_ENGINE` before the process starts. Unset or empty means `auto`:
 
 ```sh
 FONTISAN_ENGINE=native FONTISAN_ENGINE_STRICT=1 fontisan convert MyFont.ttf --to woff2 --output out.woff2
-ruby -e 'require "fontisan"; p Fontisan::Reference.audit("MyFont.ttf").keys'
+ruby -e 'require "fontisan"; p Fontisan::Reference.audit("MyFont.ttf").first.family_name'
 ```
 
 Any other value raises `Fontisan::Engine::ConfigError`.
@@ -64,7 +64,7 @@ Fontisan::Reference.audit("MyFont.ttf")
 Fontisan::Engine.served_by(:audit)   # => :native
 ```
 
-`Fontisan::Engine.scan(paths)` and `Fontisan::Engine.audit_dir(dir)` return the same rows as the `Reference` methods with an added `"served_by"` key per row or entry. Results of the `Reference` methods themselves do not change with the tier.
+`Fontisan::Engine.scan(paths)` and `Fontisan::Engine.audit_dir(dir)` return the same rows as the `Reference` methods with `served_by` set on each row or entry. Results of the `Reference` methods themselves do not change with the tier.
 
 ## What stays on Ruby
 

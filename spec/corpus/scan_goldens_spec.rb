@@ -57,8 +57,8 @@ RSpec.describe ScanGoldens do # rubocop:disable RSpec/SpecFilePathFormat
     entry = described_class.entries("ci").find { |e| e["id"] == "fonttools-test-ttc" }
     Dir.mktmpdir("elsewhere-42") do |dir|
       FileUtils.cp(described_class.font_path(entry), dir)
-      moved = Fontisan::Reference.scan([File.join(dir, entry["file"])])
-      rows = moved.map { |r| r.merge("path" => File.basename(r["path"])) }
+      moved = described_class.rows(File.join(dir, entry["file"]))
+      rows = Fontisan::Reference.normalize(moved)
       expect(JSON.parse(File.read(described_class.golden_path("ci", entry["id"])))["rows"]).to eq(rows)
     end
   end

@@ -89,10 +89,10 @@ module ConvertGoldens
   end
 
   def instance_coords(face)
-    fvar = face["fvar"] or return []
-    tags = fvar["axes"].map { |a| a["axis_tag"] }
-    fvar["instances"].map do |inst|
-      tags.zip(inst["coordinates_raw"]).to_h { |tag, raw| [tag, raw.to_f / Fontisan::Reference::FIXED_ONE] }
+    fvar = face.fvar or return []
+    tags = fvar.axes.map(&:axis_tag)
+    fvar.instances.map do |inst|
+      tags.zip(inst.coordinates_raw).to_h { |tag, raw| [tag, raw.to_f / Fontisan::Reference::FIXED_ONE] }
     end
   end
 

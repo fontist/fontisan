@@ -62,25 +62,29 @@ RSpec.describe "Fontisan::Reference.scan against fontist", if: FontistParity::AV
     Fontisan::Reference.scan([path])
   end
 
+  def canonical(value)
+    Fontisan::Reference.normalize(value)
+  end
+
   def expect_font_file_parity(row, info, error)
     if error
-      expect(row["errors"]["font_file"]).to eq(parity.error_hash(error))
-      expect(row["names"]).to be_nil
+      expect(canonical(row.errors.font_file)).to eq(parity.error_hash(error))
+      expect(row.names).to be_nil
     else
-      expect(row["errors"]["font_file"]).to be_nil
-      expect(row["names"]).to eq(parity.stringify(info.slice(*FontistParity::NAME_KEYS)))
-      expect(row["variable_instances"]).to eq((info[:variable_instances] || []).map { |i| parity.stringify(i) })
+      expect(row.errors.font_file).to be_nil
+      expect(canonical(row.names)).to eq(parity.stringify(info.slice(*FontistParity::NAME_KEYS)))
+      expect(canonical(row.variable_instances)).to eq((info[:variable_instances] || []).map { |i| parity.stringify(i) })
     end
   end
 
   def expect_member_parity(row, collection)
-    member, error = parity.member(collection, row["collection_index"])
+    member, error = parity.member(collection, row.collection_index)
     if error
-      expect(row["errors"]["collection_member"])
+      expect(canonical(row.errors.collection_member))
         .to eq("class" => error.class.name, "message" => error.message)
     else
-      expect(row["errors"]["collection_member"]).to be_nil
-      expect(row["english_names"].slice(*FontistParity::ENGLISH_KEYS.map(&:to_s))).to eq(
+      expect(row.errors.collection_member).to be_nil
+      expect(canonical(row.english_names).slice(*FontistParity::ENGLISH_KEYS.map(&:to_s))).to eq(
         "family_name" => member.family, "full_name" => member.full_name,
         "subfamily_name" => member.subfamily, "preferred_family" => member.preferred_family_name,
         "preferred_subfamily" => member.preferred_subfamily_name
@@ -90,11 +94,11 @@ RSpec.describe "Fontisan::Reference.scan against fontist", if: FontistParity::AV
 
   def expect_collection_parity(rows, collection, error)
     if error
-      expect(rows.map { |r| r["errors"]["collection_file"] }.uniq).to eq([parity.error_hash(error)])
+      expect(rows.map { |r| canonical(r.errors.collection_file) }.uniq).to eq([parity.error_hash(error)])
     else
       expect(rows.size).to eq(collection.count)
       rows.each do |row|
-        expect(row["errors"]["collection_file"]).to be_nil
+        expect(row.errors.collection_file).to be_nil
         expect_member_parity(row, collection)
       end
     end
@@ -137,20 +141,20 @@ RSpec.describe "Fontisan::Reference.scan against fontist", if: FontistParity::AV
     it "reads fontist's names for a static font" do
       info, = parity.font_file(ttf)
       expect(info[:family_name]).to eq("Source Sans 3")
-      expect(scan(ttf).first["names"]["family_name"]).to eq("Source Sans 3")
+      expect(scan(ttf).first.names.family_name).to eq("Source Sans 3")
     end
 
     it "reads fontist's variable instances, which are not an empty list" do
       info, = parity.font_file(vf)
       expect(info[:variable_instances]).not_to be_empty
-      expect(scan(vf).first["variable_instances"]).to eq(info[:variable_instances].map { |i| parity.stringify(i) })
+      expect(canonical(scan(vf).first.variable_instances)).to eq(info[:variable_instances].map { |i| parity.stringify(i) })
     end
 
     it "lists one row per member of a collection that CollectionFile enumerates" do
       collection, error = parity.collection_file(ttc)
       expect(error).to be_nil
       expect(collection.count).to eq(2)
-      expect(scan(ttc).map { |r| r["collection_index"] }).to eq([0, 1])
+      expect(scan(ttc).map(&:collection_index)).to eq([0, 1])
     end
 
     it "finds Windows non-ASCII and Mac-only names through the any-platform fallback" do
@@ -158,14 +162,14 @@ RSpec.describe "Fontisan::Reference.scan against fontist", if: FontistParity::AV
         path = CorpusPaths.path(id)
         info, error = parity.font_file(path)
         expect(error).to be_nil
-        expect(scan(path).first["names"]).to eq(parity.stringify(info.slice(*FontistParity::NAME_KEYS)))
+        expect(canonical(scan(path).first.names)).to eq(parity.stringify(info.slice(*FontistParity::NAME_KEYS)))
       end
     end
 
     it "wraps the not-a-collection raise the way CollectionFile does" do
       _, error = parity.collection_file(ttf)
       expect(error.message).to eq("Font collection could not be loaded: File is not a recognized font collection (TTC/OTC/dfont)")
-      expect(scan(ttf).first["errors"]["collection_file"]).to eq(parity.error_hash(error))
+      expect(canonical(scan(ttf).first.errors.collection_file)).to eq(parity.error_hash(error))
     end
   end
 
@@ -202,7 +206,7 @@ RSpec.describe "Fontisan::Reference.scan against fontist", if: FontistParity::AV
         rows, error = expect_parity(fixture(dir, "zero-faces.ttc", zero_faces))
         expect(error.message).to start_with("Font collection could not be loaded: ")
         expect(rows.size).to eq(1)
-        expect(rows.first["num_faces"]).to eq(0)
+        expect(rows.first.num_faces).to eq(0)
       end
     end
   end

@@ -35,7 +35,7 @@ RSpec.describe Fontisan::Engine do
     it "dispatches to a registered native provider in strict mode" do
       described_class.register_tier(:native, tier)
 
-      expect(Fontisan::Reference.read("registered.ttf")).to eq([:registered])
+      expect(Fontisan::Reference.read("registered.ttf").map(&:data)).to eq([:registered])
       expect(described_class.served_by(:read)).to eq(:native)
     end
 
@@ -43,7 +43,7 @@ RSpec.describe Fontisan::Engine do
       described_class.register_tier("ffi", tier)
       ENV["FONTISAN_ENGINE"] = "ffi"
 
-      expect(Fontisan::Reference.read("registered.ttf")).to eq([:registered])
+      expect(Fontisan::Reference.read("registered.ttf").map(&:data)).to eq([:registered])
       expect(described_class.served_by(:read)).to eq(:ffi)
     end
 
@@ -89,7 +89,7 @@ RSpec.describe Fontisan::Engine do
       described_class.register_tier(:native, tier)
       described_class.reset!
 
-      expect(Fontisan::Reference.read("registered.ttf")).to eq([:registered])
+      expect(Fontisan::Reference.read("registered.ttf").map(&:data)).to eq([:registered])
     end
 
     it "resets provider probes when a reset method is supplied" do
@@ -105,11 +105,11 @@ RSpec.describe Fontisan::Engine do
       override = tier.dup
       allow(override).to receive(:call).and_return([:override])
       described_class.register(:native, override)
-      expect(Fontisan::Reference.read("registered.ttf")).to eq([:override])
+      expect(Fontisan::Reference.read("registered.ttf").map(&:data)).to eq([:override])
 
       described_class.reset!
 
-      expect(Fontisan::Reference.read("registered.ttf")).to eq([:registered])
+      expect(Fontisan::Reference.read("registered.ttf").map(&:data)).to eq([:registered])
     end
 
     it "preserves a registration made before Reference loads" do
@@ -122,14 +122,14 @@ RSpec.describe Fontisan::Engine do
         end
         Fontisan::Engine.register_tier(:native, tier)
         abort "Reference loaded early" unless Fontisan.autoload?(:Reference)
-        print Fontisan::Reference.read("registered.ttf")
+        print Fontisan::Reference.read("registered.ttf").map(&:data).inspect
       RUBY
       out, err, status = Open3.capture3(
         RbConfig.ruby, "-I#{File.expand_path('../../lib', __dir__)}",
         "-e", script
       )
 
-      expect([status.success?, out]).to eq([true, "registered"]), err
+      expect([status.success?, out]).to eq([true, "[:registered]"]), err
     end
   end
 
@@ -231,16 +231,16 @@ RSpec.describe Fontisan::Engine do
             ENV["FONTISAN_ENGINE_STRICT"] = "1"
             Fontisan::Engine.setup!
             abort "face was not loaded" unless $LOADED_FEATURES.include?(#{face_file.inspect})
-            print Fontisan::Reference.read("face.ttf")
+            print Fontisan::Reference.read("face.ttf").map(&:data).inspect
             Fontisan::Engine.reset!
-            print Fontisan::Reference.read("face.ttf")
+            print Fontisan::Reference.read("face.ttf").map(&:data).inspect
           RUBY
         end
 
         it "loads the face and retains its self-registered tiers across resets" do
           out, err, status = result
 
-          expect([status.success?, out]).to eq([true, "faceface"]), err
+          expect([status.success?, out]).to eq([true, "[:face][:face]"]), err
         end
       end
     end

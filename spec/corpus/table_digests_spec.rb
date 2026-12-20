@@ -30,9 +30,10 @@ RSpec.describe Fontisan::Reference::TableDigests do
   end
 
   it "reports CFF2 outlines through the facade" do
-    outlines = Fontisan::Reference.read(CorpusPaths.path(cff2_id), mode: :full).first["outlines"]
+    outlines = Fontisan::Reference.read(CorpusPaths.path(cff2_id), mode: :full).first.outlines
 
-    expect(outlines).to include("kind" => "cff2", "count" => glyph_count(cff2_id))
+    expect(outlines.kind).to eq("cff2")
+    expect(outlines.count).to eq(glyph_count(cff2_id))
   end
 
   it "covers every glyph in gvar and finds the shared tuples" do
@@ -84,7 +85,7 @@ RSpec.describe Fontisan::Reference::TableDigests do
       File.binwrite(file, Fontisan::FontWriter.write_font(tables))
 
       face = Fontisan::Reference.read(file, mode: :full).first
-      expect(face["variation"]["gvar"]).to eq("error" => "Fontisan::Reference::TableDigests::Truncated")
+      expect(face.variation.gvar).to eq("error" => "Fontisan::Reference::TableDigests::Truncated")
     end
   end
 end

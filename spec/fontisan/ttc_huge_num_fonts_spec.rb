@@ -42,13 +42,13 @@ RSpec.describe "TTC header with a huge num_fonts" do
   it "scan returns a row carrying the collection error without hanging" do
     rows = fast { Fontisan.scan([path]) }
     expect(rows.size).to eq(1)
-    expect(rows.first["errors"]).not_to be_empty
+    expect(rows.first.errors.font_file).not_to be_nil
   end
 
   it "audit_dir reports the file as an error entry without hanging" do
     entries = fast { Fontisan::Engine.audit_dir(dir) }
-    expect(entries.map { |e| e["path"] }).to eq(["huge.ttc"])
-    expect(entries.first["error"]["class"]).to eq("Fontisan::InvalidFontError")
+    expect(entries.map(&:path)).to eq(["huge.ttc"])
+    expect(entries.first.error.error_class).to eq("Fontisan::InvalidFontError")
   end
 
   it "BaseCollection.read raises ValidityError naming the declared count" do

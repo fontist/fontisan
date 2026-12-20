@@ -70,7 +70,7 @@ RSpec.describe Fontisan do
         result = described_class.convert(ttf_path, to: :woff, output: out,
                                                    zlib_level: 9)
 
-        expect(result[:success]).to be true
+        expect(result.success?).to be true
         expect(File.exist?(out)).to be true
         signature = File.binread(out, 4).unpack1("N")
         expect(signature).to eq(0x774F4646) # 'wOFF'
@@ -83,7 +83,7 @@ RSpec.describe Fontisan do
         result = described_class.convert(ttf_path, to: :woff2, output: out,
                                                    brotli_quality: 11)
 
-        expect(result[:success]).to be true
+        expect(result.success?).to be true
         expect(File.exist?(out)).to be true
         signature = File.binread(out, 4).unpack1("N")
         expect(signature).to eq(0x774F4632) # 'wOF2'

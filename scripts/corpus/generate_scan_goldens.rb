@@ -43,7 +43,11 @@ module ScanGoldens
 
   # Rows for one font as Reference.scan returns them, paths reduced to basenames.
   def rows(path)
-    Fontisan::Reference.scan([path]).map { |row| row.merge("path" => File.basename(row["path"])) }
+    Fontisan::Reference.scan([path]).map do |row|
+      Fontisan::Reference::ScanRow.new(
+        row.data.merge("path" => File.basename(row.path)),
+      )
+    end
   end
 
   def golden(entry)

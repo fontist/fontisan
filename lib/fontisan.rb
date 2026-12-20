@@ -241,8 +241,9 @@ module Fontisan
   #   - WOFF2: :brotli_quality (0–11, default 11), :transform_tables (bool)
   #   - Variable fonts: :coordinates, :instance_index, :preserve_variation
   #   - Collections: :target_format ("preserve"|"ttf"|"otf")
-  # @return [Hash] Result hash with :success, :output_path, source/target
-  #   format, input/output sizes, and variation strategy.
+  # @return [Fontisan::Reference::ConvertResult] result with #success?,
+  #   #output_path, source/target format, input/output sizes, and variation
+  #   strategy.
   #
   # @example TTF → WOFF2 (modern browsers)
   #   Fontisan.convert("f.ttf", to: :woff2, output: "f.woff2", brotli_quality: 11)
@@ -265,7 +266,7 @@ module Fontisan
   # {Reference.scan}; never raises for a bad font (the failure is in the row).
   #
   # @param paths [Array<String>] font file paths
-  # @return [Array<Hash>] rows (see docs/reference-facade.md)
+  # @return [Array<Fontisan::Reference::ScanRow>] rows (see docs/reference-facade.md)
   def self.scan(paths)
     Reference.scan(paths)
   end

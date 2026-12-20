@@ -40,38 +40,39 @@ RSpec.describe Fontisan::Reference do
 
   describe ".read" do
     it "returns one face per collection member" do
-      expect(described_class.read(ttc, mode: :full, lazy: false).map { |f| f["index"] })
+      expect(described_class.read(ttc, mode: :full, lazy: false).map(&:index))
         .to eq([0, 1])
     end
 
     it "digests every table in full mode" do
       face = described_class.read(ttf, mode: :full, lazy: false).first
       glyf = Digest::SHA256.hexdigest(Fontisan::FontLoader.load(ttf).table_data["glyf"])
-      expect(face["tables"].find { |t| t["tag"] == "glyf" }["sha256"]).to eq(glyf)
+      expect(face.tables.find { |t| t.tag == "glyf" }.sha256).to eq(glyf)
     end
 
     it "leaves tables the metadata mode gates out undigested" do
-      tables = described_class.read(ttf, mode: :metadata, lazy: true).first["tables"]
-      expect(tables.find { |t| t["tag"] == "glyf" }["sha256"]).to be_nil
+      tables = described_class.read(ttf, mode: :metadata, lazy: true).first.tables
+      expect(tables.find { |t| t.tag == "glyf" }.sha256).to be_nil
     end
 
     it "reports the name records with decoded strings" do
-      names = described_class.read(ttf).first["names"]
-      expect(names).to include(a_hash_including("name_id" => 1,
-                                                "string" => "Test TTF"))
+      names = described_class.read(ttf).first.names
+      record = names.find { |name| name.name_id == 1 }
+      expect(record.string).to eq("Test TTF")
     end
 
     it "gives the cmap count and a digest of the sorted codepoints" do
-      cmap = described_class.read(ttf, mode: :full, lazy: false).first["cmap"]
-      expect(cmap["count"]).to eq(5)
-      expect(cmap["sha256"]).to match(/\A\h{64}\z/)
+      cmap = described_class.read(ttf, mode: :full, lazy: false).first.cmap
+      expect(cmap.count).to eq(5)
+      expect(cmap.sha256).to match(/\A\h{64}\z/)
     end
 
     it "gives raw integers for the variable axes and instances" do
-      fvar = described_class.read(vf, mode: :full, lazy: false).first["fvar"]
-      expect(fvar["axes"].first).to include("axis_tag" => "wght",
-                                            "min_value_raw" => 200 * 65_536)
-      expect(fvar["instances"].first["coordinates_raw"]).to all(be_an(Integer))
+      fvar = described_class.read(vf, mode: :full, lazy: false).first.fvar
+      axis = fvar.axes.first
+      expect(axis.axis_tag).to eq("wght")
+      expect(axis.min_value_raw).to eq(200 * 65_536)
+      expect(fvar.instances.first.coordinates_raw).to all(be_an(Integer))
     end
 
     it "hashes glyf outlines as the byte range loca gives (independent loca read)" do
@@ -81,46 +82,48 @@ RSpec.describe Fontisan::Reference do
       expected = offsets.each_cons(2).map do |a, b|
         Digest::SHA256.hexdigest(raw["glyf"].byteslice(a, b - a))
       end
-      expect(described_class.outline_hashes(ttf)).to eq("kind" => "glyf",
-                                                        "hashes" => expected)
+      hashes = described_class.outline_hashes(ttf)
+      expect(hashes.kind).to eq("glyf")
+      expect(hashes.hashes).to eq(expected)
     end
 
     describe "hmtx_metrics (decoded metrics, not raw bytes)" do
       def metrics(path = ttf)
-        described_class.read(path, mode: :full, lazy: false).first["hmtx_metrics"]
+        described_class.read(path, mode: :full, lazy: false).first.hmtx_metrics
       end
 
       it "digests the metrics of every glyph" do
-        expect(metrics).to include("count" => Fontisan::FontLoader.load(ttf, mode: :full).table("maxp").num_glyphs,
-                                   "sha256" => match(/\A\h{64}\z/))
+        expect(metrics.count).to eq(Fontisan::FontLoader.load(ttf, mode: :full).table("maxp").num_glyphs)
+        expect(metrics.sha256).to match(/\A\h{64}\z/)
       end
 
       it "is gated out in metadata mode, like the table it digests" do
-        expect(described_class.read(ttf, mode: :metadata).first["hmtx_metrics"]).to be_nil
+        expect(described_class.read(ttf, mode: :metadata).first.hmtx_metrics).to be_nil
       end
 
       # Stubs the Ruby hmtx decoder, so it only means something on the ruby tier.
       it "changes when the hmtx decoder returns a different advance (a raw-byte digest would not)" do
         with_engine("ruby") do
-          before = metrics["sha256"]
+          before = metrics.sha256
           allow_any_instance_of(Fontisan::Tables::Hmtx).to receive(:metric_for).and_wrap_original do |orig, gid| # rubocop:disable RSpec/AnyInstance
             orig.call(gid)&.merge(advance_width: orig.call(gid)[:advance_width] + 1)
           end
-          expect(metrics["sha256"]).not_to eq(before)
+          expect(metrics.sha256).not_to eq(before)
         end
       end
     end
 
     it "hashes CFF CharStrings, also for the same font inside WOFF" do
       from_otf = described_class.outline_hashes(otf)
-      expect(from_otf["kind"]).to eq("cff")
-      expect(from_otf["hashes"].size).to eq(6)
+      expect(from_otf.kind).to eq("cff")
+      expect(from_otf.hashes.size).to eq(6)
       expect(described_class.outline_hashes(woff)).to eq(from_otf)
     end
 
     it "contains no Float and no clock value" do
       data = described_class.read(vf, mode: :full, lazy: false)
-      expect(JSON.parse(described_class.canonical_json(data))).to eq(data)
+      expect(JSON.parse(described_class.canonical_json(data)))
+        .to eq(described_class.normalize(data))
       expect { described_class.normalize("x" => 1.5) }
         .to raise_error(ArgumentError, /Float/)
     end
@@ -139,8 +142,8 @@ RSpec.describe Fontisan::Reference do
   describe ".audit" do
     it "drops the clock and version fields" do
       report = described_class.audit(ttf, validate: true).first
-      expect(report.keys).not_to include("generated_at", "fontisan_version")
-      expect(report["validation_summary"]).to include("total")
+      expect(report.data.keys).not_to include("generated_at", "fontisan_version")
+      expect(report.validation_summary.total).to be_a(Integer)
     end
 
     it "is byte-identical across runs and clocks" do
@@ -151,13 +154,13 @@ RSpec.describe Fontisan::Reference do
     end
 
     it "gives one report per collection face" do
-      expect(described_class.audit(ttc).map { |r| r["font_index"] }).to eq([0, 1])
+      expect(described_class.audit(ttc).map(&:font_index)).to eq([0, 1])
     end
 
     it "stores Fixed values as raw integers" do
       report = described_class.audit(vf).first
-      expect(report["axes"].first).to include("min_value_raw" => 200 * 65_536)
-      expect(report).to include("font_revision_raw" => 131_596)
+      expect(report.axes.first.min_value_raw).to eq(200 * 65_536)
+      expect(report.font_revision_raw).to eq(131_596)
     end
   end
 
@@ -171,9 +174,9 @@ RSpec.describe Fontisan::Reference do
 
       entries = described_class.audit_dir(out)
 
-      expect(entries.map { |e| e["path"] }).to eq(%w[a.otf c.ttf sub/b.ttf])
-      expect(entries[1]["error"]["class"]).to eq("Fontisan::InvalidFontError")
-      expect(entries[0]["faces"].first["source_file"]).to eq("a.otf")
+      expect(entries.map(&:path)).to eq(%w[a.otf c.ttf sub/b.ttf])
+      expect(entries[1].error.error_class).to eq("Fontisan::InvalidFontError")
+      expect(entries[0].faces.first.source_file).to eq("a.otf")
     end
   end
 
