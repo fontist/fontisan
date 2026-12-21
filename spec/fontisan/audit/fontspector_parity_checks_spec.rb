@@ -614,15 +614,218 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  # Wave 9: layout-table checks (GSUB/GPOS feature records, langsys tags,
+  # lookup types). The helpers build the smallest tables the checks read.
+  describe "fontspector parity wave 9" do
+    def feature_list_bytes(features)
+      offset = 2 + (features.size * 6)
+      records = +""
+      tables = +""
+      features.each do |tag, lookups|
+        records << [tag].pack("a4") << [offset].pack("n")
+        table = [0, lookups.size].pack("nn") + lookups.pack("n*")
+        tables << table
+        offset += table.bytesize
+      end
+      [features.size].pack("n") + records + tables
+    end
+
+    def script_list_bytes(langsys)
+      records = +""
+      scripts = +""
+      base = 2 + (langsys.size * 6)
+      langsys.each do |script_tag, langsys_tags|
+        records << [script_tag].pack("a4") << [base].pack("n")
+        script = [0, langsys_tags.size].pack("nn")
+        langsys_tags.each { |t| script << [t].pack("a4") << [0].pack("n") }
+        scripts << script
+        base += script.bytesize
+      end
+      [langsys.size].pack("n") + records + scripts
+    end
+
+    def layout_table(klass, features: {}, langsys: {})
+      script_bytes = langsys.empty? ? "" : script_list_bytes(langsys)
+      feature_bytes = feature_list_bytes(features)
+      script_offset = script_bytes.empty? ? 0 : 10
+      feature_offset = 10 + script_bytes.bytesize
+      header = [1, 0, script_offset, feature_offset, 0].pack("n5")
+      klass.read(header + script_bytes + feature_bytes)
+    end
+
+    def gpos_with_lookup_type(lookup_type)
+      header = [1, 0, 0, 0, 10].pack("n5")
+      Fontisan::Tables::Gpos.read(
+        header + [1, 4].pack("nn") + [lookup_type, 0, 0].pack("nnn"),
+      )
+    end
+
+    def gpos_extension_lookup(inner_type)
+      header = [1, 0, 0, 0, 10].pack("n5")
+      lookup = [9, 0, 1, 8].pack("nnnn") + [1, inner_type, 0].pack("nnN")
+      Fontisan::Tables::Gpos.read(header + [1, 4].pack("nn") + lookup)
+    end
+
+    def font_stub(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+      end.new(tables)
+    end
+
+    describe Fontisan::Audit::Checks::Gpos7Check do
+      it ".code returns :gpos7" do
+        expect(described_class.code).to eq(:gpos7)
+      end
+
+      it "warns on a GPOS7 lookup" do
+        gpos = gpos_with_lookup_type(7)
+        issues = described_class.call(font_stub("GPOS" => gpos))
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("GPOS7 lookup")
+      end
+
+      it "warns on an Extension lookup whose inner type is 7" do
+        gpos = gpos_extension_lookup(7)
+        issues = described_class.call(font_stub("GPOS" => gpos))
+        expect(issues.size).to eq(1)
+      end
+
+      it "passes on other lookup types and a font without GPOS" do
+        gpos = gpos_with_lookup_type(2)
+        expect(described_class.call(font_stub("GPOS" => gpos))).to eq([])
+        expect(described_class.call(ttf)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::StylisticsetDescriptionCheck do
+      it ".code returns :stylisticset_description" do
+        expect(described_class.code).to eq(:stylisticset_description)
+      end
+
+      it "warns when a stylistic set has no feature parameters" do
+        gsub = layout_table(Fontisan::Tables::Gsub, features: { "ss01" => [0] })
+        issues = described_class.call(font_stub("GSUB" => gsub))
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("ss01")
+      end
+
+      it "returns an Array of Issues on a real font" do
+        expect(described_class.call(ttf)).to be_an(Array)
+      end
+    end
+
+    describe Fontisan::Audit::Checks::SmallcapsBeforeLigaturesCheck do
+      it ".code returns :smallcaps_before_ligatures" do
+        expect(described_class.code).to eq(:smallcaps_before_ligatures)
+      end
+
+      it "passes when smcp lookups precede liga lookups" do
+        gsub = layout_table(Fontisan::Tables::Gsub,
+                            features: { "smcp" => [0], "liga" => [5] })
+        expect(described_class.call(font_stub("GSUB" => gsub))).to eq([])
+      end
+
+      it "fails when smcp lookups come after liga lookups" do
+        gsub = layout_table(Fontisan::Tables::Gsub,
+                            features: { "liga" => [0], "smcp" => [5] })
+        issues = described_class.call(font_stub("GSUB" => gsub))
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("'smcp' lookups")
+      end
+
+      it "skips without smcp or liga" do
+        gsub = layout_table(Fontisan::Tables::Gsub, features: { "liga" => [0] })
+        expect(described_class.call(font_stub("GSUB" => gsub))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::CjkChwsFeatureCheck do
+      let(:cjk_cmap) do
+        Struct.new(:unicode_mappings).new(
+          (0x4E00...(0x4E00 + 200)).to_h { |cp| [cp, cp - 0x4E00] },
+        )
+      end
+
+      it ".code returns :cjk_chws_feature" do
+        expect(described_class.code).to eq(:cjk_chws_feature)
+      end
+
+      it "warns on a CJK font missing chws and vchw" do
+        gsub = layout_table(Fontisan::Tables::Gsub, features: { "liga" => [0] })
+        issues = described_class.call(font_stub("cmap" => cjk_cmap, "GSUB" => gsub))
+        expect(issues.map(&:message)).to eq(
+          [
+            "chws feature not found in font. Use chws_tool " \
+            "(https://github.com/googlefonts/chws_tool) to add it.",
+            "vchw feature not found in font. Use chws_tool " \
+            "(https://github.com/googlefonts/chws_tool) to add it.",
+          ],
+        )
+      end
+
+      it "passes when the CJK font carries chws and vchw" do
+        gsub = layout_table(Fontisan::Tables::Gsub,
+                            features: { "chws" => [0], "vchw" => [0] })
+        expect(described_class.call(font_stub("cmap" => cjk_cmap, "GSUB" => gsub))).to eq([])
+      end
+
+      it "skips a non-CJK font" do
+        cmap = Struct.new(:unicode_mappings).new({ 0x61 => 1, 0x62 => 2 })
+        expect(described_class.call(font_stub("cmap" => cmap))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::VttVoltDataCheck do
+      it ".code returns :vtt_volt_data" do
+        expect(described_class.code).to eq(:vtt_volt_data)
+      end
+
+      it "fails on zz* feature tags" do
+        gsub = layout_table(Fontisan::Tables::Gsub, features: { "zz01" => [] })
+        issues = described_class.call(font_stub("GSUB" => gsub))
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("* zz01")
+      end
+
+      it "fails on zz* language-system tags" do
+        gsub = layout_table(Fontisan::Tables::Gsub,
+                            features: { "liga" => [0] },
+                            langsys: { "latn" => ["zz  "] })
+        issues = described_class.call(font_stub("GSUB" => gsub))
+        expect(issues.size).to eq(1)
+        expect(issues.first.message).to include("* zz  ")
+      end
+
+      it "passes on a clean font" do
+        gsub = layout_table(Fontisan::Tables::Gsub,
+                            features: { "liga" => [0] },
+                            langsys: { "latn" => ["ENG "] })
+        expect(described_class.call(font_stub("GSUB" => gsub))).to eq([])
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..8 parity checks" do
+    it ".for(:fontspector) returns the wave-1..9 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(32)
+      expect(checks.size).to eq(37)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
       expect(checks).to include(Fontisan::Audit::Checks::ControlCharsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::SmartDropoutCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::Gpos7Check)
+      expect(checks).to include(Fontisan::Audit::Checks::VttVoltDataCheck)
     end
   end
 end

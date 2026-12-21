@@ -50,7 +50,10 @@ module Fontisan
                         varfont/instances_in_order required_tables
                         name/italic_names mandatory_glyphs
                         empty_glyph_on_gid1_for_colrv0
-                        typoascender_exceeds_Agrave],
+                        typoascender_exceeds_Agrave gpos7
+                        stylisticset_description
+                        smallcaps_before_ligatures cjk_chws_feature
+                        vtt_volt_data],
       }.freeze
 
       # @param profile [Symbol]
@@ -124,6 +127,13 @@ module Fontisan
           Checks::EmptyGlyphOnGid1ForColrV0Check
         when :typoascender_exceeds_Agrave
           Checks::TypoascenderExceedsAgraveCheck
+        when :gpos7 then Checks::Gpos7Check
+        when :stylisticset_description
+          Checks::StylisticsetDescriptionCheck
+        when :smallcaps_before_ligatures
+          Checks::SmallcapsBeforeLigaturesCheck
+        when :cjk_chws_feature then Checks::CjkChwsFeatureCheck
+        when :vtt_volt_data then Checks::VttVoltDataCheck
         end
       end
     end

@@ -69,6 +69,131 @@ module Fontisan
                                     initial_length: -> { lookup_index_count }
       end
 
+      # LookupRecord structure (an offset into the LookupList)
+      class LookupRecord < Binary::BaseRecord
+        uint16 :lookup_offset
+      end
+
+      # LookupList table
+      class LookupList < Binary::BaseRecord
+        uint16 :lookup_count
+        array :lookup_records, type: LookupRecord,
+                               initial_length: -> { lookup_count }
+      end
+
+      # Lookup table header: type, flag, then the subtable offsets.
+      class Lookup < Binary::BaseRecord
+        uint16 :lookup_type
+        uint16 :lookup_flag
+        uint16 :subtable_count
+        array :subtable_offsets, type: :uint16,
+                                 initial_length: -> { subtable_count }
+      end
+
+      # Lookup type of an Extension lookup (`extensionLookupType` lives in
+      # each Extension subtable header; GSUB and GPOS share the type number).
+      EXTENSION_LOOKUP_TYPE = 9
+
+      class << self
+        # [[feature_tag, Feature | nil], ...] from the table's FeatureList.
+        # A record whose Feature table cannot be read pairs with nil; a table
+        # with no FeatureList gives []. Malformed data gives [] (the
+        # ScriptFeatures convention).
+        def feature_table_entries(table)
+          data = layout_section(table, table.feature_list_offset)
+          return [] unless data
+
+          FeatureList.read(data).feature_records.map do |record|
+            [record.feature_tag, read_feature(data, record.feature_offset)]
+          end
+        rescue StandardError
+          []
+        end
+
+        # Every feature tag in the table's FeatureList, in record order.
+        def feature_tags(table)
+          data = layout_section(table, table.feature_list_offset)
+          return [] unless data
+
+          FeatureList.read(data).feature_tags
+        rescue StandardError
+          []
+        end
+
+        # Every LangSysRecord tag in the table's ScriptList, in record order.
+        def lang_sys_tags(table)
+          data = layout_section(table, table.script_list_offset)
+          return [] unless data
+
+          ScriptList.read(data).script_records.flat_map do |record|
+            script_data = layout_slice(data, record.script_offset)
+            next [] unless script_data
+
+            Script.read(script_data).lang_sys_records.map(&:lang_sys_tag)
+          end
+        rescue StandardError
+          []
+        end
+
+        # Lookup types present in the table's LookupList; an Extension lookup
+        # (type 9) contributes its subtables' extensionLookupType.
+        def lookup_types(table)
+          data = layout_section(table, table.lookup_list_offset)
+          return [] unless data
+
+          LookupList.read(data).lookup_records.flat_map do |record|
+            types_for_lookup_record(data, record)
+          end
+        rescue StandardError
+          []
+        end
+
+        private
+
+        def types_for_lookup_record(data, record)
+          lookup_data = layout_slice(data, record.lookup_offset)
+          return [] unless lookup_data
+
+          lookup = Lookup.read(lookup_data)
+          if lookup.lookup_type == EXTENSION_LOOKUP_TYPE
+            extension_types(lookup_data, lookup.subtable_offsets)
+          else
+            [lookup.lookup_type]
+          end
+        end
+
+        # Extension subtable header: format (u16), extensionLookupType (u16).
+        def extension_types(lookup_data, offsets)
+          offsets.filter_map do |offset|
+            subtable = layout_slice(lookup_data, offset)
+            next unless subtable && subtable.bytesize >= 4
+
+            subtable.byteslice(2, 2).unpack1("n")
+          end
+        end
+
+        def read_feature(data, offset)
+          feature_data = layout_slice(data, offset)
+          feature_data && Feature.read(feature_data)
+        rescue StandardError
+          nil
+        end
+
+        # The layout section at a table-relative offset (the 10-byte header
+        # precedes `table_data`), or nil when absent/empty.
+        def layout_section(table, offset)
+          return nil if offset.zero?
+
+          data = layout_slice(table.table_data, offset - 10)
+          data unless data.nil? || data.empty?
+        end
+
+        # Ruby `String#[start..]`: a negative start counts from the end.
+        def layout_slice(string, start)
+          string[start..]
+        end
+      end
+
       # Scripts paired with their feature tags, from one parse of the
       # ScriptList and FeatureList instead of re-reading both per script.
       #
