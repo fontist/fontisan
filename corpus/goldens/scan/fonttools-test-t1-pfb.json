@@ -34,54 +34,66 @@
       "path": "TestT1-Regular.pfb",
       "sha256": "ccc479c812b34808de53db44c4dc080461d006e5a51e87a8b0662a57aa802410",
       "validation": {
-        "error_summary": "check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font; check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font; check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font; check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font; check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font; check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font; check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font; check_execution: Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+        "error_summary": "required_tables: Check required_tables failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; name_version: Check name_version failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; family_name: Check family_name failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; postscript_name: Check postscript_name failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; head_magic: Check head_magic failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; units_per_em: Check units_per_em failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; num_glyphs: Check num_glyphs failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; maxp_max_points: Check maxp_max_points failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; maxp_max_contours: Check maxp_max_contours failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font; maxp_max_stack_elements: Check maxp_max_stack_elements failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
         "issues": [
           {
-            "category": "check_execution",
+            "category": "required_tables",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check required_tables failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "name_version",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check name_version failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "family_name",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check family_name failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "postscript_name",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check postscript_name failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "head_magic",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check head_magic failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "units_per_em",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check units_per_em failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "num_glyphs",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check num_glyphs failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "maxp_max_points",
             "location": null,
-            "message": "Exception during check execution: NoMethodError - undefined method 'table' for an instance of Fontisan::Type1Font",
+            "message": "Check maxp_max_points failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
+            "severity": "error"
+          },
+          {
+            "category": "maxp_max_contours",
+            "location": null,
+            "message": "Check maxp_max_contours failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
+            "severity": "error"
+          },
+          {
+            "category": "maxp_max_stack_elements",
+            "location": null,
+            "message": "Check maxp_max_stack_elements failed to execute: NoMethodError: undefined method 'has_table?' for an instance of Fontisan::Type1Font",
             "severity": "error"
           }
         ],

@@ -3,6 +3,11 @@ description: "Web font readiness checks (legacy WebFontValidator)"
 import: [basic]
 loading_mode: full
 requirements:
+  - id: web_font_tables
+    type: tables_required
+    description: "Web font checks need OS/2 and cmap present (legacy check_table)"
+    tables: ["OS/2", cmap]
+    severity: error
   - id: os2_version_web
     type: field_range
     table: "OS/2"

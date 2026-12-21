@@ -148,7 +148,7 @@
   "id": "malformed-truncated-half",
   "kind": "truncated-half",
   "scan": {
-    "digest": "56791a7d8987492dc9479b25d7e908d3a91bee78c02bbcf8e7c6a36493bad75d",
+    "digest": "df4de69297bf6c406cb130894089870fb713fd24522a7f5ac5169205ad82abed",
     "outcome": "ok",
     "rows": 1,
     "summary": [

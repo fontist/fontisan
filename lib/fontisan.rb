@@ -129,6 +129,7 @@ module Fontisan
   autoload :Utilities, "fontisan/utilities"
   autoload :Utils, "fontisan/utils"
   autoload :Validation, "fontisan/validation"
+  autoload :Validators, "fontisan/validators"
   autoload :Variable, "fontisan/variable"
   autoload :Variation, "fontisan/variation"
   autoload :Woff2, "fontisan/woff2"

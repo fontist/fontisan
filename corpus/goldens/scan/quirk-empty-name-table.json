@@ -34,18 +34,18 @@
       "path": "quirk-empty-name-table.ttf",
       "sha256": "48f7c85a50a99ea13cad2a074d5bb87b11801bf9af9e9511492c3ddd0d083086",
       "validation": {
-        "error_summary": "table_validation: Table 'name' failed validation; table_validation: Table 'name' failed validation",
+        "error_summary": "family_name: name record 1 is missing or empty; postscript_name: name record 6 is missing or empty",
         "issues": [
           {
-            "category": "table_validation",
-            "location": "name",
-            "message": "Table 'name' failed validation",
+            "category": "family_name",
+            "location": "name.1",
+            "message": "name record 1 is missing or empty",
             "severity": "error"
           },
           {
-            "category": "table_validation",
-            "location": "name",
-            "message": "Table 'name' failed validation",
+            "category": "postscript_name",
+            "location": "name.6",
+            "message": "name record 6 is missing or empty",
             "severity": "error"
           }
         ],

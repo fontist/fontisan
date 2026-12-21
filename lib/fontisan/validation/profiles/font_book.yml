@@ -3,6 +3,11 @@ description: "Font Book installation checks (legacy FontBookValidator)"
 import: [basic]
 loading_mode: full
 requirements:
+  - id: font_book_tables
+    type: tables_required
+    description: "Font Book checks need OS/2, post and cmap present (legacy check_table)"
+    tables: ["OS/2", post, cmap]
+    severity: error
   - id: name_windows_encoding
     type: name_record
     platform_id: 3

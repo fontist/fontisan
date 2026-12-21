@@ -34,30 +34,24 @@
       "path": "malformed-truncated-half.ttf",
       "sha256": "390e247781c6f88237d0d2690ddcedc171c341de6e925d375c07510a9275c1ac",
       "validation": {
-        "error_summary": "check_execution: Exception during check execution: EOFError - End of file reached; check_execution: Exception during check execution: EOFError - End of file reached; check_execution: Exception during check execution: EOFError - End of file reached; check_execution: Exception during check execution: EOFError - End of file reached",
+        "error_summary": "name_version: Check name_version failed to execute: EOFError: End of file reached; family_name: Check family_name failed to execute: EOFError: End of file reached; postscript_name: Check postscript_name failed to execute: EOFError: End of file reached",
         "issues": [
           {
-            "category": "check_execution",
+            "category": "name_version",
             "location": null,
-            "message": "Exception during check execution: EOFError - End of file reached",
+            "message": "Check name_version failed to execute: EOFError: End of file reached",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "family_name",
             "location": null,
-            "message": "Exception during check execution: EOFError - End of file reached",
+            "message": "Check family_name failed to execute: EOFError: End of file reached",
             "severity": "error"
           },
           {
-            "category": "check_execution",
+            "category": "postscript_name",
             "location": null,
-            "message": "Exception during check execution: EOFError - End of file reached",
-            "severity": "error"
-          },
-          {
-            "category": "check_execution",
-            "location": null,
-            "message": "Exception during check execution: EOFError - End of file reached",
+            "message": "Check postscript_name failed to execute: EOFError: End of file reached",
             "severity": "error"
           }
         ],
