@@ -258,19 +258,7 @@ module Fontisan
       end
 
       def run_validation_checks(face)
-        checks = Audit::CheckRegistry.for(validation_profile)
-        checks.flat_map { |check| safe_run_check(check, face) }
-      end
-
-      def safe_run_check(check, face)
-        check.call(face)
-      rescue StandardError => e
-        [Models::ValidationReport::Issue.new(
-          severity: "fatal",
-          category: check.code.to_s,
-          message: "Check #{check.code} failed to execute: #{e.class}: #{e.message}",
-          location: nil,
-        )]
+        Validation::Runner.issues_for(face, profile: validation_profile)
       end
 
       def validate?

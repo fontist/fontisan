@@ -1,0 +1,7 @@
+name: ots
+description: "OTS compatibility audit check"
+loading_mode: full
+requirements:
+  - id: ots_compatibility
+    type: check
+    check: ots_compatibility

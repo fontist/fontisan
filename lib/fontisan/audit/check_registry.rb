@@ -2,72 +2,34 @@
 
 module Fontisan
   module Audit
-    # Central registry of audit checks. A profile is a named subset of
-    # checks (e.g. +:ots+, +:structural+). The +:default+ profile runs
-    # every registered check.
+    # Code -> check class registry for the audit checks. The named check sets
+    # are the unified validation profiles (`Fontisan::Validation::Runner`):
+    # `for(profile)` returns the check classes a profile's `check`
+    # requirements name.
     #
-    # Profiles let callers opt into specific validation axes without
-    # running everything — e.g. +fontisan audit font.ttf --validate ots+
-    # runs only the OTS compatibility check.
-    #
-    # @example Run all checks
+    # @example A profile's checks
     #   CheckRegistry.for(:default)  # => [TableDirectoryCheck, ...]
     #
-    # @example Run a specific profile
-    #   CheckRegistry.for(:ots)      # => [OtsCompatibilityCheck]
+    # @example A check by code
+    #   CheckRegistry.check_for(:ots_compatibility) # => OtsCompatibilityCheck
     class CheckRegistry
-      # Per-table OT conformance checks (axis 14 — full OT spec coverage).
-      OT_TABLE_CHECKS = %i[ot_head ot_hhea ot_maxp ot_os2 ot_name ot_post
-                           ot_kern ot_cff ot_glyf ot_layout].freeze
-
-      PROFILES = {
-        default: %i[table_directory glyph_names cmap ots_compatibility
-                    collection_integrity variable_font hinting woff2_validation
-                    format_round_trip opentype_conformance naming_consistency
-                    ot_head ot_hhea ot_maxp ot_os2 ot_name ot_post ot_kern
-                    ot_cff ot_glyf ot_layout],
-        structural: %i[table_directory collection_integrity opentype_conformance],
-        ots: %i[ots_compatibility],
-        layout: %i[glyph_names cmap ot_layout naming_consistency],
-        variable: %i[variable_font],
-        hinting: %i[hinting],
-        web: %i[ots_compatibility woff2_validation],
-        spec: %i[opentype_conformance ot_head ot_hhea ot_maxp ot_os2
-                 ot_name ot_post ot_kern ot_cff ot_glyf ot_layout
-                 naming_consistency],
-        per_table: OT_TABLE_CHECKS,
-        fontspector: %i[sfnt_version unwanted_tables unwanted_aat_tables linegaps
-                        os2_metrics_match_hhea integer_ppem_if_hinted
-                        whitespace_glyphs whitespace_widths dsig no_mac_entries
-                        control_chars name/trailing_spaces
-                        name/no_copyright_on_description smart_dropout
-                        name/char_restrictions
-                        name/family_and_style_max_length mandatory_avar_table
-                        varfont/unsupported_axes fvar_instance_ps_names
-                        fvar_name_entries soft_hyphen rupee math_signs_width
-                        cmap/format_12 no_vert_and_vrt2
-                        colr_glyph_entry_with_no_layers
-                        varfont/instances_in_order required_tables
-                        name/italic_names mandatory_glyphs
-                        empty_glyph_on_gid1_for_colrv0
-                        typoascender_exceeds_Agrave gpos7
-                        stylisticset_description
-                        smallcaps_before_ligatures cjk_chws_feature
-                        vtt_volt_data gpos_kerning_info
-                        cjk_not_enough_glyphs unique_glyphnames
-                        name/repeating_characters],
-      }.freeze
-
-      # @param profile [Symbol]
-      # @return [Array<Class>] check classes for the profile
+      # The check classes of validation profile `profile` (an unknown name
+      # falls back to `default`, as before).
+      #
+      # @param profile [Symbol, String]
+      # @return [Array<Class>]
       def self.for(profile)
-        codes = PROFILES[profile] || PROFILES[:default]
-        codes.filter_map { |code| check_for(code) }
+        name = profile.to_s
+        name = "default" unless Validation::Runner.profile?(name)
+        Validation::Runner.requirements_for(name)
+          .grep(Validation::Requirements::CheckRequirement)
+          .filter_map { |req| check_for(req.check) }
       end
 
-      # @param code [Symbol]
+      # @param code [Symbol, String]
       # @return [Class, nil] the check class
       def self.check_for(code)
+        code = code.to_sym if code.is_a?(String)
         case code
         when :table_directory then Checks::TableDirectoryCheck
         when :glyph_names then Checks::GlyphNameCheck

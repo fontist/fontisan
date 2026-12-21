@@ -1,0 +1,143 @@
+name: font_book
+description: "Font Book installation checks (legacy FontBookValidator)"
+import: [basic]
+loading_mode: full
+requirements:
+  - id: name_windows_encoding
+    type: name_record
+    platform_id: 3
+    encoding_id: 1
+    language_id: 1033
+    severity: error
+  - id: name_mac_encoding
+    type: name_record
+    platform_id: 1
+    encoding_id: 0
+    language_id: 0
+    severity: warning
+  - id: os2_version
+    type: field_range
+    table: "OS/2"
+    field: version
+    min: 0
+    max: 5
+    severity: error
+  - id: os2_weight_class
+    type: field_range
+    table: "OS/2"
+    field: us_weight_class
+    min: 1
+    max: 1000
+    severity: error
+  - id: os2_width_class
+    type: field_range
+    table: "OS/2"
+    field: us_width_class
+    min: 1
+    max: 9
+    severity: error
+  - id: os2_vendor_id
+    type: field_nonempty
+    table: "OS/2"
+    field: ach_vend_id
+    severity: warning
+  - id: os2_panose
+    type: field_any_nonzero
+    table: "OS/2"
+    fields: [panose]
+    severity: info
+  - id: os2_typo_ascender
+    type: field_range
+    table: "OS/2"
+    field: s_typo_ascender
+    min: 1
+    severity: error
+  - id: os2_typo_descender
+    type: field_range
+    table: "OS/2"
+    field: s_typo_descender
+    max: -1
+    severity: error
+  - id: os2_typo_line_gap
+    type: field_range
+    table: "OS/2"
+    field: s_typo_line_gap
+    min: 0
+    severity: error
+  - id: os2_win_ascent
+    type: field_range
+    table: "OS/2"
+    field: us_win_ascent
+    min: 1
+    severity: error
+  - id: os2_win_descent
+    type: field_range
+    table: "OS/2"
+    field: us_win_descent
+    min: 1
+    severity: error
+  - id: os2_unicode_ranges
+    type: field_any_nonzero
+    table: "OS/2"
+    fields: [ul_unicode_range1, ul_unicode_range2, ul_unicode_range3, ul_unicode_range4]
+    severity: warning
+  - id: head_x_range
+    type: field_relation
+    left: head.x_min
+    op: "<"
+    right: head.x_max
+    severity: error
+  - id: head_y_range
+    type: field_relation
+    left: head.y_min
+    op: "<"
+    right: head.y_max
+    severity: error
+  - id: hhea_ascent
+    type: field_range
+    table: hhea
+    field: ascent
+    min: 1
+    severity: error
+  - id: hhea_descent
+    type: field_range
+    table: hhea
+    field: descent
+    max: -1
+    severity: error
+  - id: hhea_line_gap
+    type: field_range
+    table: hhea
+    field: line_gap
+    min: 0
+    severity: warning
+  - id: hhea_metrics_count
+    type: field_range
+    table: hhea
+    field: number_of_h_metrics
+    min: 1
+    severity: error
+  - id: post_version
+    type: field_one_of
+    table: post
+    field: version_raw
+    values: [0x00010000, 0x00020000, 0x00028000, 0x00030000, 0x00040000]
+    severity: error
+  - id: post_italic_angle
+    type: field_range
+    table: post
+    field: italic_angle_raw
+    max: 3932160
+    abs: true
+    severity: warning
+  - id: post_underline
+    type: field_all_nonzero
+    table: post
+    fields: [underline_position, underline_thickness]
+    severity: info
+  - id: cmap_subtables
+    type: field_range
+    table: cmap
+    field: num_tables
+    min: 1
+    severity: error

@@ -1,0 +1,7 @@
+name: variable
+description: "Variable font audit check"
+loading_mode: full
+requirements:
+  - id: variable_font
+    type: check
+    check: variable_font

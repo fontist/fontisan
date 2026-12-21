@@ -1,0 +1,5 @@
+name: production
+description: "Comprehensive quality checks"
+import: [opentype]
+loading_mode: full
+severity_threshold: warning

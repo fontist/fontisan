@@ -53,6 +53,7 @@ module Fontisan
     FLAG_LAZY = 2
     FLAG_VALIDATE = 1
     FLAG_FONTSPECTOR = 2
+    FLAG_PROFILE = 4
 
     CONVERT_FAILED = 8
     SUBSET_PROFILE_CODES = { "pdf" => 0, "web" => 1, "minimal" => 2 }.freeze
@@ -280,28 +281,36 @@ module Fontisan
       end
 
       def serve_audit(path, validate: false)
-        unless [true, false, nil].include?(validate) || fontspector?(validate)
+        unless [true, false, nil].include?(validate) || Validation::Runner.profile?(validate)
           return ruby(:audit, path, validate: validate)
         end
 
         path = reference_path(path)
-        input = [File.basename(path).bytesize].pack("N") + File.basename(path).b + load_font_bytes(path)
+        input = audit_input(path, validate)
         reply = client.call(OP_AUDIT, input, audit_flag(validate))
         return ruby(:audit, path, validate: validate) if reply.status == Client::UNSUPPORTED
 
         rows(reply)
       end
 
-      # The audit flags: `:fontspector` selects the Fontspector profile (the
-      # engine treats it as validation too); `true` the default checks.
-      def audit_flag(validate)
-        return FLAG_FONTSPECTOR if fontspector?(validate)
+      # The audit request input: the source-name prefix and the font bytes,
+      # with the profile-name prefix in front for a named profile
+      # (FLAG_PROFILE).
+      def audit_input(path, validate)
+        name_prefix = [File.basename(path).bytesize].pack("N") + File.basename(path).b
+        bytes = load_font_bytes(path)
+        return name_prefix + bytes if [true, false, nil].include?(validate)
 
-        validate ? FLAG_VALIDATE : 0
+        profile = validate.to_s
+        [profile.bytesize].pack("N") + profile.b + name_prefix + bytes
       end
 
-      def fontspector?(validate)
-        [:fontspector, "fontspector"].include?(validate)
+      # The audit flags: `true` the default profile (FLAG_VALIDATE); a profile
+      # name FLAG_PROFILE plus the name prefix in the input.
+      def audit_flag(validate)
+        return FLAG_PROFILE unless [true, false, nil].include?(validate)
+
+        validate ? FLAG_VALIDATE : 0
       end
 
       # An unreadable file is a Fontisan::Error, as the Ruby loader raises it.
@@ -322,12 +331,17 @@ module Fontisan
       end
 
       def serve_audit_dir(dir, validate: false)
-        unless [true, false, nil].include?(validate) || fontspector?(validate)
+        unless [true, false, nil].include?(validate) || Validation::Runner.profile?(validate)
           return ruby(:audit_dir, dir, validate: validate)
         end
 
         dir = reference_path(dir)
-        reply = client.call(OP_AUDIT_DIR, dir, audit_flag(validate))
+        input = dir
+        unless [true, false, nil].include?(validate)
+          profile = validate.to_s
+          input = [profile.bytesize].pack("N") + profile.b + dir.b
+        end
+        reply = client.call(OP_AUDIT_DIR, input, audit_flag(validate))
         raise Fontisan::Error, reply.message unless reply.status == Client::OK
 
         decode(reply.payload).filter_map { |row| dir_entry(dir, row, validate) }

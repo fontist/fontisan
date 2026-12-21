@@ -1,0 +1,5 @@
+name: spec_compliance
+description: "Full OpenType spec compliance"
+import: [opentype]
+loading_mode: full
+severity_threshold: info

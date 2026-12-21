@@ -1,0 +1,71 @@
+name: web_font
+description: "Web font readiness checks (legacy WebFontValidator)"
+import: [basic]
+loading_mode: full
+requirements:
+  - id: os2_version_web
+    type: field_range
+    table: "OS/2"
+    field: version
+    min: 0
+    max: 5
+    severity: warning
+  - id: no_complex_glyphs_max_points
+    type: field_range
+    table: maxp
+    field: max_points
+    max: 2999
+    severity: warning
+  - id: no_complex_glyphs_max_contours
+    type: field_range
+    table: maxp
+    field: max_contours
+    max: 499
+    severity: warning
+  - id: character_coverage
+    type: cmap_unicode_mapping
+    severity: error
+  - id: cmap_bmp_web
+    type: cmap_bmp_coverage
+    severity: warning
+  - id: glyph_accessible_web
+    type: glyf_accessible
+    severity: error
+  - id: head_x_range_web
+    type: field_relation
+    left: head.x_min
+    op: "<"
+    right: head.x_max
+    severity: error
+  - id: head_y_range_web
+    type: field_relation
+    left: head.y_min
+    op: "<"
+    right: head.y_max
+    severity: error
+  - id: hhea_ascent_web
+    type: field_range
+    table: hhea
+    field: ascent
+    min: 1
+    severity: error
+  - id: hhea_descent_web
+    type: field_range
+    table: hhea
+    field: descent
+    max: -1
+    severity: error
+  - id: hhea_metrics_count_web
+    type: field_range
+    table: hhea
+    field: number_of_h_metrics
+    min: 1
+    severity: error
+  - id: woff_conversion_ready
+    type: tables_required
+    tables: [name, head, maxp, hhea]
+    severity: info
+  - id: woff2_conversion_ready
+    type: tables_required
+    tables: [name, head, maxp, hhea]
+    severity: info

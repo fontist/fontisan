@@ -5,33 +5,36 @@
 Fontisan provides a comprehensive validation framework for ensuring font quality,
 structural integrity, and compliance with OpenType specifications.
 
-The framework uses a declarative DSL for defining validation checks and supports
-multiple validation profiles for different use cases.
+Validation is profile-driven: a profile is YAML data (requirements of generic
+model evaluators, semantic evaluators and named audit checks) under
+`lib/fontisan/validation/profiles/`, mirroring the fontisan-rs engine. See
+`docs/validation-unification.md` for the design.
 
 == Validation profiles
 
 Fontisan includes predefined validation profiles:
 
-`indexability`:: Fast font discovery and indexing (8 checks, metadata-only, ~5x faster)
+`indexability`:: Fast font discovery and indexing (10 requirements, metadata-only)
 
-`usability`:: Font installation compatibility (26 checks, macOS Font Book focused)
+`usability`:: Font installation compatibility (33 requirements, macOS Font Book focused)
 
-`production`:: Comprehensive production quality (37 checks, OpenType spec compliance - default)
+`production`:: Comprehensive production quality (41 requirements, OpenType spec compliance)
 
-`web`:: Web font embedding readiness (18 checks for web deployment)
+`web`:: Web font embedding readiness (25 requirements: web-font requirements plus the web audit checks)
 
-`spec_compliance`:: Full OpenType specification compliance (detailed analysis mode)
+`spec_compliance`:: Full OpenType specification compliance (41 requirements)
+
+`fontspector`:: The Fontspector universal profile (41 audit checks)
+
+`default`:: Basic model requirements + the 21 default audit checks (31 requirements)
 
 [source,shell]
 ----
 $ fontisan validate --list
 Available validation profiles:
-  indexability         - Fast validation for font discovery and indexing
-  usability            - Basic usability for installation
-  production           - Comprehensive quality checks
-  web                  - Web embedding and optimization
-  spec_compliance      - Full OpenType spec compliance
-  default              - Default validation profile (alias for production)
+  basic                - Essential identity and structural checks (legacy BasicValidator)
+  ...
+  default              - Default validation profile: the basic model requirements plus the default audit checks
 ----
 
 == Command-line validation
@@ -47,8 +50,8 @@ Font: font.ttf
 Status: VALID
 
 Summary:
-  Checks performed: 37
-  Passed: 37
+  Checks performed: 31
+  Passed: 31
   Failed: 0
 
 Errors: 0

@@ -64,14 +64,13 @@ module Fontisan
       # @return [Integer] Exit code (0 = valid, 2 = fatal, 3 = errors, 4 = warnings, 5 = info)
       def run
         # Load font with appropriate mode
-        profile_config = Validators::ProfileLoader.profile_info(@profile)
-        unless profile_config
+        unless Validation::Runner.profile?(@profile)
           unless @suppress_warnings
             puts "Error: Unknown profile '#{@profile}'"
             puts ""
             puts "Available profiles:"
-            Validators::ProfileLoader.all_profiles.each do |name, config|
-              puts "  #{name.to_s.ljust(20)} - #{config[:description]}"
+            Validation::Runner.profile_names.each do |name|
+              puts "  #{name.to_s.ljust(20)} - #{Validation::Runner.profile(name).description}"
             end
             puts ""
             puts "Use --list to see all available profiles"
@@ -79,7 +78,7 @@ module Fontisan
           return 1
         end
 
-        mode = profile_config[:loading_mode].to_sym
+        mode = (Validation::Runner.profile(@profile).loading_mode || "full").to_sym
 
         # Check if input is a collection
         if FontLoader.collection?(@input)
@@ -102,11 +101,9 @@ module Fontisan
       def validate_single_font(mode)
         font = FontLoader.load(@input, mode: mode)
 
-        # Select validator
-        validator = Validators::ProfileLoader.load(@profile)
-
         # Run validation
-        report = validator.validate(font)
+        report = Validation::Runner.report(font, profile: @profile,
+                                                 font_path: @input)
 
         # Filter excluded checks if specified
         if @exclude.any?
@@ -143,17 +140,12 @@ module Fontisan
           num_fonts: collection.num_fonts,
         )
 
-        # Get validator
-        validator = Validators::ProfileLoader.load(@profile)
-
         # Validate each font
         collection.num_fonts.times do |index|
           font = FontLoader.load(@input, font_index: index, mode: mode)
-          font_report = validator.validate(font)
-
-          # Set font_path to indicate collection file with index
-          # Fonts in collections don't have individual file paths
-          font_report.font_path = "#{@input}:#{index}"
+          font_report = Validation::Runner.report(
+            font, profile: @profile, font_path: "#{@input}:#{index}"
+          )
 
           # Extract font name
           font_name = extract_font_name(font, index)

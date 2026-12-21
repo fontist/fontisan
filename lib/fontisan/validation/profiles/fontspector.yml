@@ -1,0 +1,127 @@
+name: fontspector
+description: "Fontspector universal profile checks (Fontspector parity programme)"
+loading_mode: full
+requirements:
+  - id: sfnt_version
+    type: check
+    check: sfnt_version
+  - id: unwanted_tables
+    type: check
+    check: unwanted_tables
+  - id: unwanted_aat_tables
+    type: check
+    check: unwanted_aat_tables
+  - id: linegaps
+    type: check
+    check: linegaps
+  - id: os2_metrics_match_hhea
+    type: check
+    check: os2_metrics_match_hhea
+  - id: integer_ppem_if_hinted
+    type: check
+    check: integer_ppem_if_hinted
+  - id: whitespace_glyphs
+    type: check
+    check: whitespace_glyphs
+  - id: whitespace_widths
+    type: check
+    check: whitespace_widths
+  - id: dsig
+    type: check
+    check: dsig
+  - id: no_mac_entries
+    type: check
+    check: no_mac_entries
+  - id: control_chars
+    type: check
+    check: control_chars
+  - id: name/trailing_spaces
+    type: check
+    check: name/trailing_spaces
+  - id: name/no_copyright_on_description
+    type: check
+    check: name/no_copyright_on_description
+  - id: smart_dropout
+    type: check
+    check: smart_dropout
+  - id: name/char_restrictions
+    type: check
+    check: name/char_restrictions
+  - id: name/family_and_style_max_length
+    type: check
+    check: name/family_and_style_max_length
+  - id: mandatory_avar_table
+    type: check
+    check: mandatory_avar_table
+  - id: varfont/unsupported_axes
+    type: check
+    check: varfont/unsupported_axes
+  - id: fvar_instance_ps_names
+    type: check
+    check: fvar_instance_ps_names
+  - id: fvar_name_entries
+    type: check
+    check: fvar_name_entries
+  - id: soft_hyphen
+    type: check
+    check: soft_hyphen
+  - id: rupee
+    type: check
+    check: rupee
+  - id: math_signs_width
+    type: check
+    check: math_signs_width
+  - id: cmap/format_12
+    type: check
+    check: cmap/format_12
+  - id: no_vert_and_vrt2
+    type: check
+    check: no_vert_and_vrt2
+  - id: colr_glyph_entry_with_no_layers
+    type: check
+    check: colr_glyph_entry_with_no_layers
+  - id: varfont/instances_in_order
+    type: check
+    check: varfont/instances_in_order
+  - id: required_tables
+    type: check
+    check: required_tables
+  - id: name/italic_names
+    type: check
+    check: name/italic_names
+  - id: mandatory_glyphs
+    type: check
+    check: mandatory_glyphs
+  - id: empty_glyph_on_gid1_for_colrv0
+    type: check
+    check: empty_glyph_on_gid1_for_colrv0
+  - id: typoascender_exceeds_Agrave
+    type: check
+    check: typoascender_exceeds_Agrave
+  - id: gpos7
+    type: check
+    check: gpos7
+  - id: stylisticset_description
+    type: check
+    check: stylisticset_description
+  - id: smallcaps_before_ligatures
+    type: check
+    check: smallcaps_before_ligatures
+  - id: cjk_chws_feature
+    type: check
+    check: cjk_chws_feature
+  - id: vtt_volt_data
+    type: check
+    check: vtt_volt_data
+  - id: gpos_kerning_info
+    type: check
+    check: gpos_kerning_info
+  - id: cjk_not_enough_glyphs
+    type: check
+    check: cjk_not_enough_glyphs
+  - id: unique_glyphnames
+    type: check
+    check: unique_glyphnames
+  - id: name/repeating_characters
+    type: check
+    check: name/repeating_characters

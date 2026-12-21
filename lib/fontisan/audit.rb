@@ -6,10 +6,11 @@ module Fontisan
   # are MECE by design: one concern per check (checksums, glyph names,
   # cmap subtables, OTS compatibility, collection integrity, etc.).
   #
-  # Checks are independent of the existing `Validators::*` framework
-  # (which uses a DSL and produces boolean pass/fail per check). The
-  # audit checks produce detailed `Models::ValidationReport::Issue`
-  # records so the consumer knows exactly what failed and where.
+  # Checks are the spot-check requirement kind of the unified validation
+  # system (`Fontisan::Validation`, docs/validation-unification.md): profiles
+  # reference them by code (`type: check`). They produce detailed
+  # `Models::ValidationReport::Issue` records so the consumer knows exactly
+  # what failed and where.
   #
   # @see Models::ValidationReport::Issue
   module Audit
