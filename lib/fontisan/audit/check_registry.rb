@@ -53,7 +53,9 @@ module Fontisan
                         typoascender_exceeds_Agrave gpos7
                         stylisticset_description
                         smallcaps_before_ligatures cjk_chws_feature
-                        vtt_volt_data],
+                        vtt_volt_data gpos_kerning_info
+                        cjk_not_enough_glyphs unique_glyphnames
+                        name/repeating_characters],
       }.freeze
 
       # @param profile [Symbol]
@@ -134,6 +136,12 @@ module Fontisan
           Checks::SmallcapsBeforeLigaturesCheck
         when :cjk_chws_feature then Checks::CjkChwsFeatureCheck
         when :vtt_volt_data then Checks::VttVoltDataCheck
+        when :gpos_kerning_info then Checks::GposKerningInfoCheck
+        when :cjk_not_enough_glyphs
+          Checks::CjkNotEnoughGlyphsCheck
+        when :unique_glyphnames then Checks::UniqueGlyphnamesCheck
+        when :"name/repeating_characters"
+          Checks::NameRepeatingCharactersCheck
         end
       end
     end

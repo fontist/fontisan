@@ -824,14 +824,32 @@
               "location": "tables",
               "message": "This font contains the following optional tables:\n\n    GPOS\n    GSUB",
               "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name \"Mona\"`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/13",
+              "message": "Name table record 3/1/1033/13 has repeated characters `/`:\n`This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://openfontlicense.org`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 107,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 4,
             "passed": false,
-            "total": 108,
+            "total": 111,
             "warning_count": 0
           },
           "version": "Version 2.027;Glyphs 3.4.1 (3436)",

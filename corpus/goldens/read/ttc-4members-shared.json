@@ -274,15 +274,57 @@
               "location": "tables",
               "message": "This font contains the following optional tables:\n\n    cvt \n    fpgm\n    prep\n    gasp",
               "severity": "info"
+            },
+            {
+              "category": "gpos_kerning_info",
+              "location": "GPOS.lookups",
+              "message": "GPOS table lacks kerning information.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/11",
+              "message": "Name table record 1/0/0/11 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/12",
+              "message": "Name table record 1/0/0/12 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/14",
+              "message": "Name table record 1/0/0/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 20,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 7,
             "passed": false,
-            "total": 24,
-            "warning_count": 3
+            "total": 31,
+            "warning_count": 4
           },
           "version": "Version 1.000",
           "weight_class": 400,
@@ -370,6 +412,12 @@
               "location": "tables",
               "message": "This font contains the following optional tables:\n\n    cvt \n    fpgm\n    prep\n    gasp",
               "severity": "info"
+            },
+            {
+              "category": "gpos_kerning_info",
+              "location": "GPOS.lookups",
+              "message": "GPOS table lacks kerning information.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -377,8 +425,8 @@
             "fatal_count": 0,
             "info_count": 1,
             "passed": false,
-            "total": 10,
-            "warning_count": 3
+            "total": 11,
+            "warning_count": 4
           },
           "weight_class": 400,
           "width_class": 5
@@ -465,6 +513,12 @@
               "location": "tables",
               "message": "This font contains the following optional tables:\n\n    cvt \n    fpgm\n    prep\n    gasp",
               "severity": "info"
+            },
+            {
+              "category": "gpos_kerning_info",
+              "location": "GPOS.lookups",
+              "message": "GPOS table lacks kerning information.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -472,8 +526,8 @@
             "fatal_count": 0,
             "info_count": 1,
             "passed": false,
-            "total": 10,
-            "warning_count": 3
+            "total": 11,
+            "warning_count": 4
           },
           "weight_class": 400,
           "width_class": 5
@@ -626,15 +680,57 @@
               "location": "cmap.U+20B9",
               "message": "Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.",
               "severity": "warning"
+            },
+            {
+              "category": "gpos_kerning_info",
+              "location": "GPOS.lookups",
+              "message": "GPOS table lacks kerning information.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/11",
+              "message": "Name table record 1/0/0/11 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/12",
+              "message": "Name table record 1/0/0/12 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/14",
+              "message": "Name table record 1/0/0/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 18,
             "fatal_count": 0,
-            "info_count": 0,
+            "info_count": 6,
             "passed": false,
-            "total": 21,
-            "warning_count": 3
+            "total": 28,
+            "warning_count": 4
           },
           "version": "Version 1.000",
           "weight_class": 400,

@@ -102,6 +102,14 @@ module Fontisan
                "fontisan/audit/checks/cjk_chws_feature_check"
       autoload :VttVoltDataCheck,
                "fontisan/audit/checks/vtt_volt_data_check"
+      autoload :GposKerningInfoCheck,
+               "fontisan/audit/checks/gpos_kerning_info_check"
+      autoload :CjkNotEnoughGlyphsCheck,
+               "fontisan/audit/checks/cjk_not_enough_glyphs_check"
+      autoload :UniqueGlyphnamesCheck,
+               "fontisan/audit/checks/unique_glyphnames_check"
+      autoload :NameRepeatingCharactersCheck,
+               "fontisan/audit/checks/name_repeating_characters_check"
     end
   end
 end

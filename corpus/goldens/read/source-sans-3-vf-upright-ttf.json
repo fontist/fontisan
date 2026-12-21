@@ -222,14 +222,170 @@
               "location": "glyph.0.outline",
               "message": ".notdef has 5 contours. It looks like it is a TOFU with a cross.",
               "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/263",
+              "message": "Name table record 3/1/1032/263 has repeated characters `μ`:\n`Γράμμα Ενγκ σε σχήμα Ν [ Ŋ ] (Σάμη)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/264",
+              "message": "Name table record 3/1/1032/264 has repeated characters `λ`:\n`Εναλλακτικά φωνητικά γράμματα [ ɑ ꞵ ɣ ɩ ʊ ɸ ꭓ ] (ΔΦΑ)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/264",
+              "message": "Name table record 3/1/1032/264 has repeated characters `μ`:\n`Εναλλακτικά φωνητικά γράμματα [ ɑ ꞵ ɣ ɩ ʊ ɸ ꭓ ] (ΔΦΑ)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/266",
+              "message": "Name table record 3/1/1032/266 has repeated characters `λ`:\n`Εναλλακτικό θ`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/267",
+              "message": "Name table record 3/1/1032/267 has repeated characters `λ`:\n`Εναλλακτικό φ`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/268",
+              "message": "Name table record 3/1/1032/268 has repeated characters `λ`:\n`Κυριλλικό μικρό γράμμα με κάθετη επέκταση [ ж к ю ] (Βουλγαρικά)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/268",
+              "message": "Name table record 3/1/1032/268 has repeated characters `μ`:\n`Κυριλλικό μικρό γράμμα με κάθετη επέκταση [ ж к ю ] (Βουλγαρικά)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/269",
+              "message": "Name table record 3/1/1032/269 has repeated characters `λ`:\n`Κυριλλικό ρέων μπε [ б ] (Σέρβικα)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/270",
+              "message": "Name table record 3/1/1032/270 has repeated characters `λ`:\n`Κυριλλικά ρέων γράμματα [ в г д з и й п т ц ш щ ѝ ]`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/270",
+              "message": "Name table record 3/1/1032/270 has repeated characters `μ`:\n`Κυριλλικά ρέων γράμματα [ в г д з и й п т ц ш щ ѝ ]`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/271",
+              "message": "Name table record 3/1/1032/271 has repeated characters `λ`:\n`Κυριλλικά γεωμετρικά γράμματα [ Д Л Љ д л љ ]`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/271",
+              "message": "Name table record 3/1/1032/271 has repeated characters `μ`:\n`Κυριλλικά γεωμετρικά γράμματα [ Д Л Љ д л љ ]`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/272",
+              "message": "Name table record 3/1/1032/272 has repeated characters `λ`:\n`Κυριλλικά απλά γράμματα [ Ж К ж к ӏ ]`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/272",
+              "message": "Name table record 3/1/1032/272 has repeated characters `μ`:\n`Κυριλλικά απλά γράμματα [ Ж К ж к ӏ ]`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/278",
+              "message": "Name table record 3/1/1032/278 has repeated characters `λ`:\n`Εναλλακτικά β θ φ`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/280",
+              "message": "Name table record 3/1/1032/280 has repeated characters `λ`:\n`Εναλλακτικό θ`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/281",
+              "message": "Name table record 3/1/1032/281 has repeated characters `λ`:\n`Εναλλακτικό φ`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1032/284",
+              "message": "Name table record 3/1/1032/284 has repeated characters `μ`:\n`ΓράμμαΕνγκ σε σχήμα Ν [ Ŋ ] (Σάμη)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`http://www.adobe.com/type`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/13",
+              "message": "Name table record 3/1/1033/13 has repeated characters `/`:\n`This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: http://scripts.sil.org/OFL. This Font Software is distributed on an ‘AS IS’ BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`http://scripts.sil.org/OFL`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1049/262",
+              "message": "Name table record 3/1/1049/262 has repeated characters `н`:\n`Огонэки центрированные [ Ą Ę ą ę ų ] (На-Дене)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1049/263",
+              "message": "Name table record 3/1/1049/263 has repeated characters `а`:\n`Энг N-образная [ Ŋ ] (Саамская)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1049/271",
+              "message": "Name table record 3/1/1049/271 has repeated characters `л`:\n`Кириллические курсивные буквы [ в г д з и й п т ц ш щ ѝ ]`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1049/280",
+              "message": "Name table record 3/1/1049/280 has repeated characters `л`:\n`Кириллические курсивные буквы [ в г д з и й п т ц ш щ ѝ ]`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 0,
             "fatal_count": 0,
-            "info_count": 2,
+            "info_count": 28,
             "passed": true,
-            "total": 5,
+            "total": 31,
             "warning_count": 3
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",

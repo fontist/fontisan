@@ -142,14 +142,44 @@
               "location": "tables",
               "message": "This font contains the following optional tables:\n\n    cvt \n    fpgm\n    prep\n    GPOS\n    GSUB\n    gasp",
               "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`http://www.google.com/get/noto/`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`http://www.monotype.com/studio`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/13",
+              "message": "Name table record 3/1/1033/13 has repeated characters `/`:\n`This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://scripts.sil.org/OFL`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 1,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 6,
             "passed": false,
-            "total": 3,
+            "total": 8,
             "warning_count": 1
           },
           "version": "Version 2.015; ttfautohint (v1.8.4.7-5d5b)",

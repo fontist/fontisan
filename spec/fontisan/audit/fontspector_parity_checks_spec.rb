@@ -815,10 +815,153 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  # Wave 10: gpos_kerning_info, cjk_not_enough_glyphs, unique_glyphnames,
+  # name/repeating_characters.
+  describe "fontspector parity wave 10" do
+    def font_with(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+      end.new(tables)
+    end
+
+    def gpos_with_lookup_types(*types)
+      base = 2 + (types.size * 2)
+      offsets = []
+      body = +""
+      types.each do |type|
+        offsets << (base + body.bytesize)
+        body << [type, 0, 0].pack("nnn")
+      end
+      data = [types.size].pack("n") + offsets.pack("n*") + body
+      Struct.new(:lookup_list_offset, :table_data).new(10, data)
+    end
+
+    describe Fontisan::Audit::Checks::GposKerningInfoCheck do
+      it ".code returns :gpos_kerning_info" do
+        expect(described_class.code).to eq(:gpos_kerning_info)
+      end
+
+      it "passes when GPOS has a PairPos lookup" do
+        font = font_with("GPOS" => gpos_with_lookup_types(2))
+        expect(described_class.call(font)).to eq([])
+      end
+
+      it "warns when GPOS has no kerning information" do
+        font = font_with("GPOS" => gpos_with_lookup_types(1))
+        issues = described_class.call(font)
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("lacks kerning")
+      end
+
+      it "skips a monospaced font" do
+        post = Struct.new(:is_fixed_pitch).new(1)
+        font = font_with("post" => post, "GPOS" => gpos_with_lookup_types(1))
+        expect(described_class.call(font)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::CjkNotEnoughGlyphsCheck do
+      let(:os2_cjk) do
+        Struct.new(:ul_code_page_range1, :ul_unicode_range1, :ul_unicode_range2)
+          .new(1 << 17, 0, 0)
+      end
+
+      def cmap_for(codepoints)
+        Struct.new(:unicode_mappings).new(codepoints.to_h { |cp| [cp, cp] })
+      end
+
+      it ".code returns :cjk_not_enough_glyphs" do
+        expect(described_class.code).to eq(:cjk_not_enough_glyphs)
+      end
+
+      it "warns on a CJK-claiming font with fewer than 150 CJK glyphs" do
+        cmap = cmap_for([0x4E00, 0x4E01, 0x4E02])
+        font = font_with("OS/2" => os2_cjk, "cmap" => cmap)
+        issues = described_class.call(font)
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("There are only 3 CJK glyphs")
+        expect(issues.first.message).to include("U+4E00")
+      end
+
+      it "passes when the font maps at least 150 CJK glyphs" do
+        cmap = cmap_for((0x4E00...(0x4E00 + 150)).to_a)
+        font = font_with("OS/2" => os2_cjk, "cmap" => cmap)
+        expect(described_class.call(font)).to eq([])
+      end
+
+      it "skips a font not claiming to be CJK" do
+        os2 = Struct.new(:ul_code_page_range1, :ul_unicode_range1, :ul_unicode_range2)
+          .new(0, 0, 0)
+        font = font_with("OS/2" => os2)
+        expect(described_class.call(font)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::UniqueGlyphnamesCheck do
+      it ".code returns :unique_glyphnames" do
+        expect(described_class.code).to eq(:unique_glyphnames)
+      end
+
+      it "flags duplicate glyph names" do
+        post = Struct.new(:glyph_names).new(%w[.notdef A B A])
+        issues = described_class.call(font_with("post" => post))
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("* A")
+      end
+
+      it "passes with unique names and skips a post without names" do
+        post = Struct.new(:glyph_names).new(%w[.notdef A B])
+        expect(described_class.call(font_with("post" => post))).to eq([])
+        empty = Struct.new(:glyph_names).new([])
+        expect(described_class.call(font_with("post" => empty))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::NameRepeatingCharactersCheck do
+      def name_with(string, name_id: 4)
+        rec = Struct.new(:platform_id, :encoding_id, :language_id, :name_id, :string)
+          .new(3, 1, 1033, name_id, string)
+        name = Struct.new(:name_records) do
+          def decode_all_strings; end
+        end
+        name.new([rec])
+      end
+
+      it ".code returns :name/repeating_characters" do
+        expect(described_class.code).to eq(:"name/repeating_characters")
+      end
+
+      it "fails on repeated spaces" do
+        issues = described_class.call(font_with("name" => name_with("foo  bar")))
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("repeated characters ` `")
+      end
+
+      it "warns on repeated hyphens, reports other repeats as info, passes letters" do
+        warn_issues = described_class.call(font_with("name" => name_with("foo--bar")))
+        expect(warn_issues.map(&:severity)).to eq(["warning"])
+        info_issues = described_class.call(font_with("name" => name_with("a..b")))
+        expect(info_issues.map(&:severity)).to eq(["info"])
+        passed = described_class.call(font_with("name" => name_with("bookkeeper")))
+        expect(passed).to eq([])
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..9 parity checks" do
+    it ".for(:fontspector) returns the wave-1..10 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(37)
+      expect(checks.size).to eq(41)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
@@ -826,6 +969,8 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
       expect(checks).to include(Fontisan::Audit::Checks::SmartDropoutCheck)
       expect(checks).to include(Fontisan::Audit::Checks::Gpos7Check)
       expect(checks).to include(Fontisan::Audit::Checks::VttVoltDataCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::GposKerningInfoCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::UniqueGlyphnamesCheck)
     end
   end
 end

@@ -208,15 +208,57 @@
               "location": "tables",
               "message": "This font is missing the following required tables:\n\n    CFF ",
               "severity": "error"
+            },
+            {
+              "category": "gpos_kerning_info",
+              "location": "GPOS.lookups",
+              "message": "GPOS table lacks kerning information.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/11",
+              "message": "Name table record 1/0/0/11 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/12",
+              "message": "Name table record 1/0/0/12 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.1/0/0/14",
+              "message": "Name table record 1/0/0/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`https://github.com/behdad/fonttools`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 22,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 7,
             "passed": false,
-            "total": 26,
-            "warning_count": 3
+            "total": 33,
+            "warning_count": 4
           },
           "version": "Version 1.000",
           "weight_class": 400,
