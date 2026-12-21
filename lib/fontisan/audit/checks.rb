@@ -93,6 +93,15 @@ module Fontisan
                "fontisan/audit/checks/empty_glyph_on_gid1_for_colrv0_check"
       autoload :TypoascenderExceedsAgraveCheck,
                "fontisan/audit/checks/typoascender_exceeds_agrave_check"
+      autoload :Gpos7Check, "fontisan/audit/checks/gpos7_check"
+      autoload :StylisticsetDescriptionCheck,
+               "fontisan/audit/checks/stylisticset_description_check"
+      autoload :SmallcapsBeforeLigaturesCheck,
+               "fontisan/audit/checks/smallcaps_before_ligatures_check"
+      autoload :CjkChwsFeatureCheck,
+               "fontisan/audit/checks/cjk_chws_feature_check"
+      autoload :VttVoltDataCheck,
+               "fontisan/audit/checks/vtt_volt_data_check"
     end
   end
 end

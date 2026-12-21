@@ -164,6 +164,18 @@
               "location": "glyph.0.outline",
               "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
               "severity": "error"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.chws",
+              "message": "chws feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.vchw",
+              "message": "vchw feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -171,8 +183,8 @@
             "fatal_count": 0,
             "info_count": 1,
             "passed": false,
-            "total": 7,
-            "warning_count": 4
+            "total": 9,
+            "warning_count": 6
           },
           "version": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
           "weight_class": 400,
