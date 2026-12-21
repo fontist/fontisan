@@ -103,6 +103,12 @@
               "location": "tables",
               "message": "This font contains the following optional tables:\n\n    cvt \n    fpgm\n    prep\n    gasp",
               "severity": "info"
+            },
+            {
+              "category": "gpos_kerning_info",
+              "location": "GPOS.lookups",
+              "message": "GPOS table lacks kerning information.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -110,8 +116,8 @@
             "fatal_count": 0,
             "info_count": 1,
             "passed": false,
-            "total": 10,
-            "warning_count": 3
+            "total": 11,
+            "warning_count": 4
           },
           "weight_class": 400,
           "width_class": 5

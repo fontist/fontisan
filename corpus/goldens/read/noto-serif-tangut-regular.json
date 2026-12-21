@@ -64,15 +64,51 @@
               "location": "tables",
               "message": "This font contains the following optional tables:\n\n    vhea\n    vmtx",
               "severity": "info"
+            },
+            {
+              "category": "gpos_kerning_info",
+              "location": "GPOS.lookups",
+              "message": "GPOS table lacks kerning information.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tangut)`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/10",
+              "message": "Name table record 3/1/1033/10 has repeated characters `/`:\n`See README.md in https://github.com/notofonts/tangut for credits`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`http://www.google.com/get/noto/`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/13",
+              "message": "Name table record 3/1/1033/13 has repeated characters `/`:\n`This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://scripts.sil.org/OFL`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://scripts.sil.org/OFL`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 0,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 6,
             "passed": true,
-            "total": 2,
-            "warning_count": 1
+            "total": 8,
+            "warning_count": 2
           },
           "version": "Version 2.170",
           "weight_class": 400,
