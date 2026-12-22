@@ -97,6 +97,31 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
 
+      # The dock's `bundle install` resolves the runtime dependencies in
+      # fontisan.gemspec. lutaml 0.12 publishes no Ruby 4.1 platform gem yet
+      # (lutaml/lutaml#1803), so on 4.1 bundler picks the source gem and
+      # compiles lutaml's Rust extension from source inside vendor/bundle —
+      # under this Cargo workspace, where cargo rejects it as a non-member.
+      # The cross build only needs rake/rake-compiler/rb_sys and the
+      # Rakefile's load-time gems, none of which compile; swap in a
+      # build-only Gemfile for the dock. Drop this when lutaml ships Ruby
+      # 4.1 platform gems.
+      - name: Use the build-only Gemfile for the cross-gem bundle
+        run: |
+          cat > Gemfile <<'GEMFILE'
+          source "https://rubygems.org"
+
+          gem "rake"
+          gem "rake-compiler"
+          gem "rb_sys"
+          gem "rspec"
+          gem "rubocop"
+          gem "rubocop-performance"
+          gem "rubocop-rake"
+          gem "rubocop-rspec"
+          GEMFILE
+          rm -f Gemfile.lock
+
       # A musl cdylib / magnus extension cannot link a static C runtime.
       # rakelib/native.rake sets the same flag from the target name;
       # stated here so it is visible.
