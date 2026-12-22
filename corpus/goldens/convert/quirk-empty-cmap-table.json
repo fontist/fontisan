@@ -4,7 +4,7 @@
       "class": "exact",
       "error": {
         "class": "Fontisan::Error",
-        "message": "Conversion failed: Transformation failed: Output validation failed: cmap.num_tables is 0 but must be >= 1, cmap table has no Unicode mapping, cmap table has no format 4 subtable"
+        "message": "Conversion failed: Transformation failed: Output validation failed: cmap.num_tables is N but must be >= N, cmap table has no Unicode mapping, cmap table has no format N subtable"
       },
       "outcome": "error",
       "params": {
