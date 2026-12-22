@@ -1,0 +1,7 @@
+name: hinting
+description: "Hinting audit check"
+loading_mode: full
+requirements:
+  - id: hinting
+    type: check
+    check: hinting

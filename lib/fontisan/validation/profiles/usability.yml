@@ -1,0 +1,5 @@
+name: usability
+description: "Basic usability for installation"
+import: [font_book]
+loading_mode: full
+severity_threshold: warning

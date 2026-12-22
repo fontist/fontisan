@@ -1,0 +1,13 @@
+name: structural
+description: "Structural audit checks"
+loading_mode: full
+requirements:
+  - id: table_directory
+    type: check
+    check: table_directory
+  - id: collection_integrity
+    type: check
+    check: collection_integrity
+  - id: opentype_conformance
+    type: check
+    check: opentype_conformance

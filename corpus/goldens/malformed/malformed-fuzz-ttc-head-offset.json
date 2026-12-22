@@ -138,7 +138,7 @@
   "id": "malformed-fuzz-ttc-head-offset",
   "kind": "fuzz-ttc-head-offset",
   "scan": {
-    "digest": "f9a14c6a53e6830138b2e4d86a753c0791572d1855d05fea9652f5c75c4aa1a6",
+    "digest": "cbee11f64ff9e7d77dfce507c7025ffacb3dc1bd22de987fce57cb4a876a163c",
     "outcome": "ok",
     "rows": 1,
     "summary": [
@@ -148,11 +148,11 @@
             "cause": null,
             "class": "Fontist::Errors::FontIndexabilityValidationError",
             "markers": [
-              "table 'head'",
+              "table 'hhea'",
               "table 'maxp'",
               "table 'name'"
             ],
-            "message": "Font collection failed indexability validation (first font): structure: Font structure validation failed for check 'required_tables'; table_presence: Required table 'name' is missing; table_presence: Required table 'name' is missing; table_presence: Required table 'name' is missing; table_presence: Required table 'head' is missing; table_presence: Required table 'head' is missing; table_presence: Required table 'maxp' is missing"
+            "message": "Font collection failed indexability validation (first font): required_tables: Required table 'name' is missing; required_tables: Required table 'maxp' is missing; required_tables: Required table 'hhea' is missing"
           },
           "collection_member": null,
           "font_file": null

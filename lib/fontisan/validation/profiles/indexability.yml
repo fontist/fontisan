@@ -1,0 +1,5 @@
+name: indexability
+description: "Fast validation for font discovery and indexing"
+import: [basic]
+loading_mode: metadata
+severity_threshold: error

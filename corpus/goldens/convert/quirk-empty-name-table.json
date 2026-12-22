@@ -4,7 +4,7 @@
       "class": "exact",
       "error": {
         "class": "Fontisan::Error",
-        "message": "Conversion failed: Transformation failed: Output validation failed: Table 'name' failed validation, Table 'name' failed validation, Table 'name' failed validation"
+        "message": "Conversion failed: Transformation failed: Output validation failed: name record N is missing or empty, name record N is missing or empty, name table has no record with platform N, encoding N, language N"
       },
       "outcome": "error",
       "params": {

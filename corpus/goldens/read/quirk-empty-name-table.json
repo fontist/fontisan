@@ -145,6 +145,18 @@
           "total_glyphs": 6,
           "validation_issues": [
             {
+              "category": "family_name",
+              "location": "name.1",
+              "message": "name record 1 is missing or empty",
+              "severity": "error"
+            },
+            {
+              "category": "postscript_name",
+              "location": "name.6",
+              "message": "name record 6 is missing or empty",
+              "severity": "error"
+            },
+            {
               "category": "ots_compatibility",
               "location": "name.nameID.1",
               "message": "OTS: name table has no English Family name (nameID 1)",
@@ -188,11 +200,11 @@
             }
           ],
           "validation_summary": {
-            "error_count": 6,
+            "error_count": 8,
             "fatal_count": 0,
             "info_count": 0,
             "passed": false,
-            "total": 7,
+            "total": 9,
             "warning_count": 1
           },
           "weight_class": 400,

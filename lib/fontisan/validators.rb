@@ -1,14 +1,12 @@
 # frozen_string_literal: true
 
-# Autoload hub for the Fontisan::Validators namespace.
-
+# Compatibility shim for the retired Validators DSL. fontist (< 0.5) calls
+# `Fontisan::Validators::ProfileLoader.load(:indexability).validate(font)`;
+# the returned object runs the unified indexability profile
+# (`Fontisan::Validation::Runner`).
 module Fontisan
   module Validators
-    autoload :BasicValidator, "fontisan/validators/basic_validator"
-    autoload :FontBookValidator, "fontisan/validators/font_book_validator"
-    autoload :OpenTypeValidator, "fontisan/validators/opentype_validator"
     autoload :ProfileLoader, "fontisan/validators/profile_loader"
-    autoload :Validator, "fontisan/validators/validator"
-    autoload :WebFontValidator, "fontisan/validators/web_font_validator"
+    autoload :ProfileValidator, "fontisan/validators/profile_loader"
   end
 end

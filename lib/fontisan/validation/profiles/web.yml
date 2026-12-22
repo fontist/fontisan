@@ -1,0 +1,12 @@
+name: web
+description: "Web font embedding and readiness: web-font requirements plus the web audit checks"
+import: [web_font]
+loading_mode: full
+severity_threshold: warning
+requirements:
+  - id: ots_compatibility
+    type: check
+    check: ots_compatibility
+  - id: woff2_validation
+    type: check
+    check: woff2_validation

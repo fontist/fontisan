@@ -915,16 +915,17 @@ module Fontisan
       raw.to_sym
     end
 
-    # Print available validation profiles with their check counts.
+    # Print available validation profiles with their requirement counts.
     def list_audit_profiles
       puts "Available validation profiles for --validate:"
       puts ""
-      Audit::CheckRegistry::PROFILES.each do |name, codes|
-        puts "  #{name.to_s.ljust(15)} #{codes.size} checks"
+      Validation::Runner.profile_names.each do |name|
+        count = Validation::Runner.profile(name).requirements.size
+        puts "  #{name.to_s.ljust(15)} #{count} requirements"
       end
       puts ""
       puts "Usage: fontisan audit font.ttf --validate <profile>"
-      puts "       fontisan audit font.ttf --validate true  (all checks)"
+      puts "       fontisan audit font.ttf --validate true  (default profile)"
     end
 
     # Exit with code 1 if the audit found error-level issues.
@@ -989,10 +990,9 @@ module Fontisan
     #
     # @return [void]
     def list_available_tests
-      profiles = Validators::ProfileLoader.all_profiles
       puts "Available validation profiles:"
-      profiles.each do |profile_name, config|
-        puts "  #{profile_name.to_s.ljust(20)} - #{config[:description]}"
+      Validation::Runner.profile_names.each do |name|
+        puts "  #{name.to_s.ljust(20)} - #{Validation::Runner.profile(name).description}"
       end
     end
 

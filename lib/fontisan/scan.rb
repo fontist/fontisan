@@ -322,7 +322,8 @@ module Fontisan
 
     # The raw indexability result, with fontist's joined message string.
     def validate(font)
-      report = Validators::ProfileLoader.load(:indexability).validate(font)
+      report = Validation::Runner.report(font, profile: :indexability,
+                                               font_path: @path)
       errors = report.errors
       {
         profile: "indexability",

@@ -37,35 +37,35 @@ RSpec.describe "Font Validation Integration" do
       report = Fontisan.validate(valid_font_path, profile: :indexability)
 
       expect(report).to be_a(Fontisan::Models::ValidationReport)
-      expect(report.checks_performed.length).to eq(8)
+      expect(report.checks_performed.length).to eq(10)
     end
 
     it "validates with usability profile" do
       report = Fontisan.validate(valid_font_path, profile: :usability)
 
       expect(report).to be_a(Fontisan::Models::ValidationReport)
-      expect(report.checks_performed.length).to eq(26)
+      expect(report.checks_performed.length).to eq(34)
     end
 
     it "validates with production profile" do
       report = Fontisan.validate(valid_font_path, profile: :production)
 
       expect(report).to be_a(Fontisan::Models::ValidationReport)
-      expect(report.checks_performed.length).to eq(36)
+      expect(report.checks_performed.length).to eq(42)
     end
 
     it "validates with web profile" do
       report = Fontisan.validate(valid_font_path, profile: :web)
 
       expect(report).to be_a(Fontisan::Models::ValidationReport)
-      expect(report.checks_performed.length).to eq(18)
+      expect(report.checks_performed.length).to eq(26)
     end
 
     it "validates with spec_compliance profile" do
       report = Fontisan.validate(valid_font_path, profile: :spec_compliance)
 
       expect(report).to be_a(Fontisan::Models::ValidationReport)
-      expect(report.checks_performed.length).to eq(36)
+      expect(report.checks_performed.length).to eq(42)
     end
   end
 
@@ -170,23 +170,20 @@ RSpec.describe "Font Validation Integration" do
     end
   end
 
-  describe "direct validator usage" do
+  describe "direct runner usage" do
     let(:font) { Fontisan::FontLoader.load(valid_font_path) }
 
-    it "can use BasicValidator directly" do
-      validator = Fontisan::Validators::BasicValidator.new
-      report = validator.validate(font)
+    it "runs the basic profile requirements" do
+      result = Fontisan::Validation::Runner.validate(font, profile: :basic)
 
-      expect(report).to be_a(Fontisan::Models::ValidationReport)
-      expect(report.checks_performed.length).to eq(8)
+      expect(result.issues).to be_an(Array)
+      expect(result.check_results.length).to eq(10)
     end
 
-    it "can use OpenTypeValidator directly" do
-      validator = Fontisan::Validators::OpenTypeValidator.new
-      report = validator.validate(font)
+    it "runs the opentype profile requirements" do
+      result = Fontisan::Validation::Runner.validate(font, profile: :opentype)
 
-      expect(report).to be_a(Fontisan::Models::ValidationReport)
-      expect(report.checks_performed.length).to eq(36)
+      expect(result.check_results.length).to eq(42)
     end
   end
 end

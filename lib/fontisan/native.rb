@@ -26,7 +26,7 @@ module Fontisan
     # engine pin in ext/*/Cargo.toml, which each build embeds. ABI_VERSION does
     # not move on a repin, so this is what keeps a stale binary from serving old
     # behaviour. A repin seds it with the Cargo files (repin-push162.sh).
-    ENGINE_REV = "e254e64b17ea0721b708c19bf541bd9810e31c28"
+    ENGINE_REV = "386cf7cd473720c0fd5a0eebebfc0721a4b50c09"
 
     # Operations served natively. Convert, extract, instance and subset are
     # path-based only (card 2f): the object-based entry points
@@ -167,14 +167,21 @@ module Fontisan
       end
 
       # `validate:` values the engine serves: false/nil (no checks), true (the
-      # default checks) and the Rust-backed :fontspector profile.
+      # default profile) and any validation profile name
+      # (`Fontisan::Validation::Runner.profile?`).
       def audit_options?(options)
         options.keys.all?(:validate) &&
-          ([true, false, nil].include?(options[:validate]) || fontspector?(options[:validate]))
+          ([true, false, nil].include?(options[:validate]) ||
+            Validation::Runner.profile?(options[:validate]))
       end
 
-      def fontspector?(validate)
-        [:fontspector, "fontspector"].include?(validate)
+      # The validation profile name the engine takes: nil for no checks,
+      # "default" for true, else the profile name.
+      def audit_profile(validate)
+        return nil unless validate
+        return "default" if validate == true
+
+        validate.to_s
       end
 
       # Writes the converted font to +output+ and returns the ConvertCommand
@@ -231,7 +238,7 @@ module Fontisan
       end
 
       def audit(path, validate: false)
-        native_audit(File.path(path), validate ? true : false, fontspector?(validate))
+        native_audit(File.path(path), audit_profile(validate))
       end
 
       def scan(paths)
@@ -243,7 +250,7 @@ module Fontisan
       # :ruby.
       def audit_dir(dir, validate: false)
         dir = File.path(dir)
-        native_audit_dir_rows(dir, validate ? true : false, fontspector?(validate)).filter_map do |row|
+        native_audit_dir_rows(dir, audit_profile(validate)).filter_map do |row|
           rel = Fontisan::Reference.relative_row_path(dir, row["path"])
           next if rel.split("/").any? { |part| part.start_with?(".") }
 

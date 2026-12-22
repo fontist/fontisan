@@ -1,0 +1,61 @@
+name: basic
+description: "Essential identity and structural checks (legacy BasicValidator)"
+loading_mode: metadata
+requirements:
+  - id: required_tables
+    type: tables_required
+    description: "Required tables name, head, maxp and hhea are present"
+    tables: [name, head, maxp, hhea]
+    severity: error
+  - id: name_version
+    type: field_one_of
+    table: name
+    field: format
+    values: [0, 1]
+    severity: error
+  - id: family_name
+    type: name_value
+    name_id: 1
+    severity: error
+  - id: postscript_name
+    type: name_value
+    name_id: 6
+    pattern: "^[A-Za-z0-9-]+$"
+    severity: error
+  - id: head_magic
+    type: field_one_of
+    table: head
+    field: magic_number
+    values: [0x5F0F3CF5]
+    severity: error
+  - id: units_per_em
+    type: field_range
+    table: head
+    field: units_per_em
+    min: 16
+    max: 16384
+    severity: error
+  - id: num_glyphs
+    type: field_range
+    table: maxp
+    field: num_glyphs
+    min: 1
+    severity: error
+  - id: maxp_max_points
+    type: field_range
+    table: maxp
+    field: max_points
+    max: 50000
+    severity: warning
+  - id: maxp_max_contours
+    type: field_range
+    table: maxp
+    field: max_contours
+    max: 10000
+    severity: warning
+  - id: maxp_max_stack_elements
+    type: field_range
+    table: maxp
+    field: max_stack_elements
+    max: 1000
+    severity: warning

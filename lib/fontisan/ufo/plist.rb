@@ -103,8 +103,12 @@ module Fontisan
         # Nokogiri did; moxml keeps a paired form for a text child.
         when String then value.empty? ? xml.string_ : xml.string(value)
         when Symbol then xml.string(value.to_s)
-        when Array then xml.array { value.each { |v| emit_value(xml, v) } }
-        when Hash  then xml.dict { emit_dict_body(xml, value) }
+        # One-arg tag blocks keep lexical self: moxml calls arity>0 blocks
+        # with block.call(self) but instance_eval's zero-arity ones, which
+        # would turn emit_value/emit_dict_body into tag names.
+        when Array
+          xml.array { |_builder| value.each { |v| emit_value(xml, v) } }
+        when Hash then xml.dict { |_builder| emit_dict_body(xml, value) }
         else
           raise ArgumentError, "cannot plist-encode #{value.class}"
         end

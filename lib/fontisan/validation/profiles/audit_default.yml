@@ -1,0 +1,67 @@
+name: audit_default
+description: "The 21 default audit checks (legacy CheckRegistry :default)"
+loading_mode: full
+requirements:
+  - id: table_directory
+    type: check
+    check: table_directory
+  - id: glyph_names
+    type: check
+    check: glyph_names
+  - id: cmap
+    type: check
+    check: cmap
+  - id: ots_compatibility
+    type: check
+    check: ots_compatibility
+  - id: collection_integrity
+    type: check
+    check: collection_integrity
+  - id: variable_font
+    type: check
+    check: variable_font
+  - id: hinting
+    type: check
+    check: hinting
+  - id: woff2_validation
+    type: check
+    check: woff2_validation
+  - id: format_round_trip
+    type: check
+    check: format_round_trip
+  - id: opentype_conformance
+    type: check
+    check: opentype_conformance
+  - id: naming_consistency
+    type: check
+    check: naming_consistency
+  - id: ot_head
+    type: check
+    check: ot_head
+  - id: ot_hhea
+    type: check
+    check: ot_hhea
+  - id: ot_maxp
+    type: check
+    check: ot_maxp
+  - id: ot_os2
+    type: check
+    check: ot_os2
+  - id: ot_name
+    type: check
+    check: ot_name
+  - id: ot_post
+    type: check
+    check: ot_post
+  - id: ot_kern
+    type: check
+    check: ot_kern
+  - id: ot_cff
+    type: check
+    check: ot_cff
+  - id: ot_glyf
+    type: check
+    check: ot_glyf
+  - id: ot_layout
+    type: check
+    check: ot_layout

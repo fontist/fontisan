@@ -1,0 +1,16 @@
+name: layout
+description: "Layout audit checks"
+loading_mode: full
+requirements:
+  - id: glyph_names
+    type: check
+    check: glyph_names
+  - id: cmap
+    type: check
+    check: cmap
+  - id: ot_layout
+    type: check
+    check: ot_layout
+  - id: naming_consistency
+    type: check
+    check: naming_consistency

@@ -294,6 +294,26 @@
           "total_glyphs": 0,
           "validation_issues": [
             {
+              "category": "num_glyphs",
+              "message": "Check num_glyphs failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
+              "category": "maxp_max_points",
+              "message": "Check maxp_max_points failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
+              "category": "maxp_max_contours",
+              "message": "Check maxp_max_contours failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
+              "category": "maxp_max_stack_elements",
+              "message": "Check maxp_max_stack_elements failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
               "category": "ots_compatibility",
               "message": "Check ots_compatibility failed to execute: EOFError: End of file reached",
               "severity": "fatal"
@@ -327,10 +347,10 @@
           ],
           "validation_summary": {
             "error_count": 0,
-            "fatal_count": 5,
+            "fatal_count": 9,
             "info_count": 1,
             "passed": false,
-            "total": 6,
+            "total": 10,
             "warning_count": 0
           },
           "version": "Version 1.000",

@@ -124,7 +124,9 @@ module Fontisan
       # @return [String] XML text
       def to_glif
         builder = Moxml::Builder.new(Moxml.new)
-        body = -> {
+        # One-arg lambda: moxml hands the builder to arity>0 blocks and
+        # instance_eval's zero-arity ones (losing the glyph's self).
+        body = ->(_builder) {
           emit_advance(builder)
           emit_unicodes(builder)
           emit_outline(builder)
@@ -381,14 +383,14 @@ module Fontisan
       def emit_outline(xml)
         return if @contours.empty? && @components.empty?
 
-        xml.outline do
+        xml.outline do |_builder|
           @contours.each { |c| emit_contour(xml, c) }
           @components.each { |comp| emit_component(xml, comp) }
         end
       end
 
       def emit_contour(xml, contour)
-        xml.contour do
+        xml.contour do |_builder|
           contour.points.each { |p| emit_point(xml, p) }
         end
       end
@@ -418,13 +420,13 @@ module Fontisan
       def emit_lib(xml)
         return if @lib.data.empty?
 
-        xml.lib do
+        xml.lib do |_builder|
           emit_dict(xml, @lib.data)
         end
       end
 
       def emit_dict(xml, hash)
-        xml.dict do
+        xml.dict do |_builder|
           hash.each do |k, v|
             xml.key(k.to_s)
             emit_value(xml, v)
@@ -439,7 +441,7 @@ module Fontisan
         when Float then xml.real(v.to_s)
         when true then xml.true_
         when false then xml.false_
-        when Array then xml.array { v.each { |i| emit_value(xml, i) } }
+        when Array then xml.array { |_builder| v.each { |i| emit_value(xml, i) } }
         when Hash then emit_dict(xml, v)
         else xml.string(v.to_s)
         end

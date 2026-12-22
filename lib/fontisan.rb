@@ -273,20 +273,24 @@ module Fontisan
 
   # Validate a font file using specified profile
   #
-  # Validates fonts against quality checks, structural integrity, and OpenType
-  # specification compliance using the new DSL-based validation framework.
+  # Runs the unified profile-driven validation (`Fontisan::Validation`;
+  # docs/validation-unification.md): the named profile's requirements
+  # (model requirements and audit checks) against the loaded font.
   #
   # @param path [String] Path to font file
   # @param profile [Symbol, String] Validation profile (default: :default)
-  #   Available profiles:
+  #   Profiles are the YAML profiles in `lib/fontisan/validation/profiles/`;
+  #   the named entry points are:
   #   - :indexability - Fast validation for font discovery
   #   - :usability - Basic usability for installation
-  #   - :production - Comprehensive quality checks (default)
+  #   - :production - Comprehensive quality checks
   #   - :web - Web embedding and optimization
   #   - :spec_compliance - Full OpenType spec compliance
-  #   - :default - Alias for production profile
+  #   - :fontspector - The Fontspector universal checks
+  #   - :default - Basic model requirements + the default audit checks
   # @param options [Hash] Additional validation options
   # @return [Models::ValidationReport] Validation report with issues and status
+  # @raise [ArgumentError] for an unknown profile
   #
   # @example Validate with default profile
   #   report = Fontisan.validate("font.ttf")
@@ -300,32 +304,9 @@ module Fontisan
   #   report = Fontisan.validate("font.ttf", profile: :production)
   #   puts report.to_yaml
   def self.validate(path, profile: :default, options: {})
-    # Get profile configuration
-    profile_config = Validators::ProfileLoader.profile_info(profile)
-    raise ArgumentError, "Unknown profile: #{profile}" unless profile_config
-
-    # Load font with appropriate mode
-    mode = profile_config[:loading_mode].to_sym
+    resolved = Validation::Runner.profile(profile)
+    mode = (resolved.loading_mode || "full").to_sym
     font = FontLoader.load(path, mode: mode)
-
-    # Load validator for profile
-    validator = Validators::ProfileLoader.load(profile)
-
-    # Run validation
-    validator.validate(font)
-  end
-
-  class << self
-    # Get loading mode for validation profile
-    #
-    # Temporarily disabled - will be reimplemented with new DSL framework
-    #
-    # @param profile [Symbol] Validation profile
-    # @return [Symbol] Loading mode (:metadata or :full)
-    # def profile_loading_mode(profile)
-    #   Validation::Profile.load(profile).loading_mode.to_sym
-    # rescue
-    #   :full
-    # end
+    Validation::Runner.report(font, profile: profile, font_path: path)
   end
 end

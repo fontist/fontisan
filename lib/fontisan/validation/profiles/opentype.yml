@@ -1,0 +1,33 @@
+name: opentype
+description: "OpenType specification compliance checks (legacy OpenTypeValidator)"
+import: [font_book]
+loading_mode: full
+requirements:
+  - id: maxp_zones
+    type: field_range
+    table: maxp
+    field: max_zones
+    min: 1
+    max: 2
+    severity: error
+  - id: glyf_accessible
+    type: glyf_accessible
+    severity: error
+  - id: glyf_no_clipping
+    type: glyf_no_clipping
+    severity: warning
+  - id: glyf_valid_contours
+    type: glyf_valid_contours
+    severity: error
+  - id: cmap_unicode_mapping
+    type: cmap_unicode_mapping
+    severity: error
+  - id: cmap_bmp_coverage
+    type: cmap_bmp_coverage
+    severity: warning
+  - id: cmap_format4
+    type: cmap_format4
+    severity: error
+  - id: cmap_glyph_indices
+    type: cmap_glyph_indices
+    severity: error
