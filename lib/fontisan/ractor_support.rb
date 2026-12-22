@@ -234,13 +234,12 @@ module BinData
   module DSLMixin
     alias __fontisan_original_method_missing method_missing
 
-    # rubocop:disable Style/MissingRespondToMissing
+    # rubocop:disable-next Style/MissingRespondToMissing
     def method_missing(...)
       result = __fontisan_original_method_missing(...)
       fontisan_dsl_snapshot!
       result
     end
-    # rubocop:enable Style/MissingRespondToMissing
 
     # Refresh the shareable snapshot of this class's DSL state (main Ractor
     # only; class definitions run there, including under autoload).
