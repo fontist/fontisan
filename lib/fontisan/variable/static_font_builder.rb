@@ -69,12 +69,12 @@ options = {})
 
       # Per-tag table update dispatch. Each entry maps a tag to
       # [method_name, context_key] for looking up the right args.
-      TABLE_UPDATERS = {
-        "hmtx" => %i[update_hmtx_table varied_metrics],
-        "hhea" => %i[update_hhea_table font_metrics],
-        "OS/2" => %i[update_os2_table font_metrics],
-        "head" => %i[update_head_table options],
-      }.freeze
+      TABLE_UPDATERS = Fontisan::RactorSupport.shareable({
+                                                           "hmtx" => %i[update_hmtx_table varied_metrics],
+                                                           "hhea" => %i[update_hhea_table font_metrics],
+                                                           "OS/2" => %i[update_os2_table font_metrics],
+                                                           "head" => %i[update_head_table options],
+                                                         })
 
       private
 

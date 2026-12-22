@@ -36,22 +36,22 @@ module Fontisan
       # Maximum quality level
       MAX_QUALITY = 11
 
-      # Whether the `brotli` gem loads here. Memoised; never raises.
+      # Whether the `brotli` gem loads here. Computed once at load (a constant
+      # is readable from Ractors; a class ivar memo is not) and never raises.
+      AVAILABLE = begin
+        require "brotli"
+        true
+      rescue LoadError
+        false
+      end
+
       def self.available?
-        return @available if defined?(@available)
-
-        @available = begin
-          require "brotli"
-          true
-        rescue LoadError
-          false
-        end
+        AVAILABLE
       end
 
-      # Forget the memoised probe (specs).
-      def self.reset!
-        remove_instance_variable(:@available) if defined?(@available)
-      end
+      # Kept for callers that reset the probe between specs (the probe is a
+      # constant now, so there is nothing to clear).
+      def self.reset!; end
 
       # The ::Brotli module, or {Unavailable} with a clear message.
       def self.library

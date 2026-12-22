@@ -126,20 +126,32 @@ module Fontisan
 
         private
 
-        # Load profiles from YAML configuration file
+        # Load profiles from YAML configuration file. Kept shareable for
+        # Ractors (like the validation profile registry).
         #
         # @return [Hash] Hash of profile configurations
         def load_profiles
-          @load_profiles ||= begin
-            config_path = File.join(__dir__, "../config/subset_profiles.yml")
-            YAML.load_file(config_path)
-          rescue Errno::ENOENT
-            raise Fontisan::Error,
-                  "Profile configuration file not found: #{config_path}"
-          rescue Psych::SyntaxError => e
-            raise Fontisan::Error,
-                  "Invalid YAML in profile configuration: #{e.message}"
+          cached = @load_profiles
+          return cached if cached
+
+          if RactorSupport.non_main_ractor?
+            return RactorSupport.local(:subset_profiles) ||
+                RactorSupport.local_set(:subset_profiles,
+                                        RactorSupport.shareable(build_profiles))
           end
+
+          @load_profiles = RactorSupport.shareable(build_profiles)
+        end
+
+        def build_profiles
+          config_path = File.join(__dir__, "../config/subset_profiles.yml")
+          YAML.load_file(config_path)
+        rescue Errno::ENOENT
+          raise Fontisan::Error,
+                "Profile configuration file not found: #{config_path}"
+        rescue Psych::SyntaxError => e
+          raise Fontisan::Error,
+                "Invalid YAML in profile configuration: #{e.message}"
         end
 
         # Clear cached profiles (useful for testing)

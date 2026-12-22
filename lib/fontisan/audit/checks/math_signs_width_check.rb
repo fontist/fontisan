@@ -10,10 +10,11 @@ module Fontisan
       #
       # Port of Fontspector's `math_signs_width` check.
       class MathSignsWidthCheck < Check
-        CONFIG_PATH = File.expand_path("../../config/math_signs_width.yml", __dir__)
+        CONFIG_PATH = File.expand_path("../../config/math_signs_width.yml", __dir__).freeze
+        CODEPOINTS = YAML.load_file(CONFIG_PATH)["codepoints"].freeze
 
         def self.codepoints
-          @codepoints ||= YAML.load_file(CONFIG_PATH)["codepoints"].freeze
+          CODEPOINTS
         end
 
         def self.call(font)

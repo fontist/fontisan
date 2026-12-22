@@ -237,153 +237,153 @@ module Fontisan
     end
 
     # Default opening options per conversion pair
-    OPENING_DEFAULTS = {
-      ttf: {
-        ttf: { decompose_composites: false, convert_curves: false,
-               store_custom_tables: true },
-        otf: { convert_curves: true, scale_to_1000: true,
-               autohint: true, decompose_composites: false },
-        type1: { convert_curves: true, scale_to_1000: true,
-                 autohint: true, decompose_composites: false },
-      },
-      otf: {
-        ttf: { convert_curves: true, decompose_composites: false,
-               interpret_ot: true },
-        otf: { decompose_composites: false, store_custom_tables: true },
-        type1: { decompose_composites: false },
-      },
-      type1: {
-        ttf: { decompose_composites: false, generate_unicode: true,
-               read_all_records: true },
-        otf: { decompose_composites: false, generate_unicode: true,
-               read_all_records: true },
-      },
-    }.freeze
+    OPENING_DEFAULTS = Fontisan::RactorSupport.shareable({
+                                                           ttf: {
+                                                             ttf: { decompose_composites: false, convert_curves: false,
+                                                                    store_custom_tables: true },
+                                                             otf: { convert_curves: true, scale_to_1000: true,
+                                                                    autohint: true, decompose_composites: false },
+                                                             type1: { convert_curves: true, scale_to_1000: true,
+                                                                      autohint: true, decompose_composites: false },
+                                                           },
+                                                           otf: {
+                                                             ttf: { convert_curves: true, decompose_composites: false,
+                                                                    interpret_ot: true },
+                                                             otf: { decompose_composites: false, store_custom_tables: true },
+                                                             type1: { decompose_composites: false },
+                                                           },
+                                                           type1: {
+                                                             ttf: { decompose_composites: false, generate_unicode: true,
+                                                                    read_all_records: true },
+                                                             otf: { decompose_composites: false, generate_unicode: true,
+                                                                    read_all_records: true },
+                                                           },
+                                                         })
 
     # Default generating options per conversion pair
-    GENERATING_DEFAULTS = {
-      ttf: {
-        ttf: { hinting_mode: "preserve", write_custom_tables: true,
-               optimize_tables: true },
-        otf: { hinting_mode: "auto", decompose_on_output: false,
-               write_custom_tables: true },
-        type1: { write_pfm: true, write_afm: true, write_inf: true,
-                 select_encoding_automatically: true, hinting_mode: "auto" },
-      },
-      otf: {
-        ttf: { hinting_mode: "auto", decompose_on_output: false,
-               write_custom_tables: true },
-        otf: { hinting_mode: "preserve", decompose_on_output: false,
-               write_custom_tables: true, optimize_tables: true },
-        type1: { write_pfm: true, write_afm: true, write_inf: true,
-                 select_encoding_automatically: true, hinting_mode: "preserve",
-                 decompose_on_output: false },
-      },
-      type1: {
-        ttf: { hinting_mode: "auto", decompose_on_output: true },
-        otf: { hinting_mode: "preserve", decompose_on_output: true },
-        type1: { write_pfm: true, write_afm: true, write_inf: true,
-                 select_encoding_automatically: true },
-      },
-    }.freeze
+    GENERATING_DEFAULTS = Fontisan::RactorSupport.shareable({
+                                                              ttf: {
+                                                                ttf: { hinting_mode: "preserve", write_custom_tables: true,
+                                                                       optimize_tables: true },
+                                                                otf: { hinting_mode: "auto", decompose_on_output: false,
+                                                                       write_custom_tables: true },
+                                                                type1: { write_pfm: true, write_afm: true, write_inf: true,
+                                                                         select_encoding_automatically: true, hinting_mode: "auto" },
+                                                              },
+                                                              otf: {
+                                                                ttf: { hinting_mode: "auto", decompose_on_output: false,
+                                                                       write_custom_tables: true },
+                                                                otf: { hinting_mode: "preserve", decompose_on_output: false,
+                                                                       write_custom_tables: true, optimize_tables: true },
+                                                                type1: { write_pfm: true, write_afm: true, write_inf: true,
+                                                                         select_encoding_automatically: true, hinting_mode: "preserve",
+                                                                         decompose_on_output: false },
+                                                              },
+                                                              type1: {
+                                                                ttf: { hinting_mode: "auto", decompose_on_output: true },
+                                                                otf: { hinting_mode: "preserve", decompose_on_output: true },
+                                                                type1: { write_pfm: true, write_afm: true, write_inf: true,
+                                                                         select_encoding_automatically: true },
+                                                              },
+                                                            })
 
     # Recommended options from TypeTool 3 manual
     # Based on "Options for Converting Fonts" table (lines 6735-6803)
-    RECOMMENDED_OPTIONS = {
-      ttf: {
-        ttf: {
-          opening: { convert_curves: false, scale_to_1000: false,
-                     decompose_composites: false, autohint: false,
-                     store_custom_tables: true, store_native_hinting: true },
-          generating: { hinting_mode: "full", write_custom_tables: true },
-        },
-        otf: {
-          opening: { convert_curves: true, scale_to_1000: true,
-                     autohint: true, decompose_composites: false,
-                     store_custom_tables: true },
-          generating: { hinting_mode: "auto", decompose_on_output: true },
-        },
-        type1: {
-          opening: { convert_curves: true, scale_to_1000: true,
-                     autohint: true, decompose_composites: false,
-                     store_custom_tables: false },
-          generating: { write_pfm: true, write_afm: true, write_inf: true,
-                        select_encoding_automatically: true },
-        },
-      },
-      otf: {
-        ttf: {
-          opening: { decompose_composites: false, read_all_records: true,
-                     interpret_ot: true, store_custom_tables: true,
-                     store_native_hinting: false },
-          generating: { hinting_mode: "full", reencode_first_256: false },
-        },
-        otf: {
-          opening: { decompose_composites: false, store_custom_tables: true },
-          generating: { hinting_mode: "none", decompose_on_output: false,
-                        write_custom_tables: true },
-        },
-        type1: {
-          opening: { decompose_composites: false },
-          generating: { write_pfm: true, write_afm: true, write_inf: true,
-                        select_encoding_automatically: true,
-                        hinting_mode: "none" },
-        },
-      },
-      type1: {
-        ttf: {
-          opening: { decompose_composites: false, generate_unicode: true },
-          generating: { hinting_mode: "full" },
-        },
-        otf: {
-          opening: { decompose_composites: false, generate_unicode: true },
-          generating: { hinting_mode: "none", decompose_on_output: true },
-        },
-        type1: {
-          opening: { decompose_composites: false, generate_unicode: true },
-          generating: { write_pfm: true, write_afm: true, write_inf: true,
-                        select_encoding_automatically: true },
-        },
-      },
-    }.freeze
+    RECOMMENDED_OPTIONS = Fontisan::RactorSupport.shareable({
+                                                              ttf: {
+                                                                ttf: {
+                                                                  opening: { convert_curves: false, scale_to_1000: false,
+                                                                             decompose_composites: false, autohint: false,
+                                                                             store_custom_tables: true, store_native_hinting: true },
+                                                                  generating: { hinting_mode: "full", write_custom_tables: true },
+                                                                },
+                                                                otf: {
+                                                                  opening: { convert_curves: true, scale_to_1000: true,
+                                                                             autohint: true, decompose_composites: false,
+                                                                             store_custom_tables: true },
+                                                                  generating: { hinting_mode: "auto", decompose_on_output: true },
+                                                                },
+                                                                type1: {
+                                                                  opening: { convert_curves: true, scale_to_1000: true,
+                                                                             autohint: true, decompose_composites: false,
+                                                                             store_custom_tables: false },
+                                                                  generating: { write_pfm: true, write_afm: true, write_inf: true,
+                                                                                select_encoding_automatically: true },
+                                                                },
+                                                              },
+                                                              otf: {
+                                                                ttf: {
+                                                                  opening: { decompose_composites: false, read_all_records: true,
+                                                                             interpret_ot: true, store_custom_tables: true,
+                                                                             store_native_hinting: false },
+                                                                  generating: { hinting_mode: "full", reencode_first_256: false },
+                                                                },
+                                                                otf: {
+                                                                  opening: { decompose_composites: false, store_custom_tables: true },
+                                                                  generating: { hinting_mode: "none", decompose_on_output: false,
+                                                                                write_custom_tables: true },
+                                                                },
+                                                                type1: {
+                                                                  opening: { decompose_composites: false },
+                                                                  generating: { write_pfm: true, write_afm: true, write_inf: true,
+                                                                                select_encoding_automatically: true,
+                                                                                hinting_mode: "none" },
+                                                                },
+                                                              },
+                                                              type1: {
+                                                                ttf: {
+                                                                  opening: { decompose_composites: false, generate_unicode: true },
+                                                                  generating: { hinting_mode: "full" },
+                                                                },
+                                                                otf: {
+                                                                  opening: { decompose_composites: false, generate_unicode: true },
+                                                                  generating: { hinting_mode: "none", decompose_on_output: true },
+                                                                },
+                                                                type1: {
+                                                                  opening: { decompose_composites: false, generate_unicode: true },
+                                                                  generating: { write_pfm: true, write_afm: true, write_inf: true,
+                                                                                select_encoding_automatically: true },
+                                                                },
+                                                              },
+                                                            })
 
     # Named presets for common conversion scenarios
-    PRESETS = {
-      type1_to_modern: {
-        from: :type1,
-        to: :otf,
-        opening: { generate_unicode: true, decompose_composites: false },
-        generating: { hinting_mode: "preserve", decompose_on_output: true },
-      },
-      modern_to_type1: {
-        from: :otf,
-        to: :type1,
-        opening: { convert_curves: true, scale_to_1000: true,
-                   autohint: true, decompose_composites: false,
-                   store_custom_tables: false },
-        generating: { write_pfm: true, write_afm: true, write_inf: true,
-                      select_encoding_automatically: true, hinting_mode: "preserve" },
-      },
-      web_optimized: {
-        from: :otf,
-        to: :woff2,
-        opening: {},
-        generating: { brotli_quality: 11, transform_tables: true,
-                      optimize_tables: true, preserve_metadata: true },
-      },
-      legacy_web: {
-        from: :otf,
-        to: :woff,
-        opening: {},
-        generating: { zlib_level: 9, optimize_tables: true,
-                      preserve_metadata: true },
-      },
-      archive_to_modern: {
-        from: :ttc,
-        to: :otf,
-        opening: { convert_curves: true, decompose_composites: false },
-        generating: { target_format: "otf", hinting_mode: "preserve" },
-      },
-    }.freeze
+    PRESETS = Fontisan::RactorSupport.shareable({
+                                                  type1_to_modern: {
+                                                    from: :type1,
+                                                    to: :otf,
+                                                    opening: { generate_unicode: true, decompose_composites: false },
+                                                    generating: { hinting_mode: "preserve", decompose_on_output: true },
+                                                  },
+                                                  modern_to_type1: {
+                                                    from: :otf,
+                                                    to: :type1,
+                                                    opening: { convert_curves: true, scale_to_1000: true,
+                                                               autohint: true, decompose_composites: false,
+                                                               store_custom_tables: false },
+                                                    generating: { write_pfm: true, write_afm: true, write_inf: true,
+                                                                  select_encoding_automatically: true, hinting_mode: "preserve" },
+                                                  },
+                                                  web_optimized: {
+                                                    from: :otf,
+                                                    to: :woff2,
+                                                    opening: {},
+                                                    generating: { brotli_quality: 11, transform_tables: true,
+                                                                  optimize_tables: true, preserve_metadata: true },
+                                                  },
+                                                  legacy_web: {
+                                                    from: :otf,
+                                                    to: :woff,
+                                                    opening: {},
+                                                    generating: { zlib_level: 9, optimize_tables: true,
+                                                                  preserve_metadata: true },
+                                                  },
+                                                  archive_to_modern: {
+                                                    from: :ttc,
+                                                    to: :otf,
+                                                    opening: { convert_curves: true, decompose_composites: false },
+                                                    generating: { target_format: "otf", hinting_mode: "preserve" },
+                                                  },
+                                                })
   end
 end

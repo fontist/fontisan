@@ -251,7 +251,7 @@ module Fontisan
       end
 
       # seac opcode
-      SEAC_OPCODE = "\x0C\x06".b
+      SEAC_OPCODE = "\x0C\x06".b.freeze
 
       # Build standard encoding map
       #

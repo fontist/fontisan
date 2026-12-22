@@ -12,7 +12,7 @@ module Fontisan
       class NameRepeatingCharactersCheck < Check
         FAIL_CHARS = [" "].freeze
         WARN_CHARS = ["-"].freeze
-        PASS_CHARS = ("a".."z").to_a + ("A".."Z").to_a + ("0".."9").to_a
+        PASS_CHARS = Fontisan::RactorSupport.shareable(("a".."z").to_a + ("A".."Z").to_a + ("0".."9").to_a)
 
         def self.call(font)
           return [] unless font.has_table?("name")

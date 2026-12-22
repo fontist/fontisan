@@ -192,12 +192,31 @@ module Fontisan
 
     # The post table digest of a read face ({.read} `post`).
     class PostData < Value
-      %w[version_raw italic_angle_raw underline_position underline_thickness
-         is_fixed_pitch min_mem_type42 max_mem_type42 min_mem_type1
-         max_mem_type1 glyph_name_count glyph_names_sha256
-         glyph_names_error].each do |field|
-        define_method(field) { data[field] }
-      end
+      # Explicit readers (not define_method): methods defined with a Proc are
+      # not callable from a non-main Ractor unless the Proc is shareable.
+      def version_raw = data["version_raw"]
+
+      def italic_angle_raw = data["italic_angle_raw"]
+
+      def underline_position = data["underline_position"]
+
+      def underline_thickness = data["underline_thickness"]
+
+      def is_fixed_pitch = data["is_fixed_pitch"] # rubocop:disable Naming/PredicatePrefix
+
+      def min_mem_type42 = data["min_mem_type42"]
+
+      def max_mem_type42 = data["max_mem_type42"]
+
+      def min_mem_type1 = data["min_mem_type1"]
+
+      def max_mem_type1 = data["max_mem_type1"]
+
+      def glyph_name_count = data["glyph_name_count"]
+
+      def glyph_names_sha256 = data["glyph_names_sha256"]
+
+      def glyph_names_error = data["glyph_names_error"]
     end
 
     # One layout table (GSUB or GPOS) of a read face ({.read} `layout`).
@@ -225,9 +244,15 @@ module Fontisan
 
     # The per-table variation digests of a read face ({.read} `variation`).
     class VariationData < Value
-      %w[gvar HVAR VVAR MVAR STAT].each do |field|
-        define_method(field.downcase) { data[field] }
-      end
+      def gvar = data["gvar"]
+
+      def hvar = data["HVAR"]
+
+      def vvar = data["VVAR"]
+
+      def mvar = data["MVAR"]
+
+      def stat = data["STAT"]
     end
 
     # One face of {.read}.
@@ -513,10 +538,17 @@ module Fontisan
 
     # fontist's six names of a scan row.
     class ScanNames < Value
-      %w[family_name full_name subfamily_name preferred_family
-         preferred_subfamily postscript_name].each do |field|
-        define_method(field) { data[field] }
-      end
+      def family_name = data["family_name"]
+
+      def full_name = data["full_name"]
+
+      def subfamily_name = data["subfamily_name"]
+
+      def preferred_family = data["preferred_family"]
+
+      def preferred_subfamily = data["preferred_subfamily"]
+
+      def postscript_name = data["postscript_name"]
     end
 
     # One variable instance of a scan row ({.scan} `variable_instances`).

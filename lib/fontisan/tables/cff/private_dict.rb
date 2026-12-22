@@ -41,41 +41,41 @@ module Fontisan
         # Private DICT specific operators
         #
         # These extend the common operators defined in the base Dict class
-        PRIVATE_DICT_OPERATORS = {
-          6 => :blue_values,
-          7 => :other_blues,
-          8 => :family_blues,
-          9 => :family_other_blues,
-          [12, 9] => :blue_scale,
-          [12, 10] => :blue_shift,
-          [12, 11] => :blue_fuzz,
-          10 => :std_hw,
-          11 => :std_vw,
-          [12, 12] => :stem_snap_h,
-          [12, 13] => :stem_snap_v,
-          [12, 14] => :force_bold,
-          [12, 17] => :language_group,
-          [12, 18] => :expansion_factor,
-          [12, 19] => :initial_random_seed,
-          19 => :subrs,
-          20 => :default_width_x,
-          21 => :nominal_width_x,
-        }.freeze
+        PRIVATE_DICT_OPERATORS = Fontisan::RactorSupport.shareable({
+                                                                     6 => :blue_values,
+                                                                     7 => :other_blues,
+                                                                     8 => :family_blues,
+                                                                     9 => :family_other_blues,
+                                                                     [12, 9] => :blue_scale,
+                                                                     [12, 10] => :blue_shift,
+                                                                     [12, 11] => :blue_fuzz,
+                                                                     10 => :std_hw,
+                                                                     11 => :std_vw,
+                                                                     [12, 12] => :stem_snap_h,
+                                                                     [12, 13] => :stem_snap_v,
+                                                                     [12, 14] => :force_bold,
+                                                                     [12, 17] => :language_group,
+                                                                     [12, 18] => :expansion_factor,
+                                                                     [12, 19] => :initial_random_seed,
+                                                                     19 => :subrs,
+                                                                     20 => :default_width_x,
+                                                                     21 => :nominal_width_x,
+                                                                   })
 
         # Default values for Private DICT operators
         #
         # These are used when an operator is not present in the DICT
-        DEFAULTS = {
-          blue_scale: 0.039625,
-          blue_shift: 7,
-          blue_fuzz: 1,
-          force_bold: false,
-          language_group: 0,
-          expansion_factor: 0.06,
-          initial_random_seed: 0,
-          default_width_x: 0,
-          nominal_width_x: 0,
-        }.freeze
+        DEFAULTS = Fontisan::RactorSupport.shareable({
+                                                       blue_scale: 0.039625,
+                                                       blue_shift: 7,
+                                                       blue_fuzz: 1,
+                                                       force_bold: false,
+                                                       language_group: 0,
+                                                       expansion_factor: 0.06,
+                                                       initial_random_seed: 0,
+                                                       default_width_x: 0,
+                                                       nominal_width_x: 0,
+                                                     })
 
         # Get a value with default fallback
         #

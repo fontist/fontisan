@@ -24,10 +24,10 @@ module Fontisan
       class Cff2CharStringBuilder < CharStringBuilder
         # CFF2 replaces hmoveto(22) with vsindex(22). The :hmoveto key
         # is omitted entirely so attempts to emit it raise naturally.
-        OPERATORS_CFF2 = OPERATORS.except(:hmoveto).merge(
-          vsindex: 22,
-          blend: 23,
-        )
+        OPERATORS_CFF2 = Fontisan::RactorSupport.shareable(OPERATORS.except(:hmoveto).merge(
+                                                             vsindex: 22,
+                                                             blend: 23,
+                                                           ))
 
         # Tracks per-master current position during variable encoding.
         MasterState = Struct.new(:current_x, :current_y, keyword_init: true)

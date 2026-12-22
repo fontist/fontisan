@@ -10,7 +10,7 @@ module Fontisan
       # Port of Fontspector's `name/char_restrictions` check.
       class NameCharRestrictionsCheck < Check
         VARIATIONS_POSTSCRIPT_NAME_PREFIX = 25
-        BAD_CHARS = "[]{}()<>/%".chars.freeze
+        BAD_CHARS = Fontisan::RactorSupport.shareable("[]{}()<>/%".chars)
 
         def self.call(font)
           return [] unless font.has_table?("name")

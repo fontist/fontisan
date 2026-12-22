@@ -33,43 +33,43 @@ module Fontisan
         # Top DICT specific operators
         #
         # These extend the common operators defined in the base Dict class
-        TOP_DICT_OPERATORS = {
-          5 => :font_bbox,
-          13 => :unique_id,
-          14 => :xuid,
-          15 => :charset,
-          16 => :encoding,
-          17 => :charstrings,
-          18 => :private,
-          [12, 30] => :ros,
-          [12, 31] => :cid_font_version,
-          [12, 32] => :cid_font_revision,
-          [12, 33] => :cid_font_type,
-          [12, 34] => :cid_count,
-          [12, 35] => :uid_base,
-          [12, 36] => :fd_array,
-          [12, 37] => :fd_select,
-          [12, 38] => :font_name,
-        }.freeze
+        TOP_DICT_OPERATORS = Fontisan::RactorSupport.shareable({
+                                                                 5 => :font_bbox,
+                                                                 13 => :unique_id,
+                                                                 14 => :xuid,
+                                                                 15 => :charset,
+                                                                 16 => :encoding,
+                                                                 17 => :charstrings,
+                                                                 18 => :private,
+                                                                 [12, 30] => :ros,
+                                                                 [12, 31] => :cid_font_version,
+                                                                 [12, 32] => :cid_font_revision,
+                                                                 [12, 33] => :cid_font_type,
+                                                                 [12, 34] => :cid_count,
+                                                                 [12, 35] => :uid_base,
+                                                                 [12, 36] => :fd_array,
+                                                                 [12, 37] => :fd_select,
+                                                                 [12, 38] => :font_name,
+                                                               })
 
         # Default values for Top DICT operators
         #
         # These are used when an operator is not present in the DICT
-        DEFAULTS = {
-          is_fixed_pitch: false,
-          italic_angle: 0,
-          underline_position: -100,
-          underline_thickness: 50,
-          paint_type: 0,
-          charstring_type: 2,
-          font_matrix: [0.001, 0, 0, 0.001, 0, 0],
-          unique_id: nil,
-          font_bbox: [0, 0, 0, 0],
-          stroke_width: 0,
-          charset: 0,       # Offset 0 = ISOAdobe charset
-          encoding: 0,      # Offset 0 = Standard encoding
-          cid_count: 8720,
-        }.freeze
+        DEFAULTS = Fontisan::RactorSupport.shareable({
+                                                       is_fixed_pitch: false,
+                                                       italic_angle: 0,
+                                                       underline_position: -100,
+                                                       underline_thickness: 50,
+                                                       paint_type: 0,
+                                                       charstring_type: 2,
+                                                       font_matrix: [0.001, 0, 0, 0.001, 0, 0],
+                                                       unique_id: nil,
+                                                       font_bbox: [0, 0, 0, 0],
+                                                       stroke_width: 0,
+                                                       charset: 0,       # Offset 0 = ISOAdobe charset
+                                                       encoding: 0,      # Offset 0 = Standard encoding
+                                                       cid_count: 8720,
+                                                     })
 
         # Get a value with default fallback
         #

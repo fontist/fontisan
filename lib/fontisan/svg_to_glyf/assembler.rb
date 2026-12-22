@@ -19,7 +19,7 @@ module Fontisan
     # composes the normalizer with the group transform and runs the
     # pipeline once per path.
     class Assembler
-      DEFAULT_VIEWBOX = Ufo::Bounds.new(min_x: 0, min_y: 0, max_x: DEFAULT_UPM, max_y: DEFAULT_UPM)
+      DEFAULT_VIEWBOX = Fontisan::RactorSupport.shareable(Ufo::Bounds.new(min_x: 0, min_y: 0, max_x: DEFAULT_UPM, max_y: DEFAULT_UPM))
 
       attr_reader :upm
 

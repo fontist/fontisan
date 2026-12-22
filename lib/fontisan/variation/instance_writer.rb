@@ -255,14 +255,14 @@ module Fontisan
 
       # Per-tag table parser dispatch. Each entry maps tag → [class, init_mode].
       # :parse means call obj.parse(data); :data= means call obj.data = data.
-      TABLE_PARSERS = {
-        "head" => [Tables::Head, :parse],
-        "maxp" => [Tables::Maxp, :parse],
-        "loca" => [Tables::Loca, :data_assign],
-        "glyf" => [Tables::Glyf, :data_assign],
-        "CFF " => [Tables::Cff, :parse],
-        "CFF2" => [Tables::Cff2, :parse],
-      }.freeze
+      TABLE_PARSERS = Fontisan::RactorSupport.shareable({
+                                                          "head" => [Tables::Head, :parse],
+                                                          "maxp" => [Tables::Maxp, :parse],
+                                                          "loca" => [Tables::Loca, :data_assign],
+                                                          "glyf" => [Tables::Glyf, :data_assign],
+                                                          "CFF " => [Tables::Cff, :parse],
+                                                          "CFF2" => [Tables::Cff2, :parse],
+                                                        })
 
       def parse_table(tag, data)
         entry = TABLE_PARSERS[tag]
