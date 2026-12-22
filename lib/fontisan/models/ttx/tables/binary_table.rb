@@ -20,8 +20,10 @@ module Fontisan
           def to_xml(options = {})
             builder = Moxml::Builder.new(Moxml.new)
             table_tag = tag
-            body = -> {
-              builder.create_tag(table_tag, block: -> {
+            # One-arg lambdas: moxml hands the builder to arity>0 blocks
+            # and instance_eval's zero-arity ones (losing lexical self).
+            body = ->(_builder) {
+              builder.create_tag(table_tag, block: ->(_node) {
                 builder.create_tag(
                   "hexdata",
                   text_content: "\n    #{format_hexdata(hexdata)}\n  ",

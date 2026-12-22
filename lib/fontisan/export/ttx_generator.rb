@@ -40,17 +40,19 @@ module Fontisan
       def generate(options = {})
         table_list = options[:tables] || :all
 
-        # The ttFont body lambda is created here (method context) so
-        # its self stays this generator: moxml's #build block is
-        # instance_eval'd against the builder, which would turn bare
-        # helper calls into tag names. The zero-indent context keeps
-        # the builder markup flat so the pretty reparse in
-        # format_output owns all indentation (reindenting
-        # already-indented mixed content glues sibling tags together).
+        # The ttFont body lambda is created here (method context) so its
+        # self stays this generator: moxml instance_eval's its #build
+        # block against the builder, which would turn bare helper calls
+        # into tag names. One-arg on purpose: moxml hands the builder to
+        # arity>0 blocks and instance_eval's zero-arity ones (losing the
+        # generator's self). The zero-indent context keeps the builder
+        # markup flat so the pretty reparse in format_output owns all
+        # indentation (reindenting already-indented mixed content glues
+        # sibling tags together).
         context = Moxml.new { |config| config.default_indent = 0 }
         builder = Moxml::Builder.new(context)
         sfnt_version = format_sfnt_version(to_int(@font.header.sfnt_version))
-        root_body = -> {
+        root_body = ->(_builder) {
           generate_glyph_order(builder)
 
           tables_to_generate = select_tables(table_list)
@@ -86,7 +88,7 @@ module Fontisan
       # @param xml [Moxml::Builder] XML builder
       # @return [void]
       def generate_glyph_order(xml)
-        xml.GlyphOrder do
+        xml.GlyphOrder do |_builder|
           xml.comment(" The 'id' attribute is only for humans; it is ignored when parsed. ")
           glyph_count.times do |glyph_id|
             glyph_name = get_glyph_name(glyph_id)
@@ -156,7 +158,7 @@ module Fontisan
       # @param table [Tables::Head] Head table
       # @return [void]
       def generate_head_table(xml, table)
-        xml.head do
+        xml.head do |_builder|
           xml.comment(" Most of this table will be recalculated by the compiler ")
           xml.tableVersion("value" => format_fixed(to_int(table.version)))
           xml.fontRevision("value" => format_fixed(to_int(table.font_revision)))
@@ -185,7 +187,7 @@ module Fontisan
       # @param table [Tables::Hhea] Hhea table
       # @return [void]
       def generate_hhea_table(xml, table)
-        xml.hhea do
+        xml.hhea do |_builder|
           xml.tableVersion("value" => format_hex(to_int(table.version)))
           xml.ascent("value" => to_int(table.ascent))
           xml.descent("value" => to_int(table.descent))
@@ -212,7 +214,7 @@ module Fontisan
       # @param table [Tables::Maxp] Maxp table
       # @return [void]
       def generate_maxp_table(xml, table)
-        xml.maxp do
+        xml.maxp do |_builder|
           xml.comment(" Most of this table will be recalculated by the compiler ")
           version = to_int(table.version)
           xml.tableVersion("value" => format_hex(version))
@@ -242,7 +244,7 @@ module Fontisan
       # @param table [Tables::Post] Post table
       # @return [void]
       def generate_post_table(xml, table)
-        xml.post do
+        xml.post do |_builder|
           xml.formatType("value" => format_fixed(to_int(table.format)))
           xml.italicAngle("value" => format_fixed(to_int(table.italic_angle)))
           xml.underlinePosition("value" => to_int(table.underline_position))
@@ -261,14 +263,14 @@ module Fontisan
       # @param table [Tables::Name] Name table
       # @return [void]
       def generate_name_table(xml, table)
-        xml.name do
+        xml.name do |_builder|
           table.name_records.each do |record|
             xml.namerecord(
               "nameID" => to_int(record.name_id),
               "platformID" => to_int(record.platform_id),
               "platEncID" => to_int(record.encoding_id),
               "langID" => format_hex(to_int(record.language_id), width: 3),
-            ) do
+            ) do |_builder|
               xml.text(record.string)
             end
           end
@@ -307,8 +309,8 @@ module Fontisan
       # @return [void]
       def generate_binary_table(xml, tag, table)
         binary_data = table.to_binary_s
-        xml.public_send(tag.to_sym) do
-          xml.hexdata do
+        xml.public_send(tag.to_sym) do |_builder|
+          xml.hexdata do |_builder|
             xml.text("\n    #{format_hex_data(binary_data)}\n  ")
           end
         end
@@ -323,8 +325,8 @@ module Fontisan
       def generate_binary_table_from_data(xml, tag, data)
         # Remove trailing space from tag for XML element name
         clean_tag = tag.strip
-        xml.public_send(clean_tag.to_sym) do
-          xml.hexdata do
+        xml.public_send(clean_tag.to_sym) do |_builder|
+          xml.hexdata do |_builder|
             xml.text("\n    #{format_hex_data(data)}\n  ")
           end
         end
@@ -345,7 +347,7 @@ module Fontisan
       # @param table [Object] Loca table
       # @return [void]
       def generate_loca_table(xml, _table)
-        xml.loca do
+        xml.loca do |_builder|
           xml.comment(" The 'loca' table will be calculated by the compiler ")
         end
       end
@@ -383,12 +385,12 @@ module Fontisan
       # @param table [Tables::Fvar] Fvar table
       # @return [void]
       def generate_fvar_table(xml, table)
-        xml.fvar do
+        xml.fvar do |_builder|
           xml.Version("major" => to_int(table.major_version),
                       "minor" => to_int(table.minor_version))
 
           table.axes.each do |axis|
-            xml.Axis do
+            xml.Axis do |_builder|
               xml.AxisTag axis.axis_tag
               # moxml builder text content must be a String (Nokogiri
               # stringified any value); .to_s keeps the same bytes.
