@@ -15,7 +15,9 @@ crate-type = ["cdylib"]
 # fontist/fontisan-rs; keep it equal to the rev in ext/fontisan_cdylib/Cargo.toml.
 fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "386cf7cd473720c0fd5a0eebebfc0721a4b50c09" }
 magnus = "=0.9.4"
-rb-sys = { version = "=0.9.130", default-features = false }
+# 0.9.127 is the version of the workspace-patched rb-sys git rev (abec4877),
+# which carries Ruby 4.1 support; crates.io's 0.9.130 predates it.
+rb-sys = { version = "=0.9.127", default-features = false }
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
