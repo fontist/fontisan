@@ -63,11 +63,70 @@ module Fontisan
     end
 
     # Prepended to Reference's singleton: one gate per Reference operation.
+    # Explicit method definitions (not define_method): a method defined from
+    # a Proc is not callable from a non-main Ractor unless the Proc is
+    # shareable. In a non-main Ractor the gate records the call in
+    # Ractor-local state and delegates to the Ruby tier (super) so the
+    # main-Ractor Engine state is never touched.
     module Gate
-      OPS.each do |operation|
-        define_method(operation) do |*args, **kwargs, &block|
-          Engine.dispatch(operation, args, kwargs, &block)
-        end
+      def read(*args, **kwargs, &)
+        return Engine.with_ractor_call(:read) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:read, args, kwargs, &)
+      end
+
+      def outline_hashes(*args, **kwargs, &)
+        return Engine.with_ractor_call(:outline_hashes) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:outline_hashes, args, kwargs, &)
+      end
+
+      def audit(*args, **kwargs, &)
+        return Engine.with_ractor_call(:audit) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:audit, args, kwargs, &)
+      end
+
+      def audit_dir(*args, **kwargs, &)
+        return Engine.with_ractor_call(:audit_dir) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:audit_dir, args, kwargs, &)
+      end
+
+      def scan(*args, **kwargs, &)
+        return Engine.with_ractor_call(:scan) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:scan, args, kwargs, &)
+      end
+
+      def convert(*args, **kwargs, &)
+        return Engine.with_ractor_call(:convert) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:convert, args, kwargs, &)
+      end
+
+      def extract(*args, **kwargs, &)
+        return Engine.with_ractor_call(:extract) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:extract, args, kwargs, &)
+      end
+
+      def instance(*args, **kwargs, &)
+        return Engine.with_ractor_call(:instance) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:instance, args, kwargs, &)
+      end
+
+      def glyph_ids(*args, **kwargs, &)
+        return Engine.with_ractor_call(:glyph_ids) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:glyph_ids, args, kwargs, &)
+      end
+
+      def subset(*args, **kwargs, &)
+        return Engine.with_ractor_call(:subset) { super } if Engine.ractor_isolated?
+
+        Engine.dispatch(:subset, args, kwargs, &)
       end
     end
 
@@ -91,6 +150,17 @@ module Fontisan
       # Current configuration from the environment; raises at setup for a
       # bad value or a strict forced tier that is not available.
       def setup!
+        if ractor_isolated?
+          config = config_from_env
+          if config.strict && forced?(config.selection)
+            raise TierUnavailable,
+                  "FONTISAN_ENGINE=#{config.selection} with " \
+                  "FONTISAN_ENGINE_STRICT=1 but a non-main Ractor runs the " \
+                  "Ruby tier only"
+          end
+          return config
+        end
+
         # The gates are installed when Reference loads (autoload); a fresh
         # process, e.g. the CLI, reaches the engine before anything touched it.
         Fontisan::Reference unless @tiers
@@ -109,6 +179,10 @@ module Fontisan
       # Tier (Symbol) that serves +operation+ for +path+ under the current config.
       def resolve(operation, path = nil, options = nil)
         config = setup!
+        if ractor_isolated?
+          require_woff2_support!(operation, path, options) if woff2_operation?(path, options)
+          return :ruby
+        end
         tier = candidates(config).find do |name|
           available?(name) && supports?(name, operation, path, options)
         end || :ruby
@@ -118,14 +192,39 @@ module Fontisan
 
       # Tier that served the last call of +operation+ in this process; nil if none.
       def served_by(operation)
+        return ractor_state[:served][operation.to_sym] if ractor_isolated?
+
         @mutex.synchronize { @served[operation.to_sym] }
       end
 
       # { tier => { operation => calls } } since the last {reset!}.
       def counters
+        if ractor_isolated?
+          return ractor_state[:counters].transform_values(&:dup)
+        end
+
         @mutex.synchronize do
           (@counters || {}).transform_values(&:dup)
         end
+      end
+
+      # Whether the caller runs in a non-main Ractor (the Ruby tier only).
+      def ractor_isolated?
+        RactorSupport.non_main_ractor?
+      end
+
+      # Record a Ruby-tier operation in the calling Ractor's own state.
+      # Yields to the caller (the original Reference method) with the same
+      # in-operation guard the main-Ractor dispatch uses.
+      def with_ractor_call(operation)
+        state = ractor_state
+        state[:served][operation] = :ruby
+        state[:counters][:ruby][operation] += 1
+        previous = Thread.current[IN_OPERATION]
+        Thread.current[IN_OPERATION] = true
+        yield
+      ensure
+        Thread.current[IN_OPERATION] = previous
       end
 
       # Scan rows with a "served_by" tier name per row.
@@ -157,6 +256,8 @@ module Fontisan
       # Run +operation+ on the Ruby tier, whatever is selected (a tier handing
       # a file it cannot read back to Ruby).
       def ruby_call(operation, ...)
+        return original_reference_call(operation, ...) if ractor_isolated?
+
         tier_object(:ruby).call(operation, ...)
       end
 
@@ -177,6 +278,14 @@ module Fontisan
       # call this so that {served_by} reports it; inside a gated call (the
       # Ruby tier's own Reference body) the gate has already recorded the tier.
       def record_ruby(operation)
+        if ractor_isolated?
+          return if Thread.current[IN_OPERATION]
+
+          state = ractor_state
+          state[:served][operation] = :ruby
+          state[:counters][:ruby][operation] += 1
+          return
+        end
         return if Thread.current[IN_OPERATION]
 
         record(:ruby, operation, nil)
@@ -184,6 +293,10 @@ module Fontisan
 
       # Forget probes, counters, served state and temporary tier overrides.
       def reset!
+        if ractor_isolated?
+          RactorSupport.local_set(:engine_state, nil)
+          return
+        end
         @mutex.synchronize do
           @served = {}
           @counters = nil
@@ -378,9 +491,33 @@ module Fontisan
         Array(paths).map do |path|
           path_s = path.respond_to?(:to_path) ? path.to_path : path
           tier = resolve(:scan, path_s.is_a?(String) ? path_s : nil)
-          record(tier, :scan, nil)
-          [tier, tier_object(tier).call(:scan, [path]).to_a]
+          if ractor_isolated?
+            state = ractor_state
+            state[:served][:scan] = :ruby
+            state[:counters][:ruby][:scan] += 1
+            [tier, original_reference_call(:scan, [path]).to_a]
+          else
+            record(tier, :scan, nil)
+            [tier, tier_object(tier).call(:scan, [path]).to_a]
+          end
         end
+      end
+
+      # Call the Reference method behind its Gate (the original, un-gated
+      # operation) without touching the main-Ractor tier registry.
+      def original_reference_call(operation, ...)
+        unbound = Fontisan::Reference.singleton_class.instance_method(operation)
+        unbound = unbound.super_method if unbound.owner == Gate
+        unbound.bind_call(Fontisan::Reference, ...)
+      end
+
+      # Ractor-local Engine state ({served, counters}) kept outside the
+      # module instance variables.
+      def ractor_state
+        RactorSupport.local(:engine_state) ||
+          RactorSupport.local_set(:engine_state,
+                                  { served: {},
+                                    counters: Hash.new { |h, k| h[k] = Hash.new(0) } })
       end
 
       def with_recorder(seen)

@@ -23,14 +23,14 @@ module Fontisan
       # - language_group: 0=Latin, 1=CJK
       class PrivateDictWriter
         # CFF specification limits for hint parameters
-        HINT_LIMITS = {
-          blue_values: { max: 14, pairs: true },
-          other_blues: { max: 10, pairs: true },
-          family_blues: { max: 14, pairs: true },
-          family_other_blues: { max: 10, pairs: true },
-          stem_snap_h: { max: 12 },
-          stem_snap_v: { max: 12 },
-        }.freeze
+        HINT_LIMITS = Fontisan::RactorSupport.shareable({
+                                                          blue_values: { max: 14, pairs: true },
+                                                          other_blues: { max: 10, pairs: true },
+                                                          family_blues: { max: 14, pairs: true },
+                                                          family_other_blues: { max: 10, pairs: true },
+                                                          stem_snap_h: { max: 12 },
+                                                          stem_snap_v: { max: 12 },
+                                                        })
 
         # Initialize writer with optional source Private DICT
         #

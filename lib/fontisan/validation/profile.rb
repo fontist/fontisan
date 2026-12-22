@@ -16,7 +16,7 @@ module Fontisan
     #   profile.name         # => "default"
     #   profile.requirements # => [TablesRequiredRequirement, ...]
     class Profile < Lutaml::Model::Serializable
-      PROFILES_DIR = File.expand_path("profiles", __dir__)
+      PROFILES_DIR = File.expand_path("profiles", __dir__).freeze
 
       # The YAML `type:` discriminator -> requirement class (lutaml-model
       # polymorphic mapping).

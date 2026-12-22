@@ -34,6 +34,7 @@ require "zlib"
 require "stringio"
 require "tmpdir"
 require "lutaml/model"
+require "fontisan/ractor_support"
 
 # The XML engine behind lutaml-model: leptris (pure-C99, precompiled
 # everywhere) when its library loads AND the bundled lutaml-model knows it,

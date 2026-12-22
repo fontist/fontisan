@@ -22,8 +22,8 @@ module Fontisan
       # TrueType instruction opcodes relevant for hint extraction
       NPUSHB = 0x40   # Push N bytes
       NPUSHW = 0x41   # Push N words
-      PUSHB = (0xB0..0xB7).to_a  # Push 1-8 bytes
-      PUSHW = (0xB8..0xBF).to_a  # Push 1-8 words
+      PUSHB = Fontisan::RactorSupport.shareable((0xB0..0xB7).to_a)  # Push 1-8 bytes
+      PUSHW = Fontisan::RactorSupport.shareable((0xB8..0xBF).to_a)  # Push 1-8 words
       SVTCA_Y = 0x00  # Set freedom and projection vectors to Y-axis
       SVTCA_X = 0x01  # Set freedom and projection vectors to X-axis
       RCVT = 0x45     # Read CVT

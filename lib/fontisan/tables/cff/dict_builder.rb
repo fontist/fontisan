@@ -33,7 +33,7 @@ module Fontisan
       #   dict_data = Fontisan::Tables::Cff::DictBuilder.build(dict_hash)
       class DictBuilder
         # Operator mapping (name => byte(s))
-        OPERATORS = {
+        OPERATORS = Fontisan::RactorSupport.shareable({
           version: 0,
           notice: 1,
           full_name: 2,
@@ -75,7 +75,7 @@ module Fontisan
           blue_fuzz: [12, 11],
           force_bold: [12, 14],
           language_group: [12, 17],
-        }.freeze
+        }.freeze).freeze
 
         # Build DICT structure from hash
         #

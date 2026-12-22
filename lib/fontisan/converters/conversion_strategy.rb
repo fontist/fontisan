@@ -62,12 +62,16 @@ module Fontisan
             name: name, type: type, default: default, cli: cli, desc: desc,
             range: range, allowed_values: values
           )
+          @declared_options_shareable =
+            Fontisan::RactorSupport.shareable(@declared_options.dup.freeze)
         end
 
         # All options declared by this class.
         #
         # @return [Array<Option>]
         def declared_options
+          return @declared_options_shareable || [].freeze if Fontisan::RactorSupport.non_main_ractor?
+
           @declared_options ||= []
         end
 

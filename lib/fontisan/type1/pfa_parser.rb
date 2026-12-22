@@ -28,7 +28,7 @@ module Fontisan
       # Markers in PFA format
       EEXEC_MARKER = "currentfile eexec"
       # 512 ASCII zeros mark the end of encrypted portion
-      ZERO_MARKER = "0" * 512
+      ZERO_MARKER = ("0" * 512).freeze
 
       # @return [String] Clear text portion (before eexec)
       attr_reader :clear_text

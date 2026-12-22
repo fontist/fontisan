@@ -214,13 +214,13 @@ module Fontisan
       end
 
       # Maps MVAR metric tags to [table_tag, method] for base value lookup.
-      METRIC_SOURCES = {
-        "hasc" => ["hhea", :ascender],
-        "hdsc" => ["hhea", :descender],
-        "hlgp" => ["hhea", :line_gap],
-        "xhgt" => ["OS/2", :sx_height],
-        "cpht" => ["OS/2", :s_cap_height],
-      }.freeze
+      METRIC_SOURCES = Fontisan::RactorSupport.shareable({
+                                                           "hasc" => ["hhea", :ascender],
+                                                           "hdsc" => ["hhea", :descender],
+                                                           "hlgp" => ["hhea", :line_gap],
+                                                           "xhgt" => ["OS/2", :sx_height],
+                                                           "cpht" => ["OS/2", :s_cap_height],
+                                                         })
 
       def get_base_metric_value(tag)
         source = METRIC_SOURCES[tag]

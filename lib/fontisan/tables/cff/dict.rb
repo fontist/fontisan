@@ -31,26 +31,26 @@ module Fontisan
         # Common DICT operators shared across Top DICT and Private DICT
         #
         # Key: operator byte(s), Value: operator name symbol
-        OPERATORS = {
-          0 => :version,
-          1 => :notice,
-          2 => :full_name,
-          3 => :family_name,
-          4 => :weight,
-          [12, 0] => :copyright,
-          [12, 1] => :is_fixed_pitch,
-          [12, 2] => :italic_angle,
-          [12, 3] => :underline_position,
-          [12, 4] => :underline_thickness,
-          [12, 5] => :paint_type,
-          [12, 6] => :charstring_type,
-          [12, 7] => :font_matrix,
-          [12, 8] => :stroke_width,
-          [12, 20] => :synthetic_base,
-          [12, 21] => :postscript,
-          [12, 22] => :base_font_name,
-          [12, 23] => :base_font_blend,
-        }.freeze
+        OPERATORS = Fontisan::RactorSupport.shareable({
+                                                        0 => :version,
+                                                        1 => :notice,
+                                                        2 => :full_name,
+                                                        3 => :family_name,
+                                                        4 => :weight,
+                                                        [12, 0] => :copyright,
+                                                        [12, 1] => :is_fixed_pitch,
+                                                        [12, 2] => :italic_angle,
+                                                        [12, 3] => :underline_position,
+                                                        [12, 4] => :underline_thickness,
+                                                        [12, 5] => :paint_type,
+                                                        [12, 6] => :charstring_type,
+                                                        [12, 7] => :font_matrix,
+                                                        [12, 8] => :stroke_width,
+                                                        [12, 20] => :synthetic_base,
+                                                        [12, 21] => :postscript,
+                                                        [12, 22] => :base_font_name,
+                                                        [12, 23] => :base_font_blend,
+                                                      })
 
         # @return [Hash] Parsed dictionary as key-value pairs
         attr_reader :dict

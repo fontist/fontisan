@@ -7,38 +7,38 @@ module Fontisan
     # same tables and fields, the same nil for a field absent for this table
     # version, and the same ArgumentError for an unknown table or field.
     module Model
-      KNOWN_FIELDS = {
-        "head" => %w[
-          version_raw magic_number units_per_em x_min y_min x_max y_max
-          index_to_loc_format glyph_data_format
-        ],
-        "hhea" => %w[
-          version_raw ascent descent line_gap advance_width_max x_max_extent
-          number_of_h_metrics
-        ],
-        "maxp" => %w[
-          version_raw num_glyphs max_points max_contours max_composite_points
-          max_composite_contours max_zones max_twilight_points max_storage
-          max_function_defs max_instruction_defs max_stack_elements
-          max_size_of_instructions max_component_elements max_component_depth
-        ],
-        "OS/2" => %w[
-          version x_avg_char_width us_weight_class us_width_class fs_type
-          s_family_class panose ul_unicode_range1 ul_unicode_range2
-          ul_unicode_range3 ul_unicode_range4 ach_vend_id fs_selection
-          us_first_char_index us_last_char_index s_typo_ascender
-          s_typo_descender s_typo_line_gap us_win_ascent us_win_descent
-          ul_code_page_range1 ul_code_page_range2 sx_height s_cap_height
-          us_default_char us_break_char us_max_context
-          us_lower_optical_point_size us_upper_optical_point_size
-        ],
-        "post" => %w[
-          version_raw italic_angle_raw underline_position underline_thickness
-          is_fixed_pitch num_glyphs_v2
-        ],
-        "name" => %w[format record_count string_offset],
-        "cmap" => %w[version num_tables],
-      }.freeze
+      KNOWN_FIELDS = Fontisan::RactorSupport.shareable({
+                                                         "head" => %w[
+                                                           version_raw magic_number units_per_em x_min y_min x_max y_max
+                                                           index_to_loc_format glyph_data_format
+                                                         ],
+                                                         "hhea" => %w[
+                                                           version_raw ascent descent line_gap advance_width_max x_max_extent
+                                                           number_of_h_metrics
+                                                         ],
+                                                         "maxp" => %w[
+                                                           version_raw num_glyphs max_points max_contours max_composite_points
+                                                           max_composite_contours max_zones max_twilight_points max_storage
+                                                           max_function_defs max_instruction_defs max_stack_elements
+                                                           max_size_of_instructions max_component_elements max_component_depth
+                                                         ],
+                                                         "OS/2" => %w[
+                                                           version x_avg_char_width us_weight_class us_width_class fs_type
+                                                           s_family_class panose ul_unicode_range1 ul_unicode_range2
+                                                           ul_unicode_range3 ul_unicode_range4 ach_vend_id fs_selection
+                                                           us_first_char_index us_last_char_index s_typo_ascender
+                                                           s_typo_descender s_typo_line_gap us_win_ascent us_win_descent
+                                                           ul_code_page_range1 ul_code_page_range2 sx_height s_cap_height
+                                                           us_default_char us_break_char us_max_context
+                                                           us_lower_optical_point_size us_upper_optical_point_size
+                                                         ],
+                                                         "post" => %w[
+                                                           version_raw italic_angle_raw underline_position underline_thickness
+                                                           is_fixed_pitch num_glyphs_v2
+                                                         ],
+                                                         "name" => %w[format record_count string_offset],
+                                                         "cmap" => %w[version num_tables],
+                                                       })
 
       MAXP_V1_FIELDS = %w[
         max_points max_contours max_composite_points max_composite_contours

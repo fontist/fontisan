@@ -171,14 +171,24 @@ module Fontisan
           )]
         end
 
-        # Every profile YAML, parsed once.
+        # Every profile YAML, parsed once at load. The file's top-level code
+        # runs in the main Ractor (also when an autoload is first triggered
+        # from a worker Ractor), so the registry can be built shareable here.
         def registry
-          @registry ||= Dir.glob(File.join(Profile::PROFILES_DIR, "*.yml")).to_h do |path|
+          REGISTRY
+        end
+
+        public
+
+        def build_registry
+          Dir.glob(File.join(Profile::PROFILES_DIR, "*.yml")).to_h do |path|
             profile = Profile.from_yaml(File.read(path))
             [profile.name, profile]
           end.freeze
         end
       end
     end
+
+    REGISTRY = RactorSupport.shareable(Runner.build_registry).freeze
   end
 end

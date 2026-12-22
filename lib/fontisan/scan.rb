@@ -38,7 +38,7 @@ module Fontisan
       message: "Font collection could not be loaded: " \
                "File is not a recognized font collection (TTC/OTC/dfont)",
       cause: { class: FONT_FILE_ERROR,
-               message: "File is not a recognized font collection (TTC/OTC/dfont)" },
+               message: "File is not a recognized font collection (TTC/OTC/dfont)" }.freeze,
     }.freeze
 
     # @param paths [Array<String>] font file paths

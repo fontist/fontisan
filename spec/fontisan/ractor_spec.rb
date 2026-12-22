@@ -1,0 +1,183 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+require "tmpdir"
+require "digest"
+
+# The Ruby tier runs inside non-main Ractors: font loading (BinData), the
+# validation runner (lutaml-model profiles), the reference facade and the
+# engine gate must not touch main-Ractor class/module state.
+RSpec.describe "Ractor support" do
+  before do
+    unless defined?(Ractor) && Ractor.respond_to?(:main?)
+      skip "Ractor is not available on this Ruby"
+    end
+  end
+
+  let(:ttf) { File.join(FIXTURES_DIR, "fonttools", "TestTTF.ttf") }
+  let(:otf) { File.join(FIXTURES_DIR, "fonttools", "TestOTF.otf") }
+  let(:invalid_font) do
+    File.expand_path("../../corpus/derived/quirk-empty-name-table.ttf", __dir__)
+  end
+
+  around do |example|
+    experimental = Warning.respond_to?(:[]=)
+    previous = Warning[:experimental] if experimental
+    Warning[:experimental] = false if experimental
+    Fontisan::Engine.reset!
+    example.run
+  ensure
+    Warning[:experimental] = previous if experimental
+    Fontisan::Engine.reset!
+  end
+
+  def ractor_value(ractor)
+    Ractor.method_defined?(:value) ? ractor.value : ractor.take
+  end
+
+  def validate_shape(report)
+    [report.valid?, report.status,
+     report.issues.map { |i| [i.severity, i.category, i.message, i.location] }]
+  end
+
+  it "loads and reads a font with FontLoader inside a Ractor" do
+    expected = begin
+      main_font = Fontisan::FontLoader.load(ttf, mode: :metadata)
+      main_head = main_font.table("head")
+      main_maxp = main_font.table("maxp")
+      main_name = main_font.table("name")
+      [main_head.units_per_em, main_maxp.num_glyphs, main_name.english_name(1)]
+    end
+    got = ractor_value(Ractor.new(ttf) do |path|
+      ractor_font = Fontisan::FontLoader.load(path, mode: :metadata)
+      ractor_head = ractor_font.table("head")
+      ractor_maxp = ractor_font.table("maxp")
+      ractor_name = ractor_font.table("name")
+      [ractor_head.units_per_em, ractor_maxp.num_glyphs, ractor_name.english_name(1)]
+    end)
+    expect(got).to eq(expected)
+  end
+
+  it "builds Fontisan.info in a Ractor" do
+    expected = begin
+      main_info = Fontisan.info(ttf)
+      [main_info.family_name, main_info.subfamily_name, main_info.postscript_name,
+       main_info.font_format]
+    end
+    got = ractor_value(Ractor.new(ttf) do |path|
+      ractor_info = Fontisan.info(path)
+      [ractor_info.family_name, ractor_info.subfamily_name, ractor_info.postscript_name,
+       ractor_info.font_format]
+    end)
+    expect(got).to eq(expected)
+  end
+
+  it "runs Fontisan.validate in a Ractor, including a failing profile" do
+    [ttf, otf, invalid_font].each do |path|
+      expected = validate_shape(Fontisan.validate(path))
+      got = ractor_value(Ractor.new(path.freeze) do |p|
+        r = Fontisan.validate(p)
+        [r.valid?, r.status,
+         r.issues.map { |i| [i.severity, i.category, i.message, i.location] }]
+      end)
+      expect(got).to eq(expected), path
+    end
+  end
+
+  it "runs Reference.read, scan, audit and audit_dir in a Ractor with the same canonical output" do
+    expected_read = Fontisan::Reference.canonical_json(Fontisan::Reference.read(ttf))
+    got_read = ractor_value(Ractor.new(ttf) do |path|
+      Fontisan::Reference.canonical_json(Fontisan::Reference.read(path))
+    end)
+    expect(got_read).to eq(expected_read)
+
+    expected_scan = Fontisan::Reference.canonical_json(Fontisan::Reference.scan([ttf]))
+    got_scan = ractor_value(Ractor.new(ttf) do |path|
+      Fontisan::Reference.canonical_json(Fontisan::Reference.scan([path]))
+    end)
+    expect(got_scan).to eq(expected_scan)
+
+    expected_audit = Fontisan::Reference.canonical_json(
+      Fontisan::Reference.audit(ttf, validate: true),
+    )
+    got_audit = ractor_value(Ractor.new(ttf) do |path|
+      Fontisan::Reference.canonical_json(
+        Fontisan::Reference.audit(path, validate: true),
+      )
+    end)
+    expect(got_audit).to eq(expected_audit)
+
+    dir = File.dirname(ttf).freeze
+    expected_dir = Fontisan::Reference.canonical_json(
+      Fontisan::Reference.audit_dir(dir, validate: true),
+    )
+    got_dir = ractor_value(Ractor.new(dir) do |d|
+      Fontisan::Reference.canonical_json(
+        Fontisan::Reference.audit_dir(d, validate: true),
+      )
+    end)
+    expect(got_dir).to eq(expected_dir)
+  end
+
+  it "converts to WOFF2 in a Ractor byte-for-byte like the main Ractor" do
+    Dir.mktmpdir("fontisan-ractor") do |dir|
+      main_out = File.join(dir, "main.woff2").freeze
+      ractor_out = File.join(dir, "ractor.woff2").freeze
+      Fontisan::Reference.convert(ttf, to: :woff2, output: main_out)
+      got = ractor_value(Ractor.new(ttf, ractor_out) do |path, output|
+        Fontisan::Reference.convert(path, to: :woff2, output: output)
+        Digest::SHA256.file(output).hexdigest
+      end)
+      expect(got).to eq(Digest::SHA256.file(main_out).hexdigest)
+    end
+  end
+
+  it "keeps Engine state Ractor-local and serves the Ruby tier" do
+    served, counters = ractor_value(Ractor.new(ttf) do |path|
+      Fontisan::Reference.scan([path])
+      counts = Fontisan::Engine.counters.transform_values do |operations|
+        operations.to_h { |op, n| [op, n] }
+      end
+      [Fontisan::Engine.served_by(:scan), counts]
+    end)
+    expect(served).to eq(:ruby)
+    expect(counters).to eq(ruby: { scan: 1 })
+    expect(Fontisan::Engine.served_by(:scan)).to be_nil
+  end
+
+  it "runs several validate calls concurrently in Ractors" do
+    paths = [ttf, otf, invalid_font]
+    expected = paths.map { |p| validate_shape(Fontisan.validate(p)) }
+    ractors = paths.map do |p|
+      Ractor.new(p.freeze) do |path|
+        r = Fontisan.validate(path)
+        [r.valid?, r.status,
+         r.issues.map { |i| [i.severity, i.category, i.message, i.location] }]
+      end
+    end
+    expect(ractors.map { |r| ractor_value(r) }).to eq(expected)
+  end
+
+  it "subsets and reports glyph ids and outline hashes in a Ractor" do
+    font = File.join(FIXTURES_DIR, "fonts", "NotoSans", "NotoSans-Regular.ttf").freeze
+    expected_subset = Fontisan::Reference.subset(font, text: "A")
+    got_subset = ractor_value(Ractor.new(font) do |path|
+      Fontisan::Reference.subset(path, text: "A")
+    end)
+    expect(got_subset).to eq(expected_subset)
+
+    expected_gids = Fontisan::Reference.glyph_ids(font, text: "A")
+    got_gids = ractor_value(Ractor.new(font) do |path|
+      Fontisan::Reference.glyph_ids(path, text: "A")
+    end)
+    expect(got_gids).to eq(expected_gids)
+
+    expected_hashes = Fontisan::Reference.canonical_json(
+      Fontisan::Reference.outline_hashes(font),
+    )
+    got_hashes = ractor_value(Ractor.new(font) do |path|
+      Fontisan::Reference.canonical_json(Fontisan::Reference.outline_hashes(path))
+    end)
+    expect(got_hashes).to eq(expected_hashes)
+  end
+end
