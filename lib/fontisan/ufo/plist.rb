@@ -34,9 +34,16 @@ module Fontisan
       # @return [String] the XML plist text
       def self.emit(value)
         builder = Moxml::Builder.new(Moxml.new)
-        builder.build do
-          doctype("plist", PLIST_DTD, PLIST_NS)
-          plist(version: "1.0") do
+        # One-arg build block: moxml 0.6.62 makes the build block's arity
+        # sticky for nested blocks and calls arity>0 blocks with block.call
+        # (lexical self preserved); explicit builder calls work in every lane.
+        builder.build do |_builder|
+          if builder.class.method_defined?(:doctype_declaration)
+            builder.doctype_declaration("plist", PLIST_DTD, PLIST_NS)
+          else
+            builder.doctype("plist", PLIST_DTD, PLIST_NS)
+          end
+          builder.plist(version: "1.0") do |_plist|
             Plist.emit_value(builder, value)
           end
         end

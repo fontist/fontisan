@@ -60,12 +60,15 @@ module Fontisan
             generate_table(builder, tag)
           end
         }
-        builder.build do
-          declaration(version: "1.0", encoding: "UTF-8")
-          create_tag("ttFont",
-                     { "sfntVersion" => sfnt_version,
-                       "ttLibVersion" => "4.0" },
-                     block: root_body)
+        # One-arg build block: moxml 0.6.62 makes the build block's arity
+        # sticky for nested blocks and calls arity>0 blocks with block.call
+        # (lexical self preserved); explicit builder calls work in every lane.
+        builder.build do |_builder|
+          builder.declaration(version: "1.0", encoding: "UTF-8")
+          builder.create_tag("ttFont",
+                             { "sfntVersion" => sfnt_version,
+                               "ttLibVersion" => "4.0" },
+                             block: root_body)
         end
 
         # expand_empty: false keeps the Nokogiri shape (empty elements

@@ -221,7 +221,9 @@ module BinData
       if frozen?
         return @factory.new(value, parent) if defined?(@factory)
 
-        @obj_class.new(@obj_params).new(value, parent)
+        cache = (Thread.current[:__fontisan_bindata_factories__] ||= {}.compare_by_identity)
+        factory = (cache[self] ||= @obj_class.new(@obj_params))
+        factory.new(value, parent)
       else
         @factory ||= @obj_class.new(@obj_params)
         @factory.new(value, parent)
