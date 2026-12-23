@@ -9,7 +9,7 @@ require "digest"
 # engine gate must not touch main-Ractor class/module state.
 RSpec.describe "Ractor support" do
   before do
-    unless defined?(Ractor) && Ractor.respond_to?(:main?)
+    unless defined?(Ractor) && Ractor.respond_to?(:main)
       skip "Ractor is not available on this Ruby"
     end
   end
@@ -123,9 +123,16 @@ RSpec.describe "Ractor support" do
     Dir.mktmpdir("fontisan-ractor") do |dir|
       main_out = File.join(dir, "main.woff2").freeze
       ractor_out = File.join(dir, "ractor.woff2").freeze
-      Fontisan::Reference.convert(ttf, to: :woff2, output: main_out)
-      got = ractor_value(Ractor.new(ttf, ractor_out) do |path, output|
-        Fontisan::Reference.convert(path, to: :woff2, output: output)
+      # WOFF2 stamps head.modified with the clock unless a timestamp is
+      # given: pin it so the two conversions agree across a second tick.
+      stamp = 0
+      Fontisan::Reference.convert(
+        ttf, to: :woff2, output: main_out, timestamp: stamp
+      )
+      got = ractor_value(Ractor.new(ttf, ractor_out, stamp) do |path, output, ts|
+        Fontisan::Reference.convert(
+          path, to: :woff2, output: output, timestamp: ts
+        )
         Digest::SHA256.file(output).hexdigest
       end)
       expect(got).to eq(Digest::SHA256.file(main_out).hexdigest)

@@ -22,7 +22,11 @@ module Fontisan
         @threads = []
         @shutdown = false
 
-        # Start worker threads
+        # The threads of one Ractor share its GVL and do not run in
+        # parallel (fontist/fontist#643): a non-main Ractor runs every job
+        # inline instead of spawning a pool that cannot help.
+        return if Fontisan::RactorSupport.non_main_ractor?
+
         @size.times do
           @threads << Thread.new { worker_loop }
         end
@@ -34,15 +38,23 @@ module Fontisan
       # @return [Future] Future object to retrieve result
       def schedule(&block)
         future = Future.new
-        @queue << { block: block, future: future }
+        if @threads.empty?
+          run_job(block, future)
+        else
+          @queue << { block: block, future: future }
+        end
         future
       end
 
       # Shutdown thread pool
       #
-      # Waits for all queued jobs to complete and stops workers.
+      # Waits for all queued jobs to complete and stops workers. In a
+      # non-main Ractor every job already ran inline, so there is nothing
+      # to stop.
       def shutdown
         @shutdown = true
+
+        return if @threads.empty?
 
         # Signal all threads to stop
         @size.times { @queue << :stop }
@@ -53,18 +65,20 @@ module Fontisan
 
       private
 
+      # Execute one job into its future.
+      def run_job(block, future)
+        future.set_value(block.call)
+      rescue StandardError => e
+        future.set_error(e)
+      end
+
       # Worker thread main loop
       def worker_loop
         loop do
           job = @queue.pop
           break if job == :stop
 
-          begin
-            result = job[:block].call
-            job[:future].set_value(result)
-          rescue StandardError => e
-            job[:future].set_error(e)
-          end
+          run_job(job[:block], job[:future])
         end
       end
     end
