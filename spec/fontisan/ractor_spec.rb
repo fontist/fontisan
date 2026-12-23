@@ -9,7 +9,7 @@ require "digest"
 # engine gate must not touch main-Ractor class/module state.
 RSpec.describe "Ractor support" do
   before do
-    unless defined?(Ractor) && Ractor.respond_to?(:main?)
+    unless defined?(Ractor) && Ractor.respond_to?(:main)
       skip "Ractor is not available on this Ruby"
     end
   end

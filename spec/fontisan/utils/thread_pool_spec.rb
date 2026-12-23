@@ -68,7 +68,7 @@ RSpec.describe Fontisan::Utils::ThreadPool do
 
   describe "in a non-main Ractor" do
     before do
-      unless defined?(Ractor) && Ractor.respond_to?(:main?)
+      unless defined?(Ractor) && Ractor.respond_to?(:main)
         skip "Ractor is not available on this Ruby"
       end
     end
@@ -76,13 +76,16 @@ RSpec.describe Fontisan::Utils::ThreadPool do
     # The threads of one Ractor share its GVL and do not run in parallel
     # (fontist/fontist#643): the pool runs jobs inline there instead.
     it "runs scheduled jobs inline and answers futures" do
-      got = Ractor.new do
-        pool = Fontisan::Utils::ThreadPool.new(4)
+      ractor = Ractor.new do
+        # described_class is the example's method; the Ractor block
+        # resolves the constant directly.
+        pool = Fontisan::Utils::ThreadPool.new(4) # rubocop:disable RSpec/DescribedClass
         futures = Array.new(5) { |i| pool.schedule { i * 3 } }
         pool.shutdown
         futures.map(&:value)
       end
-      expect(got.value).to eq([0, 3, 6, 9, 12])
+      got = Ractor.method_defined?(:value) ? ractor.value : ractor.take
+      expect(got).to eq([0, 3, 6, 9, 12])
     end
   end
 end

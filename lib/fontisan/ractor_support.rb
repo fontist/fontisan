@@ -57,7 +57,8 @@ module Fontisan
     # Whether the caller runs in a non-main Ractor. Always false on engines
     # without Ractor (JRuby) and on the main Ractor.
     def non_main_ractor?
-      defined?(Ractor) && Ractor.respond_to?(:main?) && !Ractor.main?
+      defined?(Ractor) && Ractor.respond_to?(:main) &&
+        !Ractor.current.equal?(Ractor.main)
     end
 
     # A deeply frozen, shareable copy of +value+. Falls back to +value+ where
@@ -234,12 +235,13 @@ module BinData
   module DSLMixin
     alias __fontisan_original_method_missing method_missing
 
-    # rubocop:disable-next Style/MissingRespondToMissing
+    # rubocop:disable Style/MissingRespondToMissing
     def method_missing(...)
       result = __fontisan_original_method_missing(...)
       fontisan_dsl_snapshot!
       result
     end
+    # rubocop:enable Style/MissingRespondToMissing
 
     # Refresh the shareable snapshot of this class's DSL state (main Ractor
     # only; class definitions run there, including under autoload).
