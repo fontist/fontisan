@@ -220,10 +220,15 @@ module BinData
     # instantiation instead. The live (mutable) path keeps BinData's memo.
     def instantiate(value = nil, parent = nil)
       if frozen?
-        return @factory.new(value, parent) if defined?(@factory)
-
+        # A prototype frozen after the main Ractor already parsed with it
+        # carries a frozen @factory; never reuse it (BinData's Base#new
+        # clones and assigns). Build a fresh unfrozen factory per thread.
         cache = (Thread.current[:__fontisan_bindata_factories__] ||= {}.compare_by_identity)
-        factory = (cache[self] ||= @obj_class.new(@obj_params))
+        factory = (cache[self] ||= if defined?(@obj_class) && @obj_class
+                                     @obj_class.new(@obj_params)
+                                   else
+                                     @factory.dup
+                                   end)
         factory.new(value, parent)
       else
         @factory ||= @obj_class.new(@obj_params)
@@ -235,13 +240,15 @@ module BinData
   module DSLMixin
     alias __fontisan_original_method_missing method_missing
 
-    # rubocop:disable Style/MissingRespondToMissing
     def method_missing(...)
       result = __fontisan_original_method_missing(...)
       fontisan_dsl_snapshot!
       result
     end
-    # rubocop:enable Style/MissingRespondToMissing
+
+    def respond_to_missing?(name, include_private = false)
+      super
+    end
 
     # Refresh the shareable snapshot of this class's DSL state (main Ractor
     # only; class definitions run there, including under autoload).
