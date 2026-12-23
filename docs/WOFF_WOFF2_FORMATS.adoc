@@ -127,7 +127,7 @@ Fontisan validates WOFF2 fonts according to the specification, checking:
 ====
 [source,shell]
 ----
-$ fontisan validate font.woff2 -t web
+$ fontisan validate font.woff2 -p web
 
 CHECK_ID                     | STATUS | SEVERITY
 --------------------------------------------------------------

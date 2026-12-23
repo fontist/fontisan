@@ -43,9 +43,9 @@ Command equivalents for lcdf-typetools users:
 [→ Migrate from Font-Validator](/guide/migrations/font-validator)
 
 Validation profile mapping:
-- Auto mode → `fontisan validate -t indexability`
-- Full mode → `fontisan validate -t production`
-- Web mode → `fontisan validate -t web`
+- Auto mode → `fontisan validate font.ttf -p indexability`
+- Full mode → `fontisan validate font.ttf -p production`
+- Web mode → `fontisan validate font.ttf -p web`
 
 ## Why Migrate?
 

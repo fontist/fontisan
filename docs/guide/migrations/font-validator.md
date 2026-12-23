@@ -14,10 +14,10 @@ Font-Validator is Microsoft's C# tool for font validation. Fontisan provides equ
 
 | Font-Validator | Fontisan |
 |----------------|----------|
-| Auto mode | `fontisan validate -t indexability` |
-| Full mode | `fontisan validate -t production` |
-| Web mode | `fontisan validate -t web` |
-| Custom | `fontisan validate -t spec_compliance` |
+| Auto mode | `fontisan validate font.ttf -p indexability` |
+| Full mode | `fontisan validate font.ttf -p production` |
+| Web mode | `fontisan validate font.ttf -p web` |
+| Custom | `fontisan validate font.ttf -p spec_compliance` |
 
 ## Validation Profiles
 
@@ -26,10 +26,10 @@ Font-Validator is Microsoft's C# tool for font validation. Fontisan provides equ
 Equivalent to Font-Validator Auto mode:
 
 ```bash
-fontisan validate font.ttf -t indexability
+fontisan validate font.ttf -p indexability
 
 # Fast validation for font discovery
-# 8 checks, metadata-only
+# 10 requirements, metadata-only
 ```
 
 ### production (Full)
@@ -37,11 +37,10 @@ fontisan validate font.ttf -t indexability
 Equivalent to Font-Validator Full mode:
 
 ```bash
-fontisan validate font.ttf -t production
+fontisan validate font.ttf -p production
 
 # Comprehensive quality checks
-# 37 checks, OpenType spec compliance
-# This is the default profile
+# 42 requirements, OpenType spec compliance
 ```
 
 ### web
@@ -49,10 +48,10 @@ fontisan validate font.ttf -t production
 Equivalent to Font-Validator Web mode:
 
 ```bash
-fontisan validate font.ttf -t web
+fontisan validate font.ttf -p web
 
 # Web embedding readiness
-# 18 checks for web deployment
+# 26 requirements for web deployment
 ```
 
 ## Command Equivalents
@@ -80,9 +79,9 @@ FontValidator.exe -Profile Web font.ttf
 
 **Fontisan:**
 ```bash
-fontisan validate font.ttf -t indexability
-fontisan validate font.ttf -t production
-fontisan validate font.ttf -t web
+fontisan validate font.ttf -p indexability
+fontisan validate font.ttf -p production
+fontisan validate font.ttf -p web
 ```
 
 ### Output Format
@@ -127,21 +126,12 @@ Errors: 0
 Warnings: 0
 ```
 
-## Validation Helpers
+## Validation Requirements
 
-Fontisan includes 56 validation helpers:
-
-| Category | Helpers |
-|----------|---------|
-| Table | 12 |
-| Name | 8 |
-| Head | 6 |
-| Metrics | 10 |
-| Glyph | 8 |
-| CMAP | 6 |
-| Layout | 6 |
-
-See [Validation Helpers](/guide/validation/helpers) for details.
+Fontisan validation is profile-driven: 19 YAML profiles built from 17
+requirement types (generic model requirements, semantic requirements and the
+audit checks) plus 21 default audit checks and 41 Fontspector universal checks.
+See [Validation Requirements](/guide/validation/helpers) for details.
 
 ## Additional Features
 
@@ -205,7 +195,7 @@ fontisan instance variable.ttf --wght 700 --output bold.ttf
 **After (Fontisan):**
 ```yaml
 # Pure Ruby, no runtime dependencies
-- run: fontisan validate fonts/*.ttf -t production
+- run: fontisan validate fonts/*.ttf -p production
 ```
 
 ### Script
@@ -228,21 +218,22 @@ if [ $? -ne 0 ]; then
 fi
 ```
 
-## Custom Validators
+## Custom Validation
 
-Fontisan allows custom validation rules:
+Fontisan allows custom validation rules as YAML profile requirements,
+explicit requirement lists, or custom requirement classes:
 
 ```ruby
-class MyValidator < Fontisan::Validators::Validator
-  def define_checks
-    check_table :custom_check, 'name', severity: :error do |table|
-      table.family_name_present?
-    end
-  end
-end
+requirements = [
+  Fontisan::Validation::Requirements::FieldRangeRequirement.new(
+    id: "units_per_em", severity: "error",
+    table: "head", field: "units_per_em", min: 16, max: 16384
+  ),
+]
+Fontisan::Validation::Runner.validate_requirements(font, requirements)
 ```
 
-See [Custom Validators](/guide/validation/custom) for details.
+See [Custom Validation](/guide/validation/custom) for details.
 
 ## Advantages of Fontisan
 

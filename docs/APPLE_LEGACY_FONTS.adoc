@@ -130,7 +130,7 @@ $ fontisan unpack family.dfont --font-index 0 Arial.ttf
 
 [source,shell]
 ----
-$ fontisan validate family.dfont -t indexability
+$ fontisan validate family.dfont -p indexability
 
 Collection: family.dfont
 Type: dfont

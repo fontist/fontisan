@@ -22,9 +22,9 @@ This section provides detailed API documentation for Fontisan's core classes, co
 
 ## Validators
 
-- [FontValidator](/api/validators/font-validator) — Main validation entry point
-- [ValidationProfile](/api/validators/profile) — Validation profile definitions
-- [ValidationHelper](/api/validators/helper) — Individual validation helpers
+- [Fontisan.validate / Validation::Runner](/api/validators/font-validator) — Unified validation entry point
+- [Validation::Profile](/api/validators/profile) — Profile YAML model and built-in profiles
+- [Validation Requirements](/api/validators/helper) — Requirement types and schema
 
 ## Models
 
@@ -66,7 +66,7 @@ Fontisan::FontWriter.write(font, 'output.otf')
 
 ```ruby
 # Validate with a profile
-result = Fontisan::FontValidator.validate('font.ttf', profile: :google_fonts)
+report = Fontisan.validate('font.ttf', profile: :web)
 
 # Check results
 if result.passed?

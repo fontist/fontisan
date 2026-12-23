@@ -1,47 +1,46 @@
 # Font Validation
 
-Fontisan provides tools to validate font files for correctness and compliance.
+Fontisan validates font files with the unified, profile-driven runner
+(`Fontisan::Validation::Runner`).
 
 ## Basic Validation
 
 ```ruby
 require 'fontisan'
 
-# Validate a font file
+# Validate a font file with the default profile
 result = Fontisan.validate('font.ttf')
 
 if result.valid?
   puts "Font is valid!"
 else
-  puts "Validation errors:"
   result.errors.each do |error|
     puts "  - #{error}"
   end
 end
 ```
 
-## Validation Options
+## Profiles
 
 ```ruby
-# Strict validation (includes optional checks)
-result = Fontisan.validate('font.ttf', strict: true)
+# Choose a profile
+result = Fontisan.validate('font.ttf', profile: :production)
 
-# Validate specific aspects
-result = Fontisan.validate('font.ttf', checks: [:tables, :glyphs, :names])
+# List the available profiles
+Fontisan::Validation::Runner.profile_names
 ```
 
 ## Collection Validation
 
-For TrueType/OpenType Collections:
+TTC/OTC collections are validated per face:
 
 ```ruby
-# Validate a TTC file
-result = Fontisan.validate_collection('fonts.ttc')
-
-# Validate a specific font within the collection
-result = Fontisan.validate_collection('fonts.ttc', index: 0)
+font = Fontisan::FontLoader.load('fonts.ttc', font_index: 0)
+report = Fontisan::Validation::Runner.report(font, profile: :default)
 ```
 
 ## Related
 
+- [Validation Overview](/guide/validation/)
+- [Validation Profiles](/guide/validation/profiles)
 - [Font Conversion](/guide/conversion) - Convert between formats

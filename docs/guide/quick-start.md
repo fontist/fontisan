@@ -113,19 +113,19 @@ fontisan convert input.ttf --to otf --autohint --hinting-mode auto --output outp
 ### Using Ruby API
 
 ```ruby
-# Validate with default profile
-result = Fontisan::FontValidator.validate('font.ttf')
+# Validate with the default profile (basic model requirements + 21 default audit checks)
+report = Fontisan.validate('font.ttf')
 
-# Validate with specific profile
-result = Fontisan::FontValidator.validate('font.ttf', profile: :google_fonts)
+# Validate with a specific profile (:indexability, :usability, :production, :web, :fontspector, ...)
+report = Fontisan.validate('font.ttf', profile: :web)
 
 # Check results
-if result.passed?
+if report.valid?
   puts "✓ Font is valid"
 else
   puts "✗ Validation failed:"
-  result.errors.each do |error|
-    puts "  - #{error.code}: #{error.message}"
+  report.issues.each do |issue|
+    puts "  - #{issue.category}: #{issue.message}"
   end
 end
 ```
@@ -133,14 +133,14 @@ end
 ### Using CLI
 
 ```bash
-# Validate with Google Fonts profile
-fontisan validate font.ttf --profile google_fonts
+# Validate with the default profile
+fontisan validate font.ttf
 
-# Validate with Microsoft profile
-fontisan validate font.ttf --profile microsoft
+# Choose a profile
+fontisan validate font.ttf --profile web
 
-# Validate multiple files
-fontisan validate fonts/*.ttf --profile production
+# List every profile
+fontisan validate --list
 ```
 
 ## Working with Collections

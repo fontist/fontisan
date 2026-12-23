@@ -227,9 +227,10 @@ full reference.
 | Tool | fontisan | Notes
 
 | `fontTools.fontBuilder` (validation hooks)
-| `Fontisan::Validators::*` (DSL framework)
-| Profiles: indexability, usability, production, web,
-  spec_compliance, default. Each profile = set of checks.
+| `Fontisan::Validation::Runner` (unified profiles)
+| 19 YAML profiles (default, production, web, fontspector,
+  spec_compliance, ...) built from 17 requirement types; the Ruby,
+  native and FFI tiers serve the same profiles.
 
 | `fontTools.ttx` round-trip checks
 | `fontisan validate font.ttf`
