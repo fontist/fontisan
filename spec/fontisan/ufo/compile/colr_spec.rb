@@ -34,5 +34,22 @@ RSpec.describe Fontisan::Ufo::Compile::Colr do
       expect(layer_offset).to eq(20) # 14 + 1 × 6
       expect(num_layers).to eq(1)
     end
+
+    it "round-trips through Tables::Colr with 4-byte layer records" do
+      base_glyphs = [
+        { gid: 10, layers: [
+          { layer_gid: 100, palette_index: 1 },
+          { layer_gid: 101, palette_index: 0xFFFF },
+        ] },
+      ]
+      bytes = described_class.build(base_glyphs: base_glyphs)
+
+      expect(bytes.bytesize).to eq(14 + 6 + (2 * 4))
+
+      colr = Fontisan::Tables::Colr.read(bytes)
+      expect(colr.layer_records.map(&:glyph_id)).to eq([100, 101])
+      expect(colr.layer_records.map(&:palette_index)).to eq([1, 0xFFFF])
+      expect(colr.layers_for_glyph(10).last.uses_foreground_color?).to be true
+    end
   end
 end

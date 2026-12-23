@@ -43,14 +43,24 @@ module Fontisan
       #
       # Each base glyph record associates a glyph ID with its color layers.
       # Structure (6 bytes): glyph_id, first_layer_index, num_layers
-      class BaseGlyphRecord < Binary::BaseRecord
-        endian :big
-        uint16 :glyph_id
-        uint16 :first_layer_index
-        uint16 :num_layers
+      class BaseGlyphRecord
+        attr_reader :glyph_id, :first_layer_index, :num_layers
+
+        def initialize(glyph_id:, first_layer_index:, num_layers:)
+          @glyph_id = glyph_id
+          @first_layer_index = first_layer_index
+          @num_layers = num_layers
+          freeze
+        end
 
         def has_layers?
           num_layers.positive?
+        end
+
+        def self.read(data)
+          glyph_id, first_layer_index, num_layers = data.unpack("n3")
+          new(glyph_id: glyph_id, first_layer_index: first_layer_index,
+              num_layers: num_layers)
         end
       end
 
@@ -58,12 +68,16 @@ module Fontisan
       #
       # Each layer record specifies a glyph and palette index.
       # Structure (4 bytes): glyph_id, palette_index
-      class LayerRecord < Binary::BaseRecord
-        endian :big
+      class LayerRecord
         FOREGROUND_COLOR = 0xFFFF
 
-        uint16 :glyph_id
-        uint16 :palette_index
+        attr_reader :glyph_id, :palette_index
+
+        def initialize(glyph_id:, palette_index:)
+          @glyph_id = glyph_id
+          @palette_index = palette_index
+          freeze
+        end
 
         def uses_foreground_color?
           palette_index == FOREGROUND_COLOR
@@ -71,6 +85,11 @@ module Fontisan
 
         def uses_palette_color?
           !uses_foreground_color?
+        end
+
+        def self.read(data)
+          glyph_id, palette_index = data.unpack("n2")
+          new(glyph_id: glyph_id, palette_index: palette_index)
         end
       end
 
@@ -230,14 +249,16 @@ module Fontisan
         @base_glyph_records = []
         return if num_base_glyph_records.zero?
 
-        # Seek to base glyph records
         io.seek(base_glyph_records_offset)
+        values = read_record_values(io, num_base_glyph_records, 3)
 
-        # Parse each base glyph record (6 bytes each)
-        num_base_glyph_records.times do
-          record_data = io.read(6)
-          record = BaseGlyphRecord.read(record_data)
-          @base_glyph_records << record
+        @base_glyph_records = Array.new(num_base_glyph_records) do |i|
+          offset = i * 3
+          BaseGlyphRecord.new(
+            glyph_id: values[offset],
+            first_layer_index: values[offset + 1],
+            num_layers: values[offset + 2],
+          )
         end
       end
 
@@ -248,15 +269,33 @@ module Fontisan
         @layer_records = []
         return if num_layer_records.zero?
 
-        # Seek to layer records
         io.seek(layer_records_offset)
+        values = read_record_values(io, num_layer_records, 2)
 
-        # Parse each layer record (4 bytes each)
-        num_layer_records.times do
-          record_data = io.read(4)
-          record = LayerRecord.read(record_data)
-          @layer_records << record
+        @layer_records = Array.new(num_layer_records) do |i|
+          offset = i * 2
+          LayerRecord.new(
+            glyph_id: values[offset],
+            palette_index: values[offset + 1],
+          )
         end
+      end
+
+      # Read `count` records of `words` big-endian uint16 fields in one slice.
+      #
+      # @param io [StringIO] Input stream
+      # @param count [Integer] Record count
+      # @param words [Integer] uint16 words per record
+      # @return [Array<Integer>] Flattened field values
+      def read_record_values(io, count, words)
+        expected = count * words * 2
+        bytes = io.read(expected)
+        unless bytes && bytes.bytesize == expected
+          raise CorruptedTableError,
+                "truncated COLR record array (expected #{expected} bytes)"
+        end
+
+        bytes.unpack("n*")
       end
 
       # Find base glyph record for a specific glyph ID
