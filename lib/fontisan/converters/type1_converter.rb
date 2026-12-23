@@ -601,11 +601,7 @@ module Fontisan
         info[:ItalicAngle] = post&.italic_angle.to_f
         info[:isFixedPitch] = (post&.is_fixed_pitch || 0) != 0
         os2 = font.table(Constants::OS2_TAG)
-        weight_class = if os2.respond_to?(:weight_class)
-                         os2.weight_class
-                       elsif os2.respond_to?(:us_weight_class)
-                         os2.us_weight_class
-                       end
+        weight_class = os2&.us_weight_class
         info[:Weight] = if weight_class
                           Type1::PFBGenerator::WEIGHT_NAMES[(weight_class / 100).clamp(1, 9)] || "Regular"
                         else

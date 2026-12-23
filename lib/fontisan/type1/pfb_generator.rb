@@ -109,9 +109,9 @@ module Fontisan
 
       def weight
         os2 = @font.table(Constants::OS2_TAG)
-        return "Regular" unless os2.respond_to?(:weight_class) && os2.weight_class
+        return "Regular" unless os2&.us_weight_class
 
-        WEIGHT_NAMES[(os2.weight_class / 100).clamp(1, 9)] || "Regular"
+        WEIGHT_NAMES[(os2.us_weight_class / 100).clamp(1, 9)] || "Regular"
       end
 
       def italic_angle
@@ -142,7 +142,7 @@ module Fontisan
           "MinFeature" => "{16 16}",
         }
         os2 = @font.table(Constants::OS2_TAG)
-        if os2.respond_to?(:us_weight_class) && os2.us_weight_class
+        if os2&.us_weight_class
           stem = @scaler.scale([100, 80, 90][os2.us_weight_class / 100] || 80)
           entries["StdHW"] = stem
           entries["StdVW"] = stem
