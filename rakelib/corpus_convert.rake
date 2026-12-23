@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "../scripts/corpus/generate_convert_goldens"
-
 # Convert goldens (card 0c). `corpus:convert:verify` only compares;
 # `corpus:convert:regenerate` is the one task that writes. TIER=ci|large|all,
 # ONLY=<font-id>[,<font-id>] narrows verify/regenerate. Needs `opentype-sanitizer`
@@ -22,6 +20,10 @@ namespace :corpus do
   namespace :convert do
     desc "Regenerate convert goldens from the reference (TIER, ONLY)"
     task regenerate: "corpus:fetch" do
+      # Loaded lazily, like the sibling corpus rakelibs: requiring it at
+      # load time pulls in `fontisan` (and its runtime deps) for every
+      # rake invocation, including the cross-gem dock's build-only bundle.
+      require_relative "../scripts/corpus/generate_convert_goldens"
       files = ConvertGoldens.generate(ConvertTasks.tiers, only: ConvertTasks.only)
       ConvertGoldens.write(files)
       puts "[corpus:convert:regenerate] wrote #{files.size} goldens"
@@ -31,6 +33,7 @@ namespace :corpus do
 
     desc "Compare regenerated convert output with the committed goldens; never writes (TIER, ONLY)"
     task verify: "corpus:fetch" do
+      require_relative "../scripts/corpus/generate_convert_goldens"
       problems = ConvertGoldens.verify(ConvertTasks.tiers, only: ConvertTasks.only)
       problems.concat(ConvertGoldens.ots_failures.reject { |f| ConvertGoldens.listed_exceptions.include?(f) }
                       .map { |f| "#{f}: OTS failure not listed in corpus/TRIAGE_CONVERT.md" })
