@@ -556,15 +556,51 @@
               "location": "glyph.0.outline",
               "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
               "severity": "error"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.chws",
+              "message": "chws feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.vchw",
+              "message": "vchw feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`© 2017-2024 Adobe (http://www.adobe.com/).`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://fonts.google.com/noto`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`http://www.adobe.com/type/`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`http://scripts.sil.org/OFL`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 17,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 5,
             "passed": false,
-            "total": 21,
-            "warning_count": 3
+            "total": 27,
+            "warning_count": 5
           },
           "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
           "weight_class": 200,
@@ -762,15 +798,51 @@
               "location": "glyph.0.outline",
               "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
               "severity": "error"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.chws",
+              "message": "chws feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.vchw",
+              "message": "vchw feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`© 2017-2024 Adobe (http://www.adobe.com/).`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://fonts.google.com/noto`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`http://www.adobe.com/type/`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`http://scripts.sil.org/OFL`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 17,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 5,
             "passed": false,
-            "total": 21,
-            "warning_count": 3
+            "total": 27,
+            "warning_count": 5
           },
           "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
           "weight_class": 200,
@@ -968,15 +1040,51 @@
               "location": "glyph.0.outline",
               "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
               "severity": "error"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.chws",
+              "message": "chws feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.vchw",
+              "message": "vchw feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`© 2017-2024 Adobe (http://www.adobe.com/).`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://fonts.google.com/noto`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`http://www.adobe.com/type/`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`http://scripts.sil.org/OFL`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 17,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 5,
             "passed": false,
-            "total": 21,
-            "warning_count": 3
+            "total": 27,
+            "warning_count": 5
           },
           "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
           "weight_class": 200,
@@ -1174,15 +1282,51 @@
               "location": "glyph.0.outline",
               "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
               "severity": "error"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.chws",
+              "message": "chws feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.vchw",
+              "message": "vchw feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`© 2017-2024 Adobe (http://www.adobe.com/).`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://fonts.google.com/noto`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`http://www.adobe.com/type/`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`http://scripts.sil.org/OFL`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 17,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 5,
             "passed": false,
-            "total": 21,
-            "warning_count": 3
+            "total": 27,
+            "warning_count": 5
           },
           "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
           "weight_class": 200,
@@ -1380,15 +1524,51 @@
               "location": "glyph.0.outline",
               "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
               "severity": "error"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.chws",
+              "message": "chws feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "cjk_chws_feature",
+              "location": "GSUB.features.vchw",
+              "message": "vchw feature not found in font. Use chws_tool (https://github.com/googlefonts/chws_tool) to add it.",
+              "severity": "warning"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/0",
+              "message": "Name table record 3/1/1033/0 has repeated characters `/`:\n`© 2017-2024 Adobe (http://www.adobe.com/).`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/11",
+              "message": "Name table record 3/1/1033/11 has repeated characters `/`:\n`https://fonts.google.com/noto`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/12",
+              "message": "Name table record 3/1/1033/12 has repeated characters `/`:\n`http://www.adobe.com/type/`",
+              "severity": "info"
+            },
+            {
+              "category": "name/repeating_characters",
+              "location": "name.3/1/1033/14",
+              "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`http://scripts.sil.org/OFL`",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 17,
             "fatal_count": 0,
-            "info_count": 1,
+            "info_count": 5,
             "passed": false,
-            "total": 21,
-            "warning_count": 3
+            "total": 27,
+            "warning_count": 5
           },
           "version": "Version 2.003;hotconv 1.1.1;makeotfexe 2.6.0",
           "weight_class": 200,
