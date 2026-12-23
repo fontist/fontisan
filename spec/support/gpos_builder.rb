@@ -277,6 +277,14 @@ module GposBuilder
       scripts + features + lookups
   end
 
+  def gpos_load_order_errors(stderr)
+    # Ruby 4.1 ships no leptris native bundle yet; its FFI-fallback notice
+    # is environment noise, not a load-order warning.
+    stderr.lines.reject do |line|
+      line.start_with?("leptris: native acceleration unavailable")
+    end.join
+  end
+
   def gpos_load_order(order, font_path)
     program = <<~RUBY
       font_path = ARGV.pop

@@ -657,7 +657,7 @@ RSpec.describe Fontisan::Tables::Gpos do
         output, errors, status = gpos_load_order(order, path)
         expect(status.exitstatus).to eq(0), errors
         expect(output).to eq("ok\n")
-        expect(errors).to eq("")
+        expect(gpos_load_order_errors(errors)).to eq("")
       end
     end
   end
