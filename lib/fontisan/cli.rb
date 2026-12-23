@@ -506,13 +506,17 @@ module Fontisan
       Supports individual fonts (TTF/OTF) and font collections (TTC/OTC/dfont).
       For collections, validates each font and provides a summary report.
 
+      Validation is profile-driven: profiles are YAML data under
+      lib/fontisan/validation/profiles/ (19 profiles; run --list for all).
+
       Profiles (-p/--profile):
-        indexability     - Fast indexing validation (metadata only, 8 checks)
-        usability        - Installation compatibility
-        production       - Comprehensive quality (default)
-        web              - Web font readiness
-        spec_compliance  - OpenType spec compliance
-        default          - Production profile (alias)
+        default          - Basic model requirements + the 21 default audit checks (default)
+        indexability     - Fast indexing validation (metadata only, 10 requirements)
+        usability        - Installation compatibility (34 requirements)
+        production       - Comprehensive quality (42 requirements)
+        web              - Web font readiness (web-font requirements + OTS/WOFF2 checks)
+        spec_compliance  - OpenType spec compliance (42 requirements)
+        fontspector      - Fontspector universal checks (41 checks)
 
       Collection validation with profiles:
         When validating TTC/OTC/dfont collections, the selected profile
@@ -524,9 +528,9 @@ module Fontisan
         0  No results
         1  Execution errors
         2  Fatal errors found
-        3  Major errors found
-        4  Minor errors found
-        5  Spec violations found
+        3  Errors found
+        4  Warnings found
+        5  Info issues found
     DESC
 
     option :exclude, aliases: "-e", type: :array, desc: "Tests to exclude"

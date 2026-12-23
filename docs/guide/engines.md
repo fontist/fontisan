@@ -105,6 +105,28 @@ The `java` gem (JRuby) carries the shared library only (bundled for linux-x86_64
 
 The plain source gem builds the native extension at install time when a Rust toolchain (`cargo`) and the `rb_sys` gem are present. Without them the install still succeeds and fontisan runs on the Ruby tier.
 
+## Ractors
+
+The Ruby tier works inside non-main Ractors. In a non-main Ractor the engine gate
+records the call in Ractor-local served/counter state and serves the operation
+from the Ruby tier (`super`): the Rust tiers are not loaded there and the
+main-Ractor `Engine` state is never touched. `Fontisan::Engine.served_by` and
+`Fontisan::Engine.counters` called inside the worker report that worker's
+state; after the worker finishes, the main Ractor's state is unchanged.
+
+With a forced tier and strict mode (`FONTISAN_ENGINE=native` plus
+`FONTISAN_ENGINE_STRICT=1`, likewise `ffi`), a call from a non-main Ractor
+raises `Fontisan::Engine::TierUnavailable` — the requested tier is unavailable
+in a worker Ractor. Without strict mode the worker silently runs on Ruby.
+
+Ractor safety covers the facade calls (`Fontisan.info`, `Fontisan.validate`,
+`Fontisan::Reference` read/scan/audit/audit_dir/convert/extract/instance/
+glyph_ids/subset/outline_hashes) and the parsers behind them. `lib/fontisan/ractor_support.rb`
+freezes the BinData and Lutaml caches/snapshots that workers read instead of
+main-Ractor class and module state; `spec/fontisan/ractor_spec.rb` covers the
+facade, the validation runner and the engine isolation. The specs skip on
+engines that have no `Ractor` (JRuby).
+
 ## Troubleshooting
 
 ### "native tier not available"

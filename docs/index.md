@@ -37,7 +37,7 @@ features:
 ---
 
 <WithinHero>
-<HeroCodeBlock title="fontisan"><div class="line"><span class="comment"># Get detailed font information</span></div><div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> info OpenSans-Regular.ttf</div><div class="line">Family: Open Sans    Style: Regular    Format: TTF</div><div class="line"><span class="comment"># Convert between formats</span></div><div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> convert font.ttf --to woff2</div><div class="line"><span class="success">✓</span> font.woff2 created (45% smaller)</div><div class="line"><span class="comment"># Validate with Google Fonts profile</span></div><div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> validate font.ttf -p google_fonts</div><div class="line"><span class="success">✓</span> All 56 checks passed</div></HeroCodeBlock>
+<HeroCodeBlock title="fontisan"><div class="line"><span class="comment"># Get detailed font information</span></div><div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> info OpenSans-Regular.ttf</div><div class="line">Family: Open Sans    Style: Regular    Format: TTF</div><div class="line"><span class="comment"># Convert between formats</span></div><div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> convert font.ttf --to woff2</div><div class="line"><span class="success">✓</span> font.woff2 created (45% smaller)</div><div class="line"><span class="comment"># Validate with the default profile</span></div><div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> validate font.ttf</div><div class="line"><span class="success">✓</span> 31 checks passed</div></HeroCodeBlock>
 </WithinHero>
 
 <style>
@@ -95,7 +95,7 @@ fontisan info font.ttf
 fontisan convert input.ttf --to otf --output output.otf
 
 # Validate fonts
-fontisan validate font.ttf --profile google_fonts
+fontisan validate font.ttf --profile web
 
 # Work with collections
 fontisan unpack fonts.ttc --output-dir ./extracted
@@ -118,8 +118,8 @@ puts info.style
 Fontisan::FontWriter.write(font, 'output.woff2')
 
 # Validate a font
-result = Fontisan::FontValidator.validate('font.otf', profile: :google_fonts)
-puts result.passed?
+report = Fontisan.validate('font.otf', profile: :web)
+puts report.valid?
 ```
 
 ## Migration Guides

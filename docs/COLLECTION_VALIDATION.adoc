@@ -67,14 +67,14 @@ All validation profiles work with font collections. The selected profile determi
 ====
 [source,shell]
 ----
-# Quick validation for indexing (metadata mode, 8 checks, ~5x faster)
-$ fontisan validate /path/to/font.ttc -t indexability
+# Quick validation for indexing (metadata mode, 10 requirements)
+$ fontisan validate /path/to/font.ttc -p indexability
 
-# Comprehensive validation (full mode, 37 checks)
-$ fontisan validate /path/to/font.ttc -t production
+# Comprehensive validation (full mode, 42 requirements)
+$ fontisan validate /path/to/font.ttc -p production
 
 # Web font readiness validation
-$ fontisan validate /path/to/font.ttc -t web
+$ fontisan validate /path/to/font.ttc -p web
 ----
 ====
 

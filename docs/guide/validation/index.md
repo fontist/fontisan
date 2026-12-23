@@ -4,95 +4,83 @@ title: Validation Overview
 
 # Validation Overview
 
-Fontisan provides a comprehensive validation framework for ensuring font quality, structural integrity, and compliance with OpenType specifications.
+Fontisan validates fonts with one profile-driven runner. A **profile** is YAML
+data — a named, ordered list of **requirements** — and every entry point runs
+the same profile data and emits the same issues: `Fontisan.validate`, the CLI,
+`Fontisan::Reference.audit`, `Scan` indexability, and the Rust `native` / `ffi`
+engine tiers.
 
-## Validation Profiles
+Requirements are either generic checks over the typed table models (for
+example "`head.units_per_em` is between 16 and 16384") or named audit checks
+(from the audit `CheckRegistry`). The profile YAML files in
+`lib/fontisan/validation/profiles/` are byte-identical to the ones shipped in
+the Rust engine (`fontisan-rs`).
 
-Fontisan includes predefined validation profiles:
+## Built-in profiles
 
-| Profile | Checks | Speed | Use Case |
-|---------|--------|-------|----------|
-| `indexability` | 8 | Fast | Font discovery and indexing |
-| `usability` | 26 | Medium | Font installation compatibility |
-| `production` | 37 | Full | Comprehensive quality (default) |
-| `web` | 18 | Medium | Web embedding readiness |
-| `spec_compliance` | Full | Slow | OpenType specification compliance |
+Run `fontisan validate --list` for the full list. The main profiles are:
 
-### List Profiles
+| Profile | Requirements | Loading | Use case |
+|---------|--------------|---------|----------|
+| `default` | 31 | full | Basic model requirements + the 21 default audit checks (CLI and API default) |
+| `indexability` | 10 | metadata | Fast font discovery and indexing (metadata tables only) |
+| `usability` | 34 | full | Font installation compatibility |
+| `production` | 42 | full | Comprehensive production quality |
+| `web` | 26 | full | Web embedding readiness (web-font requirements + `ots_compatibility`, `woff2_validation`) |
+| `spec_compliance` | 42 | full | Full OpenType specification compliance |
+| `fontspector` | 41 | full | The Fontspector universal checks |
+
+The remaining profiles are `basic`, `font_book`, `opentype`, `web_font`,
+`audit_default`, and the audit sub-profiles `structural`, `ots`, `layout`,
+`variable`, `hinting`, `spec`, `per_table`. See
+[Validation Profiles](/guide/validation/profiles) for all of them, their
+`import` chains and requirement counts.
+
+## CLI usage
 
 ```bash
-fontisan validate --list
-
-# Available validation profiles:
-#   indexability         - Fast validation for font discovery
-#   usability            - Basic usability for installation
-#   production           - Comprehensive quality checks
-#   web                  - Web embedding and optimization
-#   spec_compliance      - Full OpenType spec compliance
-```
-
-## CLI Usage
-
-### Basic Validation
-
-```bash
-# Validate with default profile (production)
+# Validate with the default profile
 fontisan validate font.ttf
 
-# Font: font.ttf
-# Status: VALID
-#
-# Summary:
-#   Checks performed: 37
-#   Passed: 37
-#   Failed: 0
+# Choose a profile (--profile / -p)
+fontisan validate font.ttf --profile web
+
+# List the available profiles
+fontisan validate --list
+
+# Exclude individual requirements by id
+fontisan validate font.ttf --exclude family_name,postscript_name
 ```
 
-### With Specific Profile
+### Output options
 
-```bash
-# Validate for web use
-fontisan validate font.ttf -t web
+| Option | Meaning |
+|--------|---------|
+| `-f, --format FORMAT` | Output format: `text` (default), `yaml`, `json` |
+| `-S, --summary-report` | Brief summary |
+| `-T, --table-report` | Tabular check result report |
+| `-r, --full-report` | Full detailed report |
+| `-o, --output FILE` | Write the report to a file |
+| `-W, --suppress-warnings` | Suppress warning output |
+| `-R, --return-value-results` | Use the exit code to report the result |
 
-# Validate for indexing
-fontisan validate font.ttf -t indexability
-```
+With `-R`, a passing font exits `0`; failures return `2` (fatal), `3` (error),
+`4` (warning) or `5` (info) according to the worst issue found.
 
-### Output Formats
-
-```bash
-# Table format
-fontisan validate font.ttf -T
-
-# CHECK_ID                    | STATUS | SEVERITY | TABLE
-# ------------------------------------------------------------
-# required_tables             | PASS   | error    | N/A
-# name_version                | PASS   | error    | name
-# family_name                 | PASS   | error    | name
-```
-
-### With Summary
-
-```bash
-fontisan validate font.ttf -t web -S
-
-# Failed checks:
-#   web_font_tables      - Missing required GSUB table
-```
+Collections (TTC/OTC/dfont) are validated per face and summarised; the
+structural collection checks (face count, per-face glyph cap, cmap union) are
+the separate `validate-collection` command.
 
 ## Ruby API
 
-### Basic Validation
-
 ```ruby
-require 'fontisan'
+require "fontisan"
 
-# Validate with default profile
-report = Fontisan.validate('font.ttf')
-puts report.valid?  # => true or false
+# Default profile
+report = Fontisan.validate("font.ttf")
 
-# Validate with specific profile
-report = Fontisan.validate('font.ttf', profile: :web)
+# A specific profile
+report = Fontisan.validate("font.ttf", profile: :web)
 
 if report.valid?
   puts "Font is valid!"
@@ -101,32 +89,51 @@ else
 end
 ```
 
-### Query Results
+An unknown profile name raises `ArgumentError` (`Unknown profile: <name>`).
+
+`Fontisan.validate` returns a `Fontisan::Models::ValidationReport`:
 
 ```ruby
-report = Fontisan.validate('font.ttf', profile: :production)
+report = Fontisan.validate("font.ttf", profile: :production)
 
-# Get issues by severity
-fatal_issues = report.fatal_errors
-error_issues = report.errors_only
-warning_issues = report.warnings_only
-info_issues = report.info_only
+report.valid?              # => true / false
+report.passed?             # alias of valid?
+report.status              # => "valid", "valid_with_warnings" or "invalid"
+report.profile             # => "production"
+report.issues              # => Array<Issue> (severity, category, message, location)
+report.summary             # => Summary (errors, warnings, info counts)
 
-# Get issues by category
-table_issues = report.issues_by_category('table_validation')
+# Query results
+report.errors              # issues with severity "error"
+report.warnings            # issues with severity "warning"
+report.info_issues         # issues with severity "info"
+report.fatal_errors
+report.issues_by_category("family_name")
+report.check_results       # one CheckResult per requirement (check_id, passed, severity, messages)
+report.checks_performed    # requirement ids in evaluation order
+report.failed_checks
+report.passed_checks
+report.result_of(:family_name)
 
-# Get statistics
-failed_ids = report.failed_check_ids
-pass_rate = report.pass_rate
-
-# Export results
-yaml_output = report.to_yaml
-json_output = report.to_json
-summary = report.to_summary  # "2 errors, 3 warnings, 0 info"
+# Serialize
+report.to_yaml
+report.to_json
+report.to_summary
 ```
+
+An issue's `category` is the requirement `id` (or the check code for a
+`type: check` requirement).
+
+### Reference facade
+
+`Fontisan::Reference.audit(path, validate: true)` runs the `default` profile,
+`validate: :fontspector` runs the `fontspector` profile, and any other symbol or
+string is a profile name. Validation issues appear in the result under
+`validation_issues` and `validation_summary`. `Reference.audit_dir` takes the
+same profile name.
 
 ## Next Steps
 
-- [Validation Profiles](/guide/validation/profiles) — Detailed profile documentation
-- [Validation Helpers](/guide/validation/helpers) — Individual validation checks
-- [Custom Validators](/guide/validation/custom) — Create custom validation rules
+- [Validation Profiles](/guide/validation/profiles) — every profile, its imports and counts
+- [Validation Requirements](/guide/validation/helpers) — requirement types and the YAML schema
+- [Custom Validation](/guide/validation/custom) — custom profiles, requirement lists and checks

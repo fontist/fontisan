@@ -163,8 +163,8 @@ fontisan pack Regular.ttf Bold.ttf --output Family.ttc
 # Quick validation
 fontisan validate font.ttf
 
-# Validate for Google Fonts
-fontisan validate font.ttf --profile google_fonts
+# Validate for web embedding
+fontisan validate font.ttf --profile web
 
 # Strict validation
 fontisan validate font.ttf --profile production

@@ -405,20 +405,18 @@ The validator performs the following checks:
 [source,ruby]
 ----
 require 'fontisan'
-require 'fontisan/validation/variable_font_validator'
 
 # Load font
 font = Fontisan::FontLoader.load('variable.ttf')
 
-# Validate
-validator = Fontisan::Validation::VariableFontValidator.new(font)
-errors = validator.validate
+# Validate with the variable profile
+result = Fontisan::Validation::Runner.validate(font, profile: :variable)
 
-if errors.empty?
+if result.issues.empty?
   puts "✓ Variable font is valid"
 else
-  puts "✗ Found #{errors.length} errors:"
-  errors.each { |err| puts "  - #{err}" }
+  puts "✗ Found #{result.issues.length} issues:"
+  result.issues.each { |issue| puts "  - #{issue.message}" }
 end
 ----
 
@@ -562,16 +560,14 @@ svg_content = generator.generate(font)
 # Returns: String containing SVG XML
 ----
 
-=== VariableFontValidator
+=== VariableFontCheck
 
 [source,ruby]
 ----
-# Initialize with font
-validator = Fontisan::Validation::VariableFontValidator.new(font)
-
-# Validate
-errors = validator.validate
-# Returns: Array of error message strings
+# Run the variable profile (its `variable_font` check) against a loaded font
+result = Fontisan::Validation::Runner.validate(font, profile: :variable)
+# result.issues: Array of Models::ValidationReport::Issue
+# result.check_results: one CheckResult per requirement
 ----
 
 === Collection::Builder

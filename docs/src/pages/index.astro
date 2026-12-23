@@ -5,21 +5,21 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const features = [
   { title: "🔄 Font Conversion", details: "Convert between TTF, OTF, WOFF, WOFF2, Type 1 (PFB/PFA), and SVG formats with curve conversion and optimization." },
-  { title: "✅ Font Validation", details: "Comprehensive validation with 5 profiles (OpenType, Google Fonts, Microsoft, Adobe, Production), 56 helpers, and custom DSL." },
+  { title: "✅ Font Validation", details: "One unified, model-driven validation runner: 19 YAML profiles (default, production, web, fontspector, spec_compliance, …) across the Ruby, native and FFI tiers." },
   { title: "🎨 Color Fonts", details: "Full support for COLR/CPAL layered color fonts, sbix bitmap fonts, and SVG-based color fonts." },
   { title: "⚡ Variable Fonts", details: "Process OpenType variable fonts with instance generation, format conversion, and named instance support." },
   { title: "🔧 Font Hinting", details: "Bidirectional hint conversion between TrueType and PostScript formats — a unique Fontisan capability." },
   { title: "📦 Type 1 Support", details: "Adobe Type 1 fonts (PFB/PFA) with eexec decryption, CharString parsing, and conversion to modern formats." },
   { title: "📚 Collections", details: "TTC/OTC/dfont collection support with pack, unpack, table deduplication, and format conversion." },
-  { title: "💎 Pure Ruby", details: "Zero external dependencies. No Python, no C++, no C# required. Works anywhere Ruby runs." },
+  { title: "💎 Pure Ruby", details: "The Ruby tier is pure Ruby — no Python, no C++, no C# required. Optional precompiled Rust native and FFI tiers accelerate the path-based operations." },
 ];
 ---
-<Site title="Fontisan — Universal font processing library for Ruby" description="The most comprehensive font processing library for Ruby — 100% Pure Ruby, no Python, no C++, no C# dependencies.">
+<Site title="Fontisan — Universal font processing library for Ruby" description="The most comprehensive font processing library for Ruby — pure Ruby core (no Python, no C++, no C#), with optional precompiled Rust native and FFI tiers.">
   <section class="fontisan-hero">
-    <div class="pure-ruby-hero">💎 100% Pure Ruby</div>
+    <div class="pure-ruby-hero">💎 Pure Ruby core</div>
     <h1 class="hero-name">Fontisan</h1>
     <p class="hero-text">Universal font processing library for Ruby</p>
-    <p class="hero-tagline">The most comprehensive font library — 100% Pure Ruby, no Python, no C++, no C# dependencies.</p>
+    <p class="hero-tagline">The most comprehensive font library — pure Ruby core, no Python, no C++, no C# dependencies, with optional precompiled Rust tiers.</p>
     <div class="hero-actions">
       <a class="action brand" href={`${base}/guide/`}>Get Started</a>
       <a class="action alt" href="https://github.com/fontist/fontisan">View on GitHub</a>
@@ -34,9 +34,9 @@ const features = [
         <div class="line"><span class="comment"># Convert between formats</span></div>
         <div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> convert font.ttf --to woff2</div>
         <div class="line"><span class="success">✓</span> font.woff2 created (45% smaller)</div>
-        <div class="line"><span class="comment"># Validate with Google Fonts profile</span></div>
-        <div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> validate font.ttf -p google_fonts</div>
-        <div class="line"><span class="success">✓</span> All 56 checks passed</div>
+        <div class="line"><span class="comment"># Validate with the default profile (basic requirements + default audit checks)</span></div>
+        <div class="line"><span class="prompt">$</span> <span class="cmd">fontisan</span> validate font.ttf</div>
+        <div class="line"><span class="success">✓</span> 31 checks passed</div>
       </div>
     </div>
   </section>
@@ -91,7 +91,7 @@ fontisan info font.ttf
 fontisan convert input.ttf --to otf --output output.otf
 
 # Validate fonts
-fontisan validate font.ttf --profile google_fonts
+fontisan validate font.ttf --profile default
 
 # Work with collections
 fontisan unpack fonts.ttc --output-dir ./extracted`}</code></pre>

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Unified, model-driven validation (`Fontisan::Validation::Runner`, #452):
+  19 YAML profiles (`default`, `production`, `web`, `fontspector`,
+  `spec_compliance`, …) byte-identical to the Rust engine's profile data,
+  built from 17 requirement types (generic model requirements over the typed
+  table models, semantic requirements, and named audit checks). Entry points
+  share the runner: `Fontisan.validate(path, profile:)`, CLI
+  `fontisan validate --profile` / `--list`, `Reference.audit(validate:)`, and
+  `Scan` (`indexability`). The native and FFI tiers serve the same profiles.
+- Ractor support (#453): the Ruby tier and the facade (`Fontisan.info`,
+  `Fontisan.validate`, `Reference.*`) run inside non-main Ractors.
+  `lib/fontisan/ractor_support.rb` freezes the BinData and Lutaml
+  caches/snapshots the workers read, and the engine gate records
+  Ractor-local served/counter state without touching main-Ractor state.
+
 ### Fixed
 
 - A CFF source converted to `type1` (PFB) stays with the Ruby tier. The engine
@@ -21,12 +37,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `FONTISAN_ENGINE=auto` (the default) resolves to the Ruby tier until the
-  phase-3 gates pass (fontisan#160); `FONTISAN_ENGINE=native` or `ffi` still
-  select the Rust tiers explicitly. The native-preferring order is kept as
-  `Engine::NATIVE_PREFERRED_ORDER` for the later flip. Engine: fontisan-rs at git rev
-  `daffb3f45b67517e924a3e5d0e113a2ecbde9959` (crate version 0.0.0, not yet on
-  crates.io), bundled as the magnus extension and the C-ABI shared library.
+- `FONTISAN_ENGINE=auto` (the default) resolves the tiers in the order
+  `native`, `ffi`, `ruby` (`Engine::AUTO_ORDER`; the #160 phase-3 gates
+  passed): the native tier serves wherever the gem bundles the extension,
+  FFI is next, and Ruby is the floor. `FONTISAN_ENGINE=native` or `ffi`
+  still select the Rust tiers explicitly. Engine: fontisan-rs at git rev
+  `386cf7cd473720c0fd5a0eebebfc0721a4b50c09` (crate version 0.1.0, published
+  on crates.io on 2026-12-21), bundled as the magnus extension and the C-ABI
+  shared library.
   Platform gems: `x86_64-linux`, `x86_64-linux-musl`, `arm64-darwin`,
   `x86_64-darwin`, `x64-mingw-ucrt`; the `java` gem carries the shared library
   for JRuby. Measured native factors per platform are in `BENCHMARKS.md`.

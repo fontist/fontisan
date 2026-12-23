@@ -100,15 +100,18 @@ Fontisan.convert('input.ttf', to: :otf, output: 'output.otf', options: options)
 ### Validate Fonts
 
 ```ruby
-# Validate with a profile
-result = Fontisan::FontValidator.validate('font.ttf', profile: :google_fonts)
+# Validate with the default profile
+report = Fontisan.validate('font.ttf')
+
+# Or with a named profile
+report = Fontisan.validate('font.ttf', profile: :web)
 
 # Check results
-if result.passed?
+if report.valid?
   puts "Font is valid!"
 else
-  result.errors.each do |error|
-    puts "#{error.code}: #{error.message}"
+  report.issues.each do |issue|
+    puts "#{issue.category}: #{issue.message}"
   end
 end
 ```
@@ -128,7 +131,7 @@ fontisan ls fonts.ttc
 fontisan convert input.ttf --to otf --output output.otf
 
 # Validate fonts
-fontisan validate font.ttf --profile google_fonts
+fontisan validate font.ttf --profile default
 
 # Extract fonts from collection
 fontisan unpack fonts.ttc --output-dir ./extracted

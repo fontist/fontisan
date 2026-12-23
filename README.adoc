@@ -80,7 +80,9 @@ unset, empty, `0`, `false`, `no` and `off` leave it off; any other value raises
 |===
 
 `Fontisan::Engine.served_by(:read)` reports which tier served the last call of
-an operation. See link:docs/guide/engines.md[Engines] for tiers, platforms and
+an operation. All facade operations also work inside non-main Ractors: the
+ruby tier is used there, with Ractor-local served/counter state. See
+link:docs/guide/engines.md[Engines] for tiers, platforms, Ractors and
 troubleshooting.
 
 === Python face
@@ -161,7 +163,7 @@ Font analysis and information::
 Font operations::
 * Generate static font instances from variable fonts
 * Font subsetting with multiple profiles (PDF, web, minimal)
-* Font validation framework with multiple profiles (indexability, usability, production, web, spec_compliance) (see link:docs/VALIDATION.adoc[Validation Guide])
+* Font validation with one unified, profile-driven runner: 19 YAML profiles (default, indexability, usability, production, web, spec_compliance, fontspector, …) shared by the Ruby, native and FFI tiers (see link:docs/VALIDATION.adoc[Validation Guide])
 * Collection management (pack/unpack TTC/OTC/dfont files with table deduplication)
 
 Font format support::
@@ -1137,49 +1139,53 @@ JSON-based workflows.
 
 === General
 
-Fontisan provides validation functionality to ensure font quality, structural
-integrity, and compliance with various standards.
+Fontisan validates fonts with one profile-driven runner. A profile is YAML
+data (a named, ordered list of requirements) under
+`lib/fontisan/validation/profiles/`; the files are byte-identical to the Rust
+engine's profiles. `Fontisan.validate`, the CLI, `Fontisan::Reference.audit`,
+`Scan` indexability and the Rust native/ffi engine tiers all run the same
+profiles and return the same issues.
 
-The validation framework allows developers to create custom validators using a
-declarative DSL. Validators can perform checks on font tables, fields,
-structures, usability, instructions, and glyphs.
+Requirements are generic checks over the typed table models (table presence,
+field ranges/relations/values, name values, cmap/glyf semantic checks) or
+named audit checks from `Fontisan::Audit::CheckRegistry`. See
+link:docs/VALIDATION.adoc[Validation Guide] and
+link:docs/guide/validation/index.md[the validation guide].
 
 === Predefined profiles
 
-Fontisan includes validation profiles for different use cases:
+Fontisan includes 19 validation profiles; `fontisan validate --list` prints
+them all. The main ones:
 
-`indexability`:: Fast font discovery and indexing (~5x faster, 8 checks, metadata-only)
+[cols="1,1,3"]
+|===
+|Profile |Requirements |Purpose
 
-`usability`:: Font installation compatibility (26 checks, macOS Font Book focused)
+|`default` |31 |Basic model requirements + the 21 default audit checks (CLI and API default)
+|`indexability` |10 |Fast font discovery and indexing (metadata-only loading)
+|`usability` |34 |Font installation compatibility
+|`production` |42 |Comprehensive production quality
+|`web` |26 |Web embedding readiness (web-font requirements + `ots_compatibility`, `woff2_validation`)
+|`spec_compliance` |42 |Full OpenType specification compliance
+|`fontspector` |41 |The Fontspector universal checks
+|===
 
-`production`:: Comprehensive production quality (36 checks, OpenType spec compliance - default)
-
-`web`:: Web font embedding readiness (18 checks for web deployment)
-
-`spec_compliance`:: Full OpenType specification compliance (detailed analysis mode)
-
-`default`:: Alias for the production profile
-
+The other profiles are `basic`, `font_book`, `opentype`, `web_font`,
+`audit_default`, and the audit sub-profiles `structural`, `ots`, `layout`,
+`variable`, `hinting`, `spec` and `per_table`. See
+link:docs/guide/validation/profiles.md[Validation Profiles] for their imports
+and requirement counts.
 
 === Command-line usage
 
-==== Validate a font file against a predefined profile
-
-.Validate with default profile
+.Validate a font file against a profile
 [example]
 ====
 [source,shell]
 ----
 $ fontisan validate font.ttf
-----
-====
-
-.Validate for web use
-[example]
-====
-[source,shell]
-----
-$ fontisan validate font.ttf -t web
+$ fontisan validate font.ttf -p web
+$ fontisan validate font.ttf --profile fontspector
 ----
 ====
 
@@ -1190,12 +1196,10 @@ $ fontisan validate font.ttf -t web
 ----
 $ fontisan validate --list
 Available validation profiles:
-  indexability         - Fast validation for font discovery and indexing
-  usability            - Basic usability for installation
-  production           - Comprehensive quality checks
-  web                  - Web embedding and optimization
-  spec_compliance      - Full OpenType spec compliance
-  default              - Default validation profile (alias for production)
+  audit_default        - The 21 default audit checks (legacy CheckRegistry :default)
+  basic                - Essential identity and structural checks (legacy BasicValidator)
+  ...
+  default              - Default validation profile: the basic model requirements plus the default audit checks
 ----
 ====
 
@@ -1204,7 +1208,7 @@ Available validation profiles:
 ====
 [source,shell]
 ----
-$ fontisan validate font.ttf -t production -r -o report.txt
+$ fontisan validate font.ttf -p production -r -o report.txt
 ----
 ====
 
@@ -1214,7 +1218,6 @@ $ fontisan validate font.ttf -t production -r -o report.txt
 [source,shell]
 ----
 $ fontisan validate font.ttf -S -R
-0 errors, 2 warnings, 0 info
 $ echo $?
 4  # Exit code 4 indicates warnings found
 ----
@@ -1237,17 +1240,20 @@ family_name | PASS | error | name
 
 ==== CLI options
 
--t, --test-list PROFILE:: Select validation profile (indexability, usability,
-production, web, spec_compliance, default)
+-p, --profile NAME:: Select validation profile (default: `default`)
 
 -l, --list:: List available validation profiles
+
+-e, --exclude CHECKS:: Exclude specific requirement ids
+
+-f, --format FORMAT:: Output format: `text` (default), `yaml` or `json`
 
 -o, --output FILE:: Write report to file instead of stdout
 
 -r, --full-report:: Generate full detailed report
 
 -R, --return-value-results:: Use return value to indicate results (0=none,
-1=error, 2=fatal, 3=major, 4=minor, 5=info)
+1=execution error, 2=fatal, 3=error, 4=warning, 5=info)
 
 -S, --summary-report:: Generate brief summary report
 
@@ -1255,84 +1261,43 @@ production, web, spec_compliance, default)
 
 -v, --verbose:: Enable verbose output
 
--w, --suppress-warnings:: Suppress warning output
+-W, --suppress-warnings:: Suppress warning output
 
--e, --exclude CHECKS:: Exclude specific checks (comma-separated list)
+-i, --font-index N:: Font index for TTC input (default: 0)
+
+-q, --quiet:: Suppress non-error output
 
 === Collection validation
 
-The `validate` command automatically detects and validates font collections (TTC, OTC, dfont).
-When validating a collection, fontisan validates all fonts in the collection and displays
-per-font results with an overall summary.
+The `validate` command automatically detects and validates font collections
+(TTC, OTC, dfont). When validating a collection, fontisan validates all fonts
+in the collection and displays per-font results with an overall summary.
 
-.Validation profiles with collections
-[example]
-====
-All validation profiles work with font collections. The selected profile determines:
-
-* **Which tables are loaded** - metadata vs full mode
-* **Which checks are performed** - number and type of validations
-* **Performance characteristics** - indexability is ~5x faster than production
-
-For large collections (CJK fonts with 30+ fonts), use the `indexability` profile for fast
-validation when scanning for font discovery, or `production` for comprehensive quality
-checks.
+All validation profiles work with font collections. The selected profile
+determines which tables are loaded (metadata vs full mode) and which
+requirements are performed.
 
 [source,shell]
 ----
-# Quick validation for indexing (metadata mode, 8 checks, ~5x faster)
-$ fontisan validate /path/to/font.ttc -t indexability
+# Quick validation for indexing (metadata mode, 10 requirements)
+$ fontisan validate /path/to/font.ttc -p indexability
 
-# Comprehensive validation (full mode, 37 checks)
-$ fontisan validate /path/to/font.ttc -t production
+# Comprehensive validation (full mode, 42 requirements)
+$ fontisan validate /path/to/font.ttc -p production
 
-# Web font readiness validation
-$ fontisan validate /path/to/font.ttc -t web
+# Web font readiness validation (26 requirements)
+$ fontisan validate /path/to/font.ttc -p web
 ----
 
 The collection validation output includes:
 
 * *Collection header* - Path, type, and number of fonts
 * *Summary* - Total errors, warnings, and info across all fonts
-* *Per-font sections* - Individual validation results for each font with:
-** Font index and name
-** Font path in `collection.ttc:index` format
-** Individual font status (VALID/INVALID/VALID_WITH_WARNINGS)
-** Font-specific errors and warnings
-** Exit codes* - For collections, uses the "worst" status across all fonts:
-** 0 = All fonts valid
-** 2 = Any font has fatal errors
-** 3 = Any font has errors (and no fatal)
-** 4 = Any font has warnings (and no errors)
-** 5 = Any font has info issues (and no errors or warnings)
-====
-
-.Validate a font collection
-[example]
-====
-[source,shell]
-----
-$ fontisan validate /path/to/font.ttc
-Collection: /path/to/font.ttc
-Type: TTC
-Fonts: 4
-
-Summary:
-  Total Errors: 14
-  Total Warnings: 8
-  Total Info: 0
-
-=== Font 0: Lucida Grande ===
-Font: /path/to/font.ttc:0
-Status: INVALID
-...
-
-=== Font 1: Lucida Grande Bold ===
-Font: /path/to/font.ttc:1
-Status: INVALID
-...
-----
-====
+* *Per-font sections* - Individual validation results for each font with its
+  index, `collection.ttc:index` path, status (VALID/INVALID/VALID_WITH_WARNINGS)
+  and issues
+* *Exit codes* - Uses the "worst" status across all fonts (0=valid, 2=fatal,
+  3=error, 4=warning, 5=info)
 
 === Collection structural validation (`validate-collection`)
 
@@ -1360,8 +1325,7 @@ check fails. With no options, only the per-face glyph cap is checked
 
 This command is intentionally separate from `fontisan validate PATH`
 (MECE): `validate` runs profile-based per-face checks;
-`validate-collection` runs collection-level structural checks. They
-do not share a subcommand tree.
+`validate-collection` runs collection-level structural checks.
 
 For programmatic access to the same metadata, see
 `Fontisan::Collection::Reader` — the read-only counterpart to
@@ -1372,21 +1336,6 @@ bytes.
 
 === Ruby API usage
 
-==== Architecture
-
-The validation framework in Ruby consists of:
-
-DSL base class:: `Fontisan::Validators::Validator` provides a declarative syntax
-for defining validation checks
-
-Table validation helpers::
-56 helper methods across 8 core OpenType tables (name, head, maxp, hhea, glyf,
-cmap, post, OS/2) that perform specific validation checks
-
-ValidationReport::
-Structured reports with individual check results, severity levels, and
-comprehensive issue tracking
-
 ==== Using predefined profiles
 
 .Validate with Ruby API
@@ -1396,21 +1345,14 @@ comprehensive issue tracking
 ----
 require 'fontisan'
 
-# Validate with default profile (production)
+# Validate with the default profile
 report = Fontisan.validate('font.ttf')
 puts report.valid?  # => true or false
 
-# Validate with specific profile
+# Validate with a specific profile
 report = Fontisan.validate('font.ttf', profile: :web)
 puts "Errors: #{report.summary.errors}"
 puts "Warnings: #{report.summary.warnings}"
-
-# Check validation status
-if report.valid?
-  puts "Font is valid for web use!"
-else
-  puts "Font has #{report.summary.errors} errors"
-end
 ----
 ====
 
@@ -1427,12 +1369,14 @@ error_issues = report.errors_only
 warning_issues = report.warnings_only
 info_issues = report.info_only
 
-# Get issues by category
-table_issues = report.issues_by_category('table_validation')
+# Get issues by category (the requirement id)
+family_issues = report.issues_by_category('family_name')
 
 # Get check results
 failed_ids = report.failed_check_ids
 pass_rate = report.pass_rate
+failed_checks = report.failed_checks
+result = report.result_of(:family_name)
 
 # Export to different formats
 yaml_output = report.to_yaml
@@ -1441,283 +1385,77 @@ summary = report.to_summary  # "2 errors, 3 warnings, 0 info"
 ----
 ====
 
-.Use validators directly
-[example]
-====
+The `Fontisan::Reference` facade runs the same profiles:
+
 [source,ruby]
 ----
-require 'fontisan'
-
-# Load font
-font = Fontisan::FontLoader.load('font.ttf')
-
-# Use specific validator
-validator = Fontisan::Validators::OpenTypeValidator.new
-report = validator.validate(font)
-
-# Check individual results
-name_check = report.result_of(:name_validation)
-puts name_check.passed?
-puts name_check.severity
+Fontisan::Reference.audit('font.ttf', validate: true)          # default profile
+Fontisan::Reference.audit('font.ttf', validate: :fontspector)  # a profile name
 ----
-====
 
-==== Using custom validators
+==== Requirement schema
 
-===== General
+A requirement has an `id` (unique in the resolved profile; the issue
+`category`), a `type`, an optional `description`, and a `severity` (`error` by
+default). Generic model requirements read the typed table model
+(`head`, `hhea`, `maxp`, `OS/2`, `post`, `name`, `cmap`):
 
-Custom validators inherit from `Fontisan::Validators::Validator` and define
-validation logic using the DSL.
+* `tables_required` — `tables: [tag, ...]`
+* `field_one_of` — `table`, `field`, `values: [...]`
+* `field_range` — `table`, `field`, `min?`, `max?`, `abs?`
+* `field_relation` — `left`, `op`, `right` (`< <= > >= == !=`)
+* `field_any_nonzero`, `field_all_nonzero` — `table`, `fields: [...]`
+* `field_nonempty` — `table`, `field`
+* `name_record` — `platform_id`, `encoding_id`, `language_id`
+* `name_value` — `name_id`, `pattern?`
 
-The DSL provides 6 check methods for different validation types:
+Semantic requirements: `cmap_unicode_mapping`, `cmap_bmp_coverage`,
+`cmap_format4`, `cmap_glyph_indices`, `glyf_accessible`, `glyf_no_clipping`,
+`glyf_valid_contours`. `type: check` with `check: <code>` runs the audit check
+registered under `<code>`.
 
-* `check_table` - Validate table-level properties
-* `check_field` - Validate specific field values
-* `check_structure` - Validate font structure and relationships
-* `check_usability` - Validate usability and best practices
-* `check_instructions` - Validate TrueType instructions/hinting
-* `check_glyphs` - Validate individual glyphs
+==== Using custom profiles and requirements
 
-Each check receives a unique ID, severity level (:info, :warning, :error,
-:fatal), and a validation block.
+Profiles are data: add a YAML file under
+`lib/fontisan/validation/profiles/` (the `name` matches the file name) that
+imports existing profiles and adds requirements:
 
-.Creating a custom validator
-[example]
-====
+[source,yaml]
+----
+name: my_release
+description: "Release gate"
+import: [opentype, fontspector]
+loading_mode: full
+severity_threshold: warning
+requirements:
+  - id: family_name
+    type: name_value
+    name_id: 1
+    severity: error
+----
+
+For runtime composition, evaluate an explicit requirement list:
+
 [source,ruby]
 ----
-require 'fontisan/validators/validator'
+font = Fontisan::FontLoader.load('font.ttf', mode: :metadata)
 
-# Define a custom validator
-class MyFontValidator < Fontisan::Validators::Validator
-  private
+requirements = [
+  Fontisan::Validation::Requirements::FieldRangeRequirement.new(
+    id: "units_per_em", severity: "error",
+    table: "head", field: "units_per_em", min: 16, max: 16384
+  ),
+]
 
-  def define_checks
-    # Check name table
-    check_table :name_validation, 'name', severity: :error do |table|
-      table.valid_version? &&
-        table.valid_encoding_heuristics? &&
-        table.family_name_present? &&
-        table.postscript_name_valid?
-    end
-
-    # Check head table
-    check_table :head_validation, 'head', severity: :error do |table|
-      table.valid_magic? &&
-        table.valid_version? &&
-        table.valid_units_per_em? &&
-        table.valid_bounding_box? &&
-        table.valid_index_to_loc_format? &&
-        table.valid_glyph_data_format?
-    end
-
-    # Check structure
-    check_structure :required_tables, severity: :error do |font|
-      %w[name head maxp hhea].all? { |tag| !font.table(tag).nil? }
-    end
-  end
-end
-
-# Use the validator
-font = Fontisan::FontLoader.load('font.ttf')
-validator = MyFontValidator.new
-report = validator.validate(font)
-
-# Check validation results
-puts report.valid?                           # => true/false
-puts report.status                           # => "valid", "valid_with_warnings", "invalid"
-puts report.summary.errors                   # => number of errors
-puts report.summary.warnings                 # => number of warnings
-
-# Query specific checks
-result = report.result_of(:name_validation)
-puts result.passed?                          # => true/false
-puts result.severity                         # => "error"
-puts result.messages                         # => array of messages
-
-# Get all failed checks
-report.failed_checks.each do |check|
-  puts "#{check.check_id}: #{check.messages.join(', ')}"
-end
-
-# Serialize report
-puts report.to_yaml
-puts report.to_json
+result = Fontisan::Validation::Runner.validate_requirements(font, requirements)
+result.issues.each { |issue| puts "#{issue.category}: #{issue.message}" }
 ----
-====
 
-
-.Using table validation helpers
-[example]
-====
-[source,ruby]
-----
-class ComprehensiveValidator < Fontisan::Validators::Validator
-  private
-
-  def define_checks
-    # Name table validation helpers
-    check_table :name_validation, 'name', severity: :error do |table|
-      table.valid_version? &&
-        table.valid_encoding_heuristics? &&
-        table.family_name_present? &&
-        table.postscript_name_valid?
-    end
-
-    # Head table validation helpers
-    check_table :head_validation, 'head', severity: :error do |table|
-      table.valid_magic? &&
-        table.valid_version? &&
-        table.valid_units_per_em? &&
-        table.valid_bounding_box? &&
-        table.valid_index_to_loc_format? &&
-        table.valid_glyph_data_format?
-    end
-
-    # Maxp table validation helpers
-    check_table :maxp_validation, 'maxp', severity: :error do |table|
-      table.valid_version? &&
-        table.valid_num_glyphs? &&
-        table.valid_max_zones? &&
-        table.has_truetype_metrics? &&
-        table.reasonable_metrics?
-    end
-  end
-end
-----
-====
-
-.Handling validation results
-[example]
-====
-[source,ruby]
-----
-validator = MyFontValidator.new
-report = validator.validate(font)
-
-# Overall validation status
-if report.valid?
-  puts "Font is valid!"
-else
-  puts "Font has issues:"
-
-  # Show errors
-  report.errors.each do |error|
-    puts "  [ERROR] #{error.category}: #{error.message}"
-    puts "          Location: #{error.location}" if error.location
-  end
-
-  # Show warnings
-  report.warnings.each do |warning|
-    puts "  [WARN] #{warning.category}: #{warning.message}"
-  end
-end
-
-# Check specific validation results
-if report.result_of(:name_validation)&.passed?
-  puts "Name table version is valid"
-else
-  puts "Name table version check failed"
-end
-
-# Get summary statistics
-puts "\nValidation Summary:"
-puts "  Total checks: #{report.check_results.count}"
-puts "  Passed: #{report.passed_checks.count}"
-puts "  Failed: #{report.failed_checks.count}"
-puts "  Errors: #{report.summary.errors}"
-puts "  Warnings: #{report.summary.warnings}"
-puts "  Info: #{report.summary.info}"
-----
-====
-
-==== Validation helpers
-
-===== General
-
-The validation framework provides 56 helper methods across 8 core OpenType
-tables. Each helper returns a boolean indicating whether the validation passed.
-
-Name table:
-
-* `valid_version?` - Check if version is 0 or 1
-* `valid_encoding_heuristics?` - Check platform/encoding combinations
-* `has_valid_platform_combos?` - Check for required platform combinations
-* `family_name_present?` - Check if family name exists and is non-empty
-* `postscript_name_present?` - Check if PostScript name exists and is non-empty
-* `postscript_name_valid?` - Check if PostScript name matches required pattern
-
-Head table:
-
-* `valid_magic?` - Check magic number (0x5F0F3CF5)
-* `valid_version?` - Check version is 1.0
-* `valid_units_per_em?` - Check units per em is valid (16-16384)
-* `valid_bounding_box?` - Check bounding box coordinates
-* `valid_index_to_loc_format?` - Check format is 0 or 1
-* `valid_glyph_data_format?` - Check format is 0
-
-Maxp Table:
-
-* `valid_version?` - Check version is 0.5 or 1.0
-* `valid_num_glyphs?` - Check num glyphs >= 1
-* `valid_max_zones?` - Check maxZones is 1 or 2
-* `has_truetype_metrics?` - Check TrueType metrics are present
-* `reasonable_metrics?` - Check metrics are within reasonable bounds
-
-Hhea Table:
-
-* `valid_version?` - Check version is 1.0
-* `valid_metric_data_format?` - Check format is 0
-* `valid_number_of_h_metrics?` - Check count >= 1
-* `valid_ascent_descent?` - Check signs are correct
-* `valid_line_gap?` - Check line gap >= 0
-* `valid_advance_width_max?` - Check max width > 0
-* `valid_caret_slope?` - Check caret slope values
-* `valid_x_max_extent?` - Check extent > 0
-
-Glyf Table:
-
-* `has_empty_glyphs?` - Check for empty glyphs
-* `has_clipped_glyphs?` - Check for clipped glyphs
-* `has_instructions?` - Check for TrueType instructions
-* `contours_valid?` - Check contour counts
-* `glyphs_accessible?` - Check glyph accessibility
-
-Cmap Table:
-
-* `valid_version?` - Check version is 0
-* `has_valid_subtables?` - Check subtable validity
-* `has_unicode_mapping?` - Check for Unicode support
-* `has_valid_bmp_coverage?` - Check BMP coverage
-* `has_valid_format4?` - Check format 4 subtable
-* `glyph_indices_valid?` - Check glyph index validity
-* `supports_platform?` - Check platform support
-
-Post Table:
-
-* `valid_version?` - Check version (1.0, 2.0, 2.5, 3.0, 4.0)
-* `valid_italic_angle?` - Check italic angle range
-* `valid_underline_position?` - Check underline metrics
-* `valid_underline_thickness?` - Check underline thickness
-* `valid_is_fixed_pitch?` - Check fixed pitch flag
-* `has_glyph_names?` - Check for glyph names
-
-OS/2 Table:
-
-* `valid_version?` - Check version (0-5)
-* `valid_weight_class?` - Check weight class (100-900)
-* `valid_width_class?` - Check width class (1-9)
-* `valid_vendor_id?` - Check vendor ID format
-* `valid_typo_metrics?` - Check typographic metrics
-* `valid_win_metrics?` - Check Windows metrics
-* `valid_unicode_ranges?` - Check Unicode range bits
-* `has_valid_panose?` - Check PANOSE classification
-* `valid_selection_flags?` - Check style selection flags
-* `valid_first_char_index?` - Check first character index
-* `valid_last_char_index?` - Check last character index
-* `valid_typo_ascender?` - Check typographic ascender
-* `valid_typo_descender?` - Check typographic descender
-
+Custom requirements subclass `Fontisan::Validation::Requirement` and implement
+`#evaluate(font)` returning `Models::ValidationReport::Issue` records (`#issue`
+builds one with the requirement's id and severity). Custom named checks
+subclass `Fontisan::Audit::Check` (`.call(font)`, `.code`) and are resolved
+through `Fontisan::Audit::CheckRegistry.check_for`.
 
 == Version information
 

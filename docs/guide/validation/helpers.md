@@ -1,188 +1,95 @@
 ---
-title: Validation Helpers
+title: Validation Requirements
 ---
 
-# Validation Helpers
+# Validation Requirements
 
-Fontisan includes 56 validation helpers organized into categories.
+A profile is an ordered list of requirements. Every requirement has an `id`
+(unique in the resolved profile; the issue `category`), a `type` (the
+evaluator), an optional `description`, and a `severity` (`error` by default,
+or `warning`/`info`/`fatal`). There are three kinds of evaluator.
 
-## Table Validation
+## Generic model requirements
 
-### required_tables
+Generic requirements read the typed table model through the field resolver
+(`Fontisan::Validation::Model`). Tables and fields come from the typed
+`Tables::*` models (`head`, `hhea`, `maxp`, `OS/2`, `post`, `name`, `cmap`).
+A table that is absent is skipped (the `tables_required` requirement reports
+missing tables); an unknown field name is an `ArgumentError`.
 
-Checks for required OpenType tables.
+| `type` | Parameters | Passes when |
+|--------|------------|-------------|
+| `tables_required` | `tables: [tag, ...]` | every listed table is present (one issue per missing table) |
+| `field_one_of` | `table`, `field`, `values: [int, ...]` | the field value equals one of `values` |
+| `field_range` | `table`, `field`, `min?`, `max?`, `abs?` | the value (or its absolute value with `abs: true`) is inside the inclusive bounds |
+| `field_relation` | `left`, `op`, `right` (`op` is `<`, `<=`, `>`, `>=`, `==` or `!=`) | `left <op> right`, where both are model paths such as `head.units_per_em` |
+| `field_any_nonzero` | `table`, `fields: [field, ...]` | at least one listed field (or byte of a byte field) is non-zero |
+| `field_all_nonzero` | `table`, `fields: [field, ...]` | every listed field is non-zero |
+| `field_nonempty` | `table`, `field` | the text/byte field is not empty |
+| `name_record` | `platform_id`, `encoding_id`, `language_id` | the `name` table has such a record |
+| `name_value` | `name_id`, `pattern?` | the English name string exists, is non-empty and matches the regex `pattern` |
 
-```ruby
-# Required: name, head, maxp, hhea, post
-# Optional but common: cmap, hmtx, loca, glyf/cff
+Example from `basic.yml`:
+
+```yaml
+  - id: postscript_name
+    type: name_value
+    name_id: 6
+    pattern: "^[A-Za-z0-9-]+$"
+    severity: error
+  - id: units_per_em
+    type: field_range
+    table: head
+    field: units_per_em
+    min: 16
+    max: 16384
 ```
 
-### table_checksums
-
-Validates table checksums.
-
-### table_lengths
-
-Verifies table lengths match headers.
-
-## Name Table Validation
-
-### name_version
-
-Validates version string format.
-
-### family_name
-
-Checks family name presence and format.
-
-### postscript_name
-
-Validates PostScript name compliance.
-
-### name_completeness
-
-Verifies all required name records.
-
-### name_encoding
-
-Validates name record encoding.
-
-## Head Table Validation
-
-### head_magic
-
-Validates magic number (0x5F0F3CF5).
-
-### head_version
-
-Checks head table version.
-
-### head_units_per_em
-
-Validates UPM value (typically 1000 or 2048).
-
-### head_timestamps
-
-Checks created/modified timestamps.
-
-## Metrics Validation
-
-### hhea_metrics
-
-Validates horizontal header metrics.
-
-### vhea_metrics
-
-Validates vertical header metrics.
-
-### os2_metrics
-
-Validates OS/2 table metrics.
-
-### line_gap
-
-Checks line gap values.
-
-## Glyph Validation
-
-### glyph_count
-
-Verifies glyph count consistency.
-
-### glyph_bounds
-
-Validates glyph bounding boxes.
-
-### composite_glyphs
-
-Checks composite glyph structure.
-
-### glyph_names
-
-Validates glyph naming.
-
-## CMAP Validation
-
-### cmap_presence
-
-Checks cmap table presence.
-
-### cmap_format
-
-Validates cmap format.
-
-### cmap_coverage
-
-Checks Unicode coverage.
-
-### cmap_duplicates
-
-Detects duplicate mappings.
-
-## Layout Table Validation
-
-### gsub_validity
-
-Validates GSUB table structure.
-
-### gpos_validity
-
-Validates GPOS table structure.
-
-### feature_list
-
-Checks feature list validity.
-
-### script_list
-
-Validates script list.
-
-## Advanced Validation
-
-### hint_validity
-
-Validates TrueType hints.
-
-### cff_validity
-
-Validates CFF table structure.
-
-### glyf_loca_consistency
-
-Checks glyf/loca consistency.
-
-### maxp_accuracy
-
-Verifies maxp values accuracy.
-
-## Using Helpers Programmatically
-
-```ruby
-require 'fontisan'
-
-font = Fontisan::FontLoader.load('font.ttf')
-validator = Fontisan::Validators::FontValidator.new(font)
-
-# Run specific helper
-result = validator.check_required_tables
-puts result.valid?  # => true or false
-
-# Get all helper results
-results = validator.run_all_helpers
-results.each do |check_id, result|
-  puts "#{check_id}: #{result.status}"
-end
+## Semantic requirements
+
+Semantic requirements carry no parameters; each owns the logic for one table
+model:
+
+| `type` | Passes when |
+|--------|-------------|
+| `cmap_unicode_mapping` | the chosen `cmap` subtable maps at least one codepoint |
+| `cmap_bmp_coverage` | at least one mapped codepoint is in the BMP (`<= U+FFFF`) |
+| `cmap_format4` | a format-4 subtable is present in the `cmap` |
+| `cmap_glyph_indices` | every mapped glyph id is below `maxp.num_glyphs` |
+| `glyf_accessible` | every glyph in `glyf` parses (glyf fonts only) |
+| `glyf_no_clipping` | every non-empty glyph's bounding box lies inside `head`'s box |
+| `glyf_valid_contours` | every simple glyph's contour count is non-negative |
+
+## Named audit checks
+
+`type: check` runs the audit check named by `check` (`Audit::CheckRegistry.check_for(code)`).
+A check emits its own issues and severities; `severity` on the requirement is
+ignored.
+
+```yaml
+  - id: ots_compatibility
+    type: check
+    check: ots_compatibility
 ```
 
-## Helper Categories
+The `audit_default`, `fontspector`, `structural`, `ots`, `layout`, `variable`,
+`hinting`, `spec` and `per_table` profiles are check lists; `web` adds the
+`ots_compatibility` and `woff2_validation` checks to `web_font`.
 
-| Category | Helpers | Focus |
-|----------|---------|-------|
-| Table | 12 | Table structure |
-| Name | 8 | Name records |
-| Head | 6 | Header validation |
-| Metrics | 10 | Font metrics |
-| Glyph | 8 | Glyph data |
-| CMAP | 6 | Character mapping |
-| Layout | 6 | GSUB/GPOS |
-| Advanced | 10 | Complex checks |
+## Evaluation
+
+Requirements are evaluated in order. A requirement that raises becomes the
+fatal issue `Check <id> failed to execute: <class>: <message>` (the audit
+runner's wrap). The runner returns one `CheckResult` per requirement plus the
+flattened issue list; see [Validation Overview](/guide/validation/) for the
+report API.
+
+## Where requirements are defined
+
+- YAML profiles: `lib/fontisan/validation/profiles/`
+- Requirement classes: `lib/fontisan/validation/requirements/`
+- Type → class map: `Fontisan::Validation::Profile::REQUIREMENT_CLASS_MAP`
+- Field resolver: `Fontisan::Validation::Model`
+
+The same schema, requirement types and messages exist in the Rust engine
+(`fontisan-rs/docs/validation.md`).

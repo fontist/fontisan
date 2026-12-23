@@ -4,153 +4,71 @@ title: Validation Profiles
 
 # Validation Profiles
 
-Fontisan includes 5 validation profiles for different use cases.
+A validation profile is YAML data: a name, a description, an optional list of
+profiles to `import`, the `loading_mode` (`metadata` or `full`), a
+`severity_threshold`, and an ordered list of `requirements`. Profiles live in
+`lib/fontisan/validation/profiles/` and are byte-identical to the Rust engine's
+`crates/fontisan/src/validation/profiles/`.
 
-## indexability
-
-Fast font discovery and indexing.
-
-| Property | Value |
-|----------|-------|
-| Checks | 8 |
-| Focus | Metadata-only |
-| Speed | ~5x faster than production |
-
-**Use Cases:**
-- Font indexing systems
-- Quick format verification
-- Batch font discovery
-
-```bash
-fontisan validate font.ttf -t indexability
+```yaml
+name: default
+description: "Default validation profile: the basic model requirements plus the default audit checks"
+import: [basic, audit_default]
+loading_mode: full
+severity_threshold: warning
 ```
 
-**Checks Performed:**
-- Font format validity
-- Basic table presence
-- Name table readability
-- Magic number validation
+`import` is resolved depth-first: imported requirements come first in the
+order of the `import` list, and a requirement `id` that already appears keeps
+its first occurrence. A profile therefore only declares the requirements it
+adds on top of its imports.
 
-## usability
+## Built-in profiles
 
-Font installation compatibility.
+| Profile | Imports | Requirements | Loading | Purpose |
+|---------|---------|--------------|---------|---------|
+| `audit_default` | — | 21 | full | The 21 default audit checks |
+| `basic` | — | 10 | metadata | Essential identity and structural checks |
+| `default` | `basic`, `audit_default` | 31 | full | Default: basic model requirements + the 21 default audit checks |
+| `font_book` | `basic` | 34 | full | Font Book installation checks |
+| `fontspector` | — | 41 | full | The Fontspector universal checks |
+| `hinting` | — | 1 | full | Hinting audit check |
+| `indexability` | `basic` | 10 | metadata | Fast validation for font discovery and indexing |
+| `layout` | — | 4 | full | Layout audit checks |
+| `opentype` | `font_book` | 42 | full | OpenType specification compliance checks |
+| `ots` | — | 1 | full | OTS compatibility audit check |
+| `per_table` | — | 10 | full | Per-table OpenType conformance audit checks |
+| `production` | `opentype` | 42 | full | Comprehensive quality checks |
+| `spec` | — | 12 | full | OpenType specification audit checks |
+| `spec_compliance` | `opentype` | 42 | full | Full OpenType spec compliance |
+| `structural` | — | 3 | full | Structural audit checks |
+| `usability` | `font_book` | 34 | full | Basic usability for installation |
+| `variable` | — | 1 | full | Variable font audit check |
+| `web` | `web_font` | 26 | full | Web font embedding and readiness: web-font requirements + the web audit checks |
+| `web_font` | `basic` | 24 | full | Web font readiness checks |
 
-| Property | Value |
-|----------|-------|
-| Checks | 26 |
-| Focus | macOS Font Book compatibility |
-| Speed | Medium |
+Run `fontisan validate --list` to list the current profiles with their
+descriptions.
 
-**Use Cases:**
-- Font installation verification
-- Desktop font deployment
-- User-facing font distribution
+## Choosing a profile
 
-```bash
-fontisan validate font.ttf -t usability
-```
-
-**Checks Include:**
-- All indexability checks
-- Installation requirements
-- Name table completeness
-- Metrics validity
-
-## production
-
-Comprehensive production quality (default).
-
-| Property | Value |
-|----------|-------|
-| Checks | 37 |
-| Focus | OpenType spec compliance |
-| Speed | Full |
-
-**Use Cases:**
-- Font production pipeline
-- Quality assurance
-- Font release validation
-
-```bash
-fontisan validate font.ttf -t production
-# or
-fontisan validate font.ttf
-```
-
-**Checks Include:**
-- All usability checks
-- OpenType specification compliance
-- Cross-platform compatibility
-- Advanced table validation
-
-## web
-
-Web embedding readiness.
-
-| Property | Value |
-|----------|-------|
-| Checks | 18 |
-| Focus | Web deployment |
-| Speed | Medium |
-
-**Use Cases:**
-- Web font preparation
-- CDN deployment
-- Web performance optimization
-
-```bash
-fontisan validate font.ttf -t web
-```
-
-**Checks Include:**
-- Required web tables
-- Subset compatibility
-- WOFF/WOFF2 readiness
-- Performance optimization
-
-## spec_compliance
-
-Full OpenType specification compliance.
-
-| Property | Value |
-|----------|-------|
-| Checks | Full |
-| Focus | Detailed analysis |
-| Speed | Slow |
-
-**Use Cases:**
-- Font specification audit
-- Certification processes
-- Technical documentation
-
-```bash
-fontisan validate font.ttf -t spec_compliance
-```
-
-**Checks Include:**
-- All production checks
-- Detailed specification analysis
-- Edge case validation
-- Comprehensive reporting
-
-## Profile Comparison
-
-| Feature | indexability | usability | production | web | spec |
-|---------|-------------|-----------|------------|-----|------|
-| Basic validation | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Installation checks | - | ✓ | ✓ | - | ✓ |
-| Spec compliance | - | - | ✓ | - | ✓ |
-| Web optimization | - | - | - | ✓ | - |
-| Detailed analysis | - | - | - | - | ✓ |
-| Speed | Fast | Medium | Full | Medium | Slow |
-
-## Choosing a Profile
-
-| Task | Recommended Profile |
+| Task | Recommended profile |
 |------|---------------------|
-| Indexing fonts | `indexability` |
-| Installing fonts | `usability` |
-| Releasing fonts | `production` |
-| Web deployment | `web` |
-| Specification audit | `spec_compliance` |
-| General use | `production` (default) |
+| Indexing / discovery | `indexability` (metadata loading mode, 10 requirements) |
+| Installation compatibility | `usability` |
+| General quality check (default) | `default` |
+| Release / production quality | `production` |
+| Web embedding (`ots_compatibility`, `woff2_validation`) | `web` |
+| Full OpenType spec compliance | `spec_compliance` |
+| Fontspector universal checks | `fontspector` |
+| A focused audit subset | `structural`, `ots`, `layout`, `variable`, `hinting`, `spec`, `per_table` |
+
+## Adding a profile
+
+Drop a new YAML file in `lib/fontisan/validation/profiles/<name>.yml` whose
+`name` matches the file name; it is discovered when the runner loads the
+profiles. Keep the matching Rust profile in
+`fontisan-rs/crates/fontisan/src/validation/profiles/` byte-identical (an
+equality spec pins the mirror). See [Validation Requirements](/guide/validation/helpers)
+for the requirement schema and [Custom Validation](/guide/validation/custom)
+for programmatic use of requirement lists.

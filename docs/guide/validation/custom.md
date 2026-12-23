@@ -1,195 +1,109 @@
 ---
-title: Custom Validators
+title: Custom Validation
 ---
 
-# Custom Validators
+# Custom Validation
 
-Create custom validation rules using Fontisan's validation DSL.
+Validation rules are data: profiles are YAML files of requirements, and every
+entry point runs the same runner. There are three ways to extend validation.
 
-## Overview
+## 1. Add a profile YAML
 
-Custom validators inherit from `Fontisan::Validators::Validator` and define validation logic using the DSL.
+Create `lib/fontisan/validation/profiles/<name>.yml` (the `name:` must match
+the file name) using the requirement schema from
+[Validation Requirements](/guide/validation/helpers). Profiles can `import`
+existing profiles and add only the requirements they contribute:
 
-## DSL Methods
+```yaml
+name: my_release
+description: "Release gate: OpenType compliance plus the Fontspector checks"
+import: [opentype, fontspector]
+loading_mode: full
+severity_threshold: warning
+requirements:
+  - id: family_name
+    type: name_value
+    name_id: 1
+    severity: error
+```
 
-The DSL provides 6 check methods:
+The profile is listed by `fontisan validate --list` and selectable with
+`fontisan validate font.ttf --profile my_release` and
+`Fontisan.validate("font.ttf", profile: :my_release)`.
 
-| Method | Description |
-|--------|-------------|
-| `check_table` | Validate table-level properties |
-| `check_field` | Validate specific field values |
-| `check_structure` | Validate font structure and relationships |
-| `check_usability` | Validate usability and best practices |
-| `check_instructions` | Validate TrueType instructions/hinting |
-| `check_glyphs` | Validate individual glyphs |
+Because the profile YAML files are mirrored between the Ruby gem and the Rust
+engine (`fontisan-rs/crates/fontisan/src/validation/profiles/`), a new built-in
+profile should be added to both repositories; an equality spec pins the mirror.
 
-## Creating a Validator
+## 2. Run an explicit requirement list
 
-### Basic Structure
+For applications that compose rules at runtime, evaluate a requirement list
+directly against a loaded font. `Fontisan::Validation::Runner.validate_requirements`
+accepts any requirement objects implementing `#id`, `#severity` and
+`#evaluate(font)`.
 
 ```ruby
-require 'fontisan/validators/validator'
+require "fontisan"
 
-class MyFontValidator < Fontisan::Validators::Validator
-  private
+font = Fontisan::FontLoader.load("font.ttf", mode: :metadata)
 
-  def define_checks
-    # Define your checks here
+requirements = [
+  Fontisan::Validation::Requirements::TablesRequiredRequirement.new(
+    id: "required_tables", severity: "error",
+    tables: %w[name head maxp hhea]
+  ),
+  Fontisan::Validation::Requirements::FieldRangeRequirement.new(
+    id: "units_per_em", severity: "error",
+    table: "head", field: "units_per_em", min: 16, max: 16384
+  ),
+]
+
+result = Fontisan::Validation::Runner.validate_requirements(font, requirements)
+result.issues.each { |issue| puts "#{issue.category}: #{issue.message}" }
+result.check_results.each { |cr| puts "#{cr.check_id}: passed=#{cr.passed}" }
+```
+
+### Custom requirement classes
+
+Subclass `Fontisan::Validation::Requirement` and implement `#evaluate(font)`
+returning an array of `Models::ValidationReport::Issue` records (an empty array
+means the font passed). `#issue` builds an issue with the requirement's `id`
+as its category and its configured severity.
+
+```ruby
+class HasFamilyNameRequirement < Fontisan::Validation::Requirement
+  def evaluate(font)
+    name = font.table("name")
+    return [issue("name table is missing", location: "name")] unless name
+    return [] if name.english_name(1)
+
+    [issue("family name (nameID 1) is missing", location: "name.nameID.1")]
+  end
+end
+
+req = HasFamilyNameRequirement.new(id: "has_family_name", severity: "error")
+Fontisan::Validation::Runner.validate_requirements(font, [req])
+```
+
+## 3. Contribute an audit check
+
+Named checks are audit check classes under `Fontisan::Audit::Checks`: a
+subclass of `Fontisan::Audit::Check` implements `.call(font)` returning issues
+and `.code` returning the check code. A profile refers to it with
+`type: check` / `check: <code>`, resolved through
+`Fontisan::Audit::CheckRegistry.check_for(code)`.
+
+```ruby
+class MyCheck < Fontisan::Audit::Check
+  def self.call(font)
+    font.table("head") ? [] : [issue(severity: :error, message: "head table is missing")]
+  end
+
+  def self.code
+    :my_check
   end
 end
 ```
 
-### Table Validation
-
-```ruby
-def define_checks
-  # Check name table
-  check_table :name_validation, 'name', severity: :error do |table|
-    table.valid_version? &&
-      table.valid_encoding_heuristics? &&
-      table.family_name_present? &&
-      table.postscript_name_valid?
-  end
-
-  # Check head table
-  check_table :head_validation, 'head', severity: :error do |table|
-    table.valid_magic? &&
-      table.valid_version? &&
-      table.valid_units_per_em?
-  end
-end
-```
-
-### Structure Validation
-
-```ruby
-def define_checks
-  check_structure :required_tables, severity: :error do |font|
-    %w[name head maxp hhea].all? { |tag| !font.table(tag).nil? }
-  end
-
-  check_structure :optional_tables, severity: :warning do |font|
-    # Check for recommended optional tables
-    %w[cmap hmtx].all? { |tag| !font.table(tag).nil? }
-  end
-end
-```
-
-### Field Validation
-
-```ruby
-def define_checks
-  check_field :units_per_em, 'head.units_per_em', severity: :error do |value|
-    [1000, 2048].include?(value)
-  end
-
-  check_field :font_revision, 'head.font_revision', severity: :warning do |value|
-    value > 0 && value < 100
-  end
-end
-```
-
-### Glyph Validation
-
-```ruby
-def define_checks
-  check_glyphs :glyph_bounds, severity: :warning do |glyph|
-    # Check if glyph has valid bounds
-    !glyph.bounds.nil? &&
-      glyph.bounds.min_x >= -10000 &&
-      glyph.bounds.max_x <= 10000
-  end
-end
-```
-
-## Severity Levels
-
-| Severity | Description |
-|----------|-------------|
-| `:fatal` | Critical error, font unusable |
-| `:error` | Error, font may not work correctly |
-| `:warning` | Warning, best practice violation |
-| `:info` | Informational, no impact |
-
-## Using Custom Validators
-
-```ruby
-# Load font
-font = Fontisan::FontLoader.load('font.ttf')
-
-# Create validator instance
-validator = MyFontValidator.new(font)
-
-# Run validation
-report = validator.validate
-
-# Check results
-if report.valid?
-  puts "Font is valid!"
-else
-  report.errors.each do |error|
-    puts "#{error.check_id}: #{error.message}"
-  end
-end
-```
-
-## Complete Example
-
-```ruby
-require 'fontisan/validators/validator'
-
-class WebFontValidator < Fontisan::Validators::Validator
-  private
-
-  def define_checks
-    # Required tables for web fonts
-    check_structure :web_required_tables, severity: :error do |font|
-      required = %w[name head maxp hhea cmap hmtx]
-      required.all? { |tag| !font.table(tag).nil? }
-    end
-
-    # Name records completeness
-    check_table :name_completeness, 'name', severity: :error do |table|
-      [
-        table.family_name_present?,
-        table.subfamily_name_present?,
-        table.unique_id_present?,
-        table.full_name_present?,
-        table.version_present?
-      ].all?
-    end
-
-    # UPM should be power of 2 for web
-    check_field :web_units_per_em, 'head.units_per_em', severity: :info do |value|
-      [256, 512, 1024, 2048, 4096].include?(value)
-    end
-
-    # Check for GSUB (recommended for web)
-    check_structure :web_gsub_presence, severity: :info do |font|
-      !font.table('GSUB').nil?
-    end
-  end
-end
-
-# Use the validator
-font = Fontisan::FontLoader.load('font.ttf')
-validator = WebFontValidator.new(font)
-report = validator.validate
-
-puts report.to_summary
-```
-
-## Integrating with Profiles
-
-Custom validators can be integrated into validation profiles:
-
-```ruby
-# Create a custom profile
-profile = Fontisan::Validators::ValidationProfile.new(
-  name: :my_custom,
-  validators: [MyFontValidator]
-)
-
-# Use the profile
-report = Fontisan.validate('font.ttf', profile: profile)
-```
+Add a `when :my_check` branch to `Fontisan::Audit::CheckRegistry.check_for` so
+profiles can reference the check by code.

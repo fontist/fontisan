@@ -21,10 +21,11 @@ Font-Validator is Microsoft's C# tool for comprehensive font validation.
 
 | Font-Validator | Fontisan |
 |----------------|----------|
-| Auto | `fontisan validate -t indexability` |
-| Full | `fontisan validate -t production` |
-| Web | `fontisan validate -t web` |
-| Custom | `fontisan validate -t spec_compliance` |
+| Auto | `fontisan validate font.ttf -p indexability` |
+| Full | `fontisan validate font.ttf -p production` |
+| Web | `fontisan validate font.ttf -p web` |
+| Custom | `fontisan validate font.ttf -p spec_compliance` |
+| Universal checks | `fontisan validate font.ttf -p fontspector` |
 
 ## Feature Comparison
 
@@ -32,10 +33,10 @@ Font-Validator is Microsoft's C# tool for comprehensive font validation.
 
 | Feature | Font-Validator | Fontisan |
 |---------|----------------|----------|
-| Profiles | 3+ | 5 |
-| Helpers | ~50 | 56 |
+| Profiles | 3+ | 19 |
+| Requirements / checks | ~50 helpers | 17 requirement types + 21 default / 41 fontspector checks |
 | Coverage reports | ✅ | ✅ |
-| Custom rules | ❌ | ✅ |
+| Custom rules | ❌ | ✅ (YAML profiles, requirement classes, audit checks) |
 | Severity levels | ✅ | ✅ |
 | Output formats | XML | YAML, JSON, Text |
 
@@ -162,7 +163,7 @@ fontisan validate font.ttf
 FontValidator.exe -Profile Full font.ttf
 
 # Fontisan
-fontisan validate font.ttf -t production
+fontisan validate font.ttf -p production
 ```
 
 ### Output Format
@@ -175,19 +176,18 @@ FontValidator.exe -Output report.xml font.ttf
 fontisan validate font.ttf --format json
 ```
 
-## Custom Validators
+## Custom Validation
 
-Fontisan allows custom validation rules (not available in Font-Validator):
+Fontisan allows custom validation rules (not available in Font-Validator), as
+YAML profile requirements or requirement classes:
 
 ```ruby
-class MyValidator < Fontisan::Validators::Validator
-  def define_checks
-    check_table :name_check, 'name', severity: :error do |table|
-      table.family_name_present? &&
-        table.postscript_name_valid?
-    end
-  end
-end
+requirements = [
+  Fontisan::Validation::Requirements::NameValueRequirement.new(
+    id: "family_name", severity: "error", name_id: 1
+  ),
+]
+Fontisan::Validation::Runner.validate_requirements(font, requirements)
 ```
 
 ## CI/CD Integration

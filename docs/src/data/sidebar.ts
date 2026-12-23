@@ -114,9 +114,9 @@ export const SIDEBAR: Record<string, { text: string; items?: { text: string; lin
 
             { text: "Validation Profiles", link: "/guide/validation/profiles" },
 
-            { text: "Validation Helpers", link: "/guide/validation/helpers" },
+            { text: "Validation Requirements", link: "/guide/validation/helpers" },
 
-            { text: "Custom Validators", link: "/guide/validation/custom" },
+            { text: "Custom Validation", link: "/guide/validation/custom" },
 
           ],
 
@@ -428,11 +428,11 @@ export const SIDEBAR: Record<string, { text: string; items?: { text: string; lin
 
           items: [
 
-            { text: "FontValidator", link: "/api/validators/font-validator" },
+            { text: "Fontisan.validate / Runner", link: "/api/validators/font-validator" },
 
-            { text: "ValidationProfile", link: "/api/validators/profile" },
+            { text: "Validation::Profile", link: "/api/validators/profile" },
 
-            { text: "ValidationHelper", link: "/api/validators/helper" },
+            { text: "Validation Requirements", link: "/api/validators/helper" },
 
           ],
 

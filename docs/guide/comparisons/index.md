@@ -63,10 +63,10 @@ Fontisan is the **only** library that supports bidirectional hint conversion:
 
 Unlike fonttools, Fontisan includes comprehensive validation:
 
-- 5 validation profiles
-- 56 validation helpers
-- Custom validation DSL
-- Detailed error reporting
+- 19 unified YAML profiles (default, indexability, usability, production, web, spec_compliance, fontspector, …)
+- One model-driven runner across the Ruby, native and FFI tiers
+- Typed model requirements, semantic checks and the audit check registry
+- Detailed issue reporting with severities and locations
 
 ### 📦 All-in-One
 
