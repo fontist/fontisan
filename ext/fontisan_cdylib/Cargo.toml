@@ -16,4 +16,4 @@ crate-type = ["cdylib"]
 # The fontisan crate is published (0.1.0, 2026-12-21); the gem still pins a
 # newer engine rev. Move to a `fontisan = { version = "=<release>", features =
 # ["ffi"] }` pin on the next crates.io release.
-fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "36d6dd9bc71cc3c3cc37fdb848bce17f42ab9858", features = ["ffi"] }
+fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "aea6344a6b25aa15c35960c88703374bbfb73c20", features = ["ffi"] }

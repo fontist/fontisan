@@ -220,7 +220,7 @@ dependencies = [
 [[package]]
 name = "fontisan"
 version = "0.1.0"
-source = "git+https://github.com/fontist/fontisan-rs?rev=36d6dd9bc71cc3c3cc37fdb848bce17f42ab9858#36d6dd9bc71cc3c3cc37fdb848bce17f42ab9858"
+source = "git+https://github.com/fontist/fontisan-rs?rev=aea6344a6b25aa15c35960c88703374bbfb73c20#aea6344a6b25aa15c35960c88703374bbfb73c20"
 dependencies = [
  "brotli",
  "brotli-decompressor",
