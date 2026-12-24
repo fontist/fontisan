@@ -60,6 +60,7 @@ module Fontisan
 
       # Forget the memoised probe (tests, or after installing the extension).
       def reset!
+        Fontisan::RactorSupport.assert_main_ractor!("fontisan native reset")
         remove_instance_variable(:@available) if defined?(@available)
       end
 

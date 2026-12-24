@@ -57,6 +57,20 @@ RSpec.describe "Ractor support" do
     expect(got).to eq([false, false])
   end
 
+  it "refuses Native and Ffi resets in a Ractor" do
+    got = ractor_value(Ractor.new do
+      [Fontisan::Native, Fontisan::Ffi].map do |tier|
+        tier.reset!
+        nil
+      rescue StandardError => e
+        [e.class.name, e.message]
+      end
+    end)
+
+    expect(got.map { |error| error[0] }).to eq(%w[Fontisan::Error Fontisan::Error])
+    expect(got.map { |error| error[1] }).to all(include("main Ractor"))
+  end
+
   it "loads and reads a font with FontLoader inside a Ractor" do
     expected = begin
       main_font = Fontisan::FontLoader.load(ttf, mode: :metadata)

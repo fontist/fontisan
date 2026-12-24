@@ -72,6 +72,7 @@ module Fontisan
 
       # Forget the memoised probe and the loaded library.
       def reset!
+        Fontisan::RactorSupport.assert_main_ractor!("fontisan ffi reset")
         @client = nil
         remove_instance_variable(:@available) if defined?(@available)
       end

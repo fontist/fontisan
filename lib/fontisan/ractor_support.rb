@@ -61,6 +61,14 @@ module Fontisan
         !Ractor.current.equal?(Ractor.main)
     end
 
+    # Raise unless the caller is the main Ractor: a public mutator that resets
+    # class-level tier state must name its contract before touching it.
+    def assert_main_ractor!(operation)
+      return unless non_main_ractor?
+
+      raise Fontisan::Error, "#{operation} must be called in the main Ractor"
+    end
+
     # A deeply frozen, shareable copy of +value+. Falls back to +value+ where
     # Ractor is unavailable or the value cannot be made shareable.
     def shareable(value)
