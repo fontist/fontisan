@@ -27,8 +27,8 @@
       "outcome": "ok",
       "output": {
         "format": "pfb",
-        "sha256": "45a672b6ab1da5190678bb74d29bfa8a750d6cc0d7e78205dc6a3d3a9a92020e",
-        "size": 199122
+        "sha256": "d402480ecdeb523b98494a4b8e71804c93bd4b9360faa436d91e6cd7f2ff2c30",
+        "size": 199125
       },
       "params": {
         "op": "format",
