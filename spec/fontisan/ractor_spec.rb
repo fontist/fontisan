@@ -40,6 +40,37 @@ RSpec.describe "Ractor support" do
      report.issues.map { |i| [i.severity, i.category, i.message, i.location] }]
   end
 
+  it "computes ConversionOptions.generating_options in a Ractor" do
+    got = ractor_value(Ractor.new do
+      Fontisan::ConversionOptions.generating_options
+    end)
+
+    expect(got).to include(:hinting_mode, :write_pfm)
+    expect(got).to all(be_a(Symbol))
+  end
+
+  it "reports Native and Ffi probes unavailable in a Ractor" do
+    got = ractor_value(Ractor.new do
+      [Fontisan::Native.available?, Fontisan::Ffi.available?]
+    end)
+
+    expect(got).to eq([false, false])
+  end
+
+  it "refuses Native and Ffi resets in a Ractor" do
+    got = ractor_value(Ractor.new do
+      [Fontisan::Native, Fontisan::Ffi].map do |tier|
+        tier.reset!
+        nil
+      rescue StandardError => e
+        [e.class.name, e.message]
+      end
+    end)
+
+    expect(got.map { |error| error[0] }).to eq(%w[Fontisan::Error Fontisan::Error])
+    expect(got.map { |error| error[1] }).to all(include("main Ractor"))
+  end
+
   it "loads and reads a font with FontLoader inside a Ractor" do
     expected = begin
       main_font = Fontisan::FontLoader.load(ttf, mode: :metadata)
