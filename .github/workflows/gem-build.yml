@@ -58,7 +58,7 @@ jobs:
   ci-data:
     runs-on: ubuntu-22.04
     outputs:
-      result: ${{ steps.fetch.outputs.result }}
+      result: ${{ steps.plan.outputs.result }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,6 +78,24 @@ jobs:
             exclude: [x64-mingw32]
           stable-ruby-versions: |
             only: [3.2, 3.3, 3.4, 4.0, 4.1]
+
+      # Never ship a `-linux` gem beside a `-linux-musl` one: the common
+      # `-linux` tag matches musl hosts too, and some bundler/rubygems
+      # versions then pick the glibc build for a musl system
+      # (rake-compiler-dock#117). Publish the glibc builds as
+      # `-linux-gnu` — the canonical dock platform name — so the set is
+      # gnu + musl only.
+      - id: plan
+        name: Tag the Linux gnu builds -linux-gnu (rake-compiler-dock#117)
+        env:
+          RESULT: ${{ steps.fetch.outputs.result }}
+        run: |
+          mapped=$(jq -c '.["supported-ruby-platforms"] |= (map(
+            if . == "x86_64-linux" then "x86_64-linux-gnu"
+            elif . == "aarch64-linux" then "aarch64-linux-gnu"
+            elif . == "arm-linux" then "arm-linux-gnu"
+            else . end) | unique)' <<< "$RESULT")
+          echo "result=$mapped" >> "$GITHUB_OUTPUT"
 
   native:
     name: Build ${{ matrix.ruby-platform }} gem
@@ -136,11 +154,27 @@ jobs:
       # Drop this when a stable rb_sys ships a 4.1-capable dock.
       # Pinned to the exact release: the floating major tag moves its
       # rake-compiler-dock image.
+      # rb-sys publishes the -linux-gnu images under their gnu names
+      # (x86_64-linux-gnu, aarch64-linux-gnu) except arm-linux-gnu, whose
+      # alias is not built — the arm-linux container is the same image.
+      # rb-sys-dock honours a preset RCD_IMAGE; the RUBY_TARGET platform
+      # string stays the gnu name, so the gem is named -<platform>-gnu.
+      - name: Resolve the dock image for this platform
+        id: dock
+        run: |
+          set -euo pipefail
+          repo="rbsys/${{ matrix.ruby-platform }}"
+          if [ "${{ matrix.ruby-platform }}" = "arm-linux-gnu" ]; then
+            repo="rbsys/arm-linux"
+          fi
+          echo "image=${repo}:docker-rake-compiler-dock-1.13" >> "$GITHUB_OUTPUT"
+
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
         env:
           RUSTFLAGS: ${{ contains(matrix.ruby-platform, 'musl') && '-C target-feature=-crt-static' || '' }}
           RUBY_CC_VERSION: "4.1.0:4.0.7:3.4.11:3.3.12:3.2.11"
+          RCD_IMAGE: ${{ steps.dock.outputs.image }}
         with:
           platform: ${{ matrix.ruby-platform }}
           tag: "docker-rake-compiler-dock-1.13"
@@ -161,8 +195,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { platform: x86_64-linux, os: ubuntu-22.04 }
-          - { platform: aarch64-linux, os: ubuntu-22.04-arm }
+          - { platform: x86_64-linux-gnu, os: ubuntu-22.04 }
+          - { platform: aarch64-linux-gnu, os: ubuntu-22.04-arm }
           - { platform: arm64-darwin, os: macos-15 }
           - { platform: x86_64-darwin, os: macos-15-intel }
           - { platform: x64-mingw-ucrt, os: windows-2025 }
@@ -223,7 +257,7 @@ jobs:
             gem unpack "$gem" --target "unpacked/$2"
             cp unpacked/$2/fontisan-*/lib/fontisan/ffi/*fontisan_cdylib.* "lib/fontisan/ffi/$2/"
           }
-          stage x86_64-linux linux-x86_64
+          stage x86_64-linux-gnu linux-x86_64
           stage arm64-darwin darwin-arm64
           stage x86_64-darwin darwin-x86_64
           stage x64-mingw-ucrt windows-x86_64
