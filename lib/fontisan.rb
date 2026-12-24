@@ -48,6 +48,12 @@ require "fontisan/ractor_support"
 # where lutaml-model raises at configure time and took every boot down.
 loadable = lambda do |library|
   require library
+  # moxml's Leptris XML adapter talks to Leptris::XML::NativeNode, which
+  # only exists when leptris's compiled native layer loaded. Ruby 4.1 has
+  # no native_4_1 bundle yet (leptris falls back to FFI), so take the next
+  # XML engine instead of an adapter that raises on every document edit.
+  return false if library == "leptris" && !defined?(Leptris::XML::NativeNode)
+
   true
 rescue LoadError
   false
