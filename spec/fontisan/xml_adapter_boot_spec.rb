@@ -26,6 +26,16 @@ RSpec.describe "XML adapter selection at boot" do
 
   it "selects leptris when its library loads and lutaml-model knows it" do
     skip "leptris is not in this bundle" unless Gem.loaded_specs.key?("leptris")
+    # Ruby 4.1 has no leptris native layer yet; moxml's leptris adapter
+    # needs it, so the boot probe must pick the next engine there.
+    begin
+      require "leptris"
+    rescue LoadError
+      skip "leptris native layer is unavailable"
+    end
+    unless defined?(Leptris::XML::NativeNode)
+      skip "leptris native layer is unavailable"
+    end
 
     expect(booted_adapter).to eq("leptris")
   end

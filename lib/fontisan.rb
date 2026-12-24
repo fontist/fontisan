@@ -48,6 +48,12 @@ require "fontisan/ractor_support"
 # where lutaml-model raises at configure time and took every boot down.
 loadable = lambda do |library|
   require library
+  # moxml's Leptris XML adapter talks to Leptris::XML::NativeNode, which
+  # only exists when leptris's compiled native layer loaded. Ruby 4.1 has
+  # no native_4_1 bundle yet (leptris falls back to FFI), so take the next
+  # XML engine instead of an adapter that raises on every document edit.
+  return false if library == "leptris" && !defined?(Leptris::XML::NativeNode)
+
   true
 rescue LoadError
   false
@@ -70,6 +76,19 @@ end
 unless xml_adapter
   # Nothing was accepted: let lutaml-model's own error surface.
   Lutaml::Model::Config.configure { |config| config.xml_adapter_type = :rexml }
+end
+
+# Moxml's own default adapter (used by Moxml.new directly, e.g. the TTX
+# exporter) resolves independently of lutaml-model's config. Point it at
+# the adapter chosen above so both XML lanes agree — on Ruby 4.1 moxml's
+# leptris default crashes without the native layer.
+begin
+  require "moxml"
+  if Moxml::Config.respond_to?(:default_adapter=)
+    Moxml::Config.default_adapter = (xml_adapter && xml_adapter.first) || :rexml
+  end
+rescue LoadError
+  nil
 end
 
 module Fontisan
