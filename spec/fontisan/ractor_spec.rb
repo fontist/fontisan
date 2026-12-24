@@ -40,6 +40,15 @@ RSpec.describe "Ractor support" do
      report.issues.map { |i| [i.severity, i.category, i.message, i.location] }]
   end
 
+  it "computes ConversionOptions.generating_options in a Ractor" do
+    got = ractor_value(Ractor.new do
+      Fontisan::ConversionOptions.generating_options
+    end)
+
+    expect(got).to include(:hinting_mode, :write_pfm)
+    expect(got).to all(be_a(Symbol))
+  end
+
   it "loads and reads a font with FontLoader inside a Ractor" do
     expected = begin
       main_font = Fontisan::FontLoader.load(ttf, mode: :metadata)

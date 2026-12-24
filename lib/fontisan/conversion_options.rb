@@ -60,14 +60,14 @@ module Fontisan
     # converters `require_relative` this file, creating a load cycle that
     # prevents resolving `FormatConverter` at class-definition time. The first
     # call resolves all strategies (which are loaded before any conversion
-    # actually runs) and caches the result.
+    # actually runs) and caches the result per Ractor.
     #
     # @return [Array<Symbol>]
     def self.generating_options
-      @generating_options ||= (
-        STATIC_GENERATING_OPTIONS +
-        Converters::FormatConverter.all_strategy_option_names
-      ).uniq.freeze
+      Fontisan::RactorSupport.local_fetch(:conversion_generating_options) do
+        (STATIC_GENERATING_OPTIONS +
+          Converters::FormatConverter.all_strategy_option_names).uniq.freeze
+      end
     end
 
     # Valid hinting modes
