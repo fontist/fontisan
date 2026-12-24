@@ -64,6 +64,7 @@ module Fontisan
 
       # Probe: true only when the `ffi` gem and a compatible library both load.
       def available?
+        return false if Fontisan::RactorSupport.non_main_ractor?
         return @available if defined?(@available)
 
         @available = probe

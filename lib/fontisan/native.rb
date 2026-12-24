@@ -52,6 +52,7 @@ module Fontisan
       # gem expects. Any load failure (missing library, missing symbol, ABI
       # mismatch, a broken loader) is a plain false, never an exception.
       def available?
+        return false if Fontisan::RactorSupport.non_main_ractor?
         return @available if defined?(@available)
 
         @available = probe.tap { |ok| warn_unusable unless ok }

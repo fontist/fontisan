@@ -49,6 +49,14 @@ RSpec.describe "Ractor support" do
     expect(got).to all(be_a(Symbol))
   end
 
+  it "reports Native and Ffi probes unavailable in a Ractor" do
+    got = ractor_value(Ractor.new do
+      [Fontisan::Native.available?, Fontisan::Ffi.available?]
+    end)
+
+    expect(got).to eq([false, false])
+  end
+
   it "loads and reads a font with FontLoader inside a Ractor" do
     expected = begin
       main_font = Fontisan::FontLoader.load(ttf, mode: :metadata)
