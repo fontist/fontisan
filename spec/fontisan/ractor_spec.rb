@@ -71,6 +71,24 @@ RSpec.describe "Ractor support" do
     expect(got.map { |error| error[1] }).to all(include("main Ractor"))
   end
 
+  it "refuses Engine tier registration in a Ractor" do
+    got = ractor_value(Ractor.new do
+      %i[install register register_tier].map do |operation|
+        case operation
+        when :install then Fontisan::Engine.install(Fontisan::Reference)
+        when :register then Fontisan::Engine.register(:native, Fontisan::Native)
+        when :register_tier then Fontisan::Engine.register_tier(:native, Fontisan::Native)
+        end
+        nil
+      rescue StandardError => e
+        [e.class.name, e.message]
+      end
+    end)
+
+    expect(got.map { |error| error[0] }).to all(eq("Fontisan::Error"))
+    expect(got.map { |error| error[1] }).to all(include("main Ractor"))
+  end
+
   it "loads and reads a font with FontLoader inside a Ractor" do
     expected = begin
       main_font = Fontisan::FontLoader.load(ttf, mode: :metadata)

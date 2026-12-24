@@ -140,6 +140,7 @@ module Fontisan
     class << self
       # Prepend the gates onto +reference+ (once).
       def install(reference)
+        Fontisan::RactorSupport.assert_main_ractor!("fontisan engine install")
         return if reference.singleton_class.include?(Gate)
 
         originals = OPS.to_h { |operation| [operation, reference.method(operation)] }
@@ -311,6 +312,7 @@ module Fontisan
       # Register a provider independently of Reference's lazy installation.
       # Providers survive reset!; reset! on a provider is optional.
       def register_tier(name, mod)
+        Fontisan::RactorSupport.assert_main_ractor!("fontisan tier registration")
         validate_registration!(name, mod)
         @mutex.synchronize do
           @registered_tiers = @registered_tiers.merge(name.to_sym => mod).freeze
@@ -321,6 +323,7 @@ module Fontisan
       # Override a tier object until reset! (tests, or the extension itself). A bad
       # registration raises here, at setup, never as a silent fallback later.
       def register(name, tier)
+        Fontisan::RactorSupport.assert_main_ractor!("fontisan tier registration")
         return register_tier(name, tier) if @loading_face
 
         validate_registration!(name, tier)
