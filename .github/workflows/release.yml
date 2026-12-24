@@ -242,6 +242,20 @@ jobs:
           supported-ruby-platforms: |
             exclude: [x64-mingw32]
 
+      # Same mapping as gem-build.yml: the glibc builds ship as
+      # -linux-gnu, beside the -linux-musl ones.
+      - id: plan
+        name: Tag the Linux gnu builds -linux-gnu (rake-compiler-dock#117)
+        env:
+          RESULT: ${{ steps.fetch.outputs.result }}
+        run: |
+          mapped=$(jq -c '.["supported-ruby-platforms"] |= (map(
+            if . == "x86_64-linux" then "x86_64-linux-gnu"
+            elif . == "aarch64-linux" then "aarch64-linux-gnu"
+            elif . == "arm-linux" then "arm-linux-gnu"
+            else . end) | unique)' <<< "$RESULT")
+          echo "result=$mapped" >> "$GITHUB_OUTPUT"
+
       - name: Download the built gems
         uses: actions/download-artifact@v4
         with:
@@ -263,7 +277,7 @@ jobs:
           # The fetch result is JSON with quotes and braces — inlining it
           # via ${{ }} shatters the script's quoting, so it travels as an
           # environment variable instead.
-          FETCH_RESULT: ${{ steps.fetch.outputs.result }}
+          FETCH_RESULT: ${{ steps.plan.outputs.result }}
         run: |
           VERSION="${{ needs.prepare-version.outputs.version }}"
           expected=(
