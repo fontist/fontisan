@@ -544,14 +544,23 @@ if defined?(Lutaml::Model::RactorSupport)
 
       module Serialize
         module ClassMethods
+          # The snapshot is a Marshal blob: Utils.deep_dup keeps live
+          # Mapping/Sequence references (the Sequence key of
+          # sequence_importable_mappings and options[:sequence]), so making
+          # that copy shareable froze the live mapping of every model class
+          # defined after fontisan — breaking later deferred imports (e.g.
+          # omml's ensure_mappings_imported! raises FrozenError).
           def fontisan_publish_ractor_mappings!
             return unless defined?(Ractor) && Ractor.respond_to?(:make_shareable)
             return if Fontisan::RactorSupport.non_main_ractor?
 
-            snapshot = Fontisan::RactorSupport.shareable(
-              Utils.deep_dup(@mappings || {}),
-            )
-            @fontisan_ractor_mappings = snapshot if Ractor.shareable?(snapshot)
+            snapshot = {}
+            (@mappings || {}).each do |format, mapping|
+              snapshot[format] = Marshal.dump(mapping).freeze
+            rescue StandardError
+              next
+            end
+            @fontisan_ractor_mappings = Ractor.make_shareable(snapshot.freeze)
           rescue StandardError
             nil
           end
@@ -563,7 +572,14 @@ if defined?(Lutaml::Model::RactorSupport)
             return cache[self] if cache.key?(self)
 
             snapshot = @fontisan_ractor_mappings
-            cache[self] = snapshot ? Utils.deep_dup(snapshot) : {}
+            cache[self] = if snapshot
+                            snapshot.each_with_object({}) do |(format, blob), hash|
+                              # rubocop:disable-next Security/MarshalLoad
+                              hash[format] = Marshal.load(blob)
+                            end
+                          else
+                            {}
+                          end
           end
         end
 

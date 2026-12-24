@@ -187,4 +187,22 @@ RSpec.describe "Ractor support" do
     end)
     expect(got_hashes).to eq(expected_hashes)
   end
+
+  it "publishes a mapping snapshot without freezing the live mapping" do
+    # A deferred sequence import keeps the live mapping reachable from the
+    # snapshot through the Sequence key of sequence_importable_mappings. A
+    # deep_dup copy made shareable froze that live mapping, so the model's
+    # later ensure_mappings_imported! raised FrozenError (the omml models).
+    model = Class.new(Lutaml::Model::Serializable) do
+      import_model_attributes :eg_fontisan_probe
+      xml do
+        root "probe"
+        sequence do
+          import_model_mappings :eg_fontisan_probe
+        end
+      end
+    end
+
+    expect(model.mappings[:xml]).not_to be_frozen
+  end
 end
