@@ -59,6 +59,11 @@ module Fontisan
         # CFF2-specific operators
         BLEND_OPERATOR = 16
 
+        # Returned by {execute_operator} when the CharString ends (endchar or
+        # the return operator), so the parse loop stops reading.
+        END_OF_CHARSTRING = Object.new.freeze
+        private_constant :END_OF_CHARSTRING
+
         # Initialize parser
         #
         # @param data [String] Binary CharString data
@@ -137,7 +142,8 @@ local_subrs = nil, vsindex = 0)
 
             if operator_byte?(byte)
               operator = read_operator(byte)
-              execute_operator(operator)
+              result = execute_operator(operator)
+              break if result.equal?(END_OF_CHARSTRING)
             else
               # Operand byte
               @io.pos -= 1
@@ -244,9 +250,9 @@ local_subrs = nil, vsindex = 0)
             vhcurveto
           when 14 # endchar
             endchar
-            break
+            END_OF_CHARSTRING
           when 11 # return (end of subroutine)
-            break
+            END_OF_CHARSTRING
           when 1, 3, 18, 23 # hstem, vstem, hstemhm, vstemhm
             hint_operator
           when 19, 20 # hintmask, cntrmask
