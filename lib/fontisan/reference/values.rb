@@ -12,7 +12,8 @@ module Fontisan
       attr_reader :data
 
       def initialize(data)
-        @data = data
+        @data = deep_freeze(data)
+        freeze
       end
 
       def ==(other)
@@ -29,6 +30,24 @@ module Fontisan
       end
 
       private
+
+      def deep_freeze(value)
+        case value
+        when Hash
+          value.each do |key, item|
+            deep_freeze(key)
+            deep_freeze(item)
+          end
+          value.freeze
+        when Array
+          value.each { |item| deep_freeze(item) }
+          value.freeze
+        when String
+          value.freeze
+        else
+          value
+        end
+      end
 
       def wrap(value, klass)
         return nil if value.nil?

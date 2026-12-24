@@ -20,14 +20,25 @@ module Fontisan
     module Registry
       @by_tag = {}
       @by_class = {}
+      @by_tag_shareable = {}.freeze
+      @by_class_shareable = {}.freeze
 
       class << self
         # @api internal Called by table classes at load time.
         # @param tag [String] Four-byte OpenType table tag (e.g., "HVAR").
         # @param klass [Class] The Ruby class implementing the table.
         def register(tag, klass)
+          if RactorSupport.non_main_ractor?
+            registry = local_registry
+            registry[:by_tag][tag] = klass
+            registry[:by_class][klass] = tag
+            return
+          end
+
           @by_tag[tag] = klass
           @by_class[klass] = tag
+          @by_tag_shareable = RactorSupport.shareable(@by_tag.dup.freeze)
+          @by_class_shareable = RactorSupport.shareable(@by_class.dup.freeze)
         end
 
         # Look up the table class for a tag.
@@ -35,6 +46,13 @@ module Fontisan
         # @param tag [String] Four-byte OpenType table tag.
         # @return [Class, nil] The table class, or nil if unknown.
         def for(tag)
+          if RactorSupport.non_main_ractor?
+            registry = local_registry
+            return registry[:by_tag][tag] if registry[:by_tag].key?(tag)
+
+            return @by_tag_shareable[tag]
+          end
+
           @by_tag[tag]
         end
 
@@ -43,11 +61,20 @@ module Fontisan
         # @param klass [Class] A table class.
         # @return [String, nil] The tag, or nil if not registered.
         def tag_for(klass)
+          if RactorSupport.non_main_ractor?
+            registry = local_registry
+            return registry[:by_class][klass] if registry[:by_class].key?(klass)
+
+            return @by_class_shareable[klass]
+          end
+
           @by_class[klass]
         end
 
         # @return [Array<String>] All registered tags.
         def tags
+          return local_registry[:by_tag].keys | @by_tag_shareable.keys if RactorSupport.non_main_ractor?
+
           @by_tag.keys
         end
 
@@ -55,6 +82,18 @@ module Fontisan
         def __clear__
           @by_tag.clear
           @by_class.clear
+          @by_tag_shareable = {}.freeze
+          @by_class_shareable = {}.freeze
+        end
+
+        private
+
+        # A worker Ractor may not write the main-Ractor registry, so a table
+        # class first autoloaded there registers into the Ractor-local store.
+        def local_registry
+          RactorSupport.local_fetch(:tables_registry) do
+            { by_tag: {}, by_class: {} }
+          end
         end
       end
     end

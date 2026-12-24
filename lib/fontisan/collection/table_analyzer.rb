@@ -108,7 +108,7 @@ module Fontisan
       #
       # @return [void]
       def collect_table_checksums
-        if @parallel && @fonts.size > 2
+        if @parallel && @fonts.size > 2 && !RactorSupport.non_main_ractor?
           collect_table_checksums_parallel
         else
           collect_table_checksums_sequential
