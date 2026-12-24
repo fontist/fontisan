@@ -70,61 +70,61 @@ module Fontisan
     # main-Ractor Engine state is never touched.
     module Gate
       def read(*args, **kwargs, &)
-        return Engine.with_ractor_call(:read) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:read, Engine.with_ractor_call(:read) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:read, args, kwargs, &)
       end
 
       def outline_hashes(*args, **kwargs, &)
-        return Engine.with_ractor_call(:outline_hashes) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:outline_hashes, Engine.with_ractor_call(:outline_hashes) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:outline_hashes, args, kwargs, &)
       end
 
       def audit(*args, **kwargs, &)
-        return Engine.with_ractor_call(:audit) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:audit, Engine.with_ractor_call(:audit) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:audit, args, kwargs, &)
       end
 
       def audit_dir(*args, **kwargs, &)
-        return Engine.with_ractor_call(:audit_dir) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:audit_dir, Engine.with_ractor_call(:audit_dir) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:audit_dir, args, kwargs, &)
       end
 
       def scan(*args, **kwargs, &)
-        return Engine.with_ractor_call(:scan) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:scan, Engine.with_ractor_call(:scan) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:scan, args, kwargs, &)
       end
 
       def convert(*args, **kwargs, &)
-        return Engine.with_ractor_call(:convert) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:convert, Engine.with_ractor_call(:convert) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:convert, args, kwargs, &)
       end
 
       def extract(*args, **kwargs, &)
-        return Engine.with_ractor_call(:extract) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:extract, Engine.with_ractor_call(:extract) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:extract, args, kwargs, &)
       end
 
       def instance(*args, **kwargs, &)
-        return Engine.with_ractor_call(:instance) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:instance, Engine.with_ractor_call(:instance) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:instance, args, kwargs, &)
       end
 
       def glyph_ids(*args, **kwargs, &)
-        return Engine.with_ractor_call(:glyph_ids) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:glyph_ids, Engine.with_ractor_call(:glyph_ids) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:glyph_ids, args, kwargs, &)
       end
 
       def subset(*args, **kwargs, &)
-        return Engine.with_ractor_call(:subset) { super } if Engine.ractor_isolated?
+        return Reference.wrap_result(:subset, Engine.with_ractor_call(:subset) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:subset, args, kwargs, &)
       end

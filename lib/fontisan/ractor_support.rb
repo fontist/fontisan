@@ -79,13 +79,28 @@ module Fontisan
       shareable(-> { [] })
 
     # Ractor-local storage for state that must not touch main-Ractor class or
-    # module variables (Thread.current storage is isolated per Ractor).
+    # module variables. Ractor.current[] is per-Ractor and shared by every
+    # thread/fiber of that Ractor; Thread.current[] is the fallback where
+    # Ractor-local storage is unavailable (JRuby).
+    def store
+      if defined?(Ractor) && Ractor.respond_to?(:main) &&
+          Ractor.current.respond_to?(:[])
+        Ractor.current[:fontisan_ractor_store] ||= {}
+      else
+        Thread.current[:fontisan_ractor_store] ||= {}
+      end
+    end
+
     def local(key)
-      Thread.current[:"fontisan_ractor_#{key}"]
+      store[key]
     end
 
     def local_set(key, value)
-      Thread.current[:"fontisan_ractor_#{key}"] = value
+      store[key] = value
+    end
+
+    def local_fetch(key)
+      store[key] ||= yield
     end
 
     # A shareable snapshot of a BinData

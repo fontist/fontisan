@@ -188,6 +188,95 @@ RSpec.describe "Ractor support" do
     expect(got_hashes).to eq(expected_hashes)
   end
 
+  it "returns the same typed Reference value classes in a non-main Ractor" do
+    Dir.mktmpdir("fontisan-typed-ractor") do |dir|
+      expected = {
+        read: Fontisan::Reference.read(ttf).map { |value| value.class.name },
+        scan: Fontisan::Reference.scan([ttf]).map { |value| value.class.name },
+        audit: Fontisan::Reference.audit(ttf, validate: true)
+          .map { |value| value.class.name },
+        audit_dir: Fontisan::Reference.audit_dir(File.dirname(ttf))
+          .map { |value| value.class.name },
+        outline_hashes: Fontisan::Reference.outline_hashes(ttf).class.name,
+        convert: Fontisan::Reference.convert(
+          ttf, to: :woff, output: File.join(dir, "main.woff")
+        ).class.name,
+      }
+
+      got = ractor_value(Ractor.new(ttf, File.dirname(ttf), dir) do |path, directory, out|
+        {
+          read: Fontisan::Reference.read(path).map { |value| value.class.name },
+          scan: Fontisan::Reference.scan([path]).map { |value| value.class.name },
+          audit: Fontisan::Reference.audit(path, validate: true)
+            .map { |value| value.class.name },
+          audit_dir: Fontisan::Reference.audit_dir(directory)
+            .map { |value| value.class.name },
+          outline_hashes: Fontisan::Reference.outline_hashes(path).class.name,
+          convert: Fontisan::Reference.convert(
+            path, to: :woff, output: File.join(out, "worker.woff")
+          ).class.name,
+        }
+      end)
+
+      expect(got).to eq(expected)
+    end
+  end
+
+  it "returns deeply frozen, Ractor-shareable typed values" do
+    row = Fontisan::Reference.scan([ttf]).first
+    face = Fontisan::Reference.read(ttf).first
+
+    expect(row).to be_frozen
+    expect(row.data).to be_frozen
+    expect(row.data["names"]).to be_frozen
+    expect(Ractor.shareable?(row)).to be(true)
+    expect(Ractor.shareable?(face)).to be(true)
+  end
+
+  it "keeps RactorSupport local state per Ractor, shared by its threads" do
+    got = ractor_value(Ractor.new do
+      Fontisan::RactorSupport.local_set(:probe, :worker)
+      [Fontisan::RactorSupport.local(:probe),
+       Thread.new { Fontisan::RactorSupport.local(:probe) }.value]
+    end)
+
+    expect(got).to eq(%i[worker worker])
+    expect(Fontisan::RactorSupport.local(:probe)).to be_nil
+  end
+
+  it "resolves table registrations in a non-main Ractor" do
+    Fontisan::Tables::Head
+    expect(Fontisan::Tables::Registry.for("head")).to eq(Fontisan::Tables::Head)
+
+    got = ractor_value(Ractor.new do
+      Fontisan::Tables::Hvar
+      [Fontisan::Tables::Registry.for("head"),
+       Fontisan::Tables::Registry.for("HVAR"),
+       Fontisan::Tables::Registry.tag_for(Fontisan::Tables::Hvar)]
+    end)
+
+    expect(got).to eq([Fontisan::Tables::Head, Fontisan::Tables::Hvar, "HVAR"])
+  end
+
+  it "does not spawn TableAnalyzer threads in a non-main Ractor" do
+    expected = Fontisan::Collection::TableAnalyzer.new(
+      Array.new(3) { Fontisan::FontLoader.load(ttf, mode: :full) },
+      parallel: false,
+    ).analyze
+
+    got = ractor_value(Ractor.new(ttf) do |path|
+      fonts = Array.new(3) { Fontisan::FontLoader.load(path, mode: :full) }
+      before = Thread.list.size
+      report = Fontisan::Collection::TableAnalyzer.new(
+        fonts, parallel: true, thread_count: 4
+      ).analyze
+      [report, Thread.list.size - before]
+    end)
+
+    expect(got[0]).to eq(expected)
+    expect(got[1]).to eq(0)
+  end
+
   it "publishes a mapping snapshot without freezing the live mapping" do
     # A deferred sequence import keeps the live mapping reachable from the
     # snapshot through the Sequence key of sequence_importable_mappings. A
