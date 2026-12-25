@@ -259,6 +259,10 @@ module BinData
     # BinData caches a delegated method on the object's class. In a worker
     # that class was created by the main Ractor, so class_eval raises
     # Ractor::IsolationError. Dispatch straight to the snapshot value there.
+    def respond_to_missing?(symbol, include_all = false)
+      snapshot.respond_to?(symbol, include_all) || super
+    end
+
     def method_missing(symbol, ...)
       if Fontisan::RactorSupport.non_main_ractor?
         child = snapshot
@@ -284,8 +288,8 @@ module BinData
       fields = get_parameter(:fields)
 
       if !Fontisan::RactorSupport.non_main_ractor? &&
-         defined?(BinData::Record) && self.class < BinData::Record &&
-         !self.class.method_defined?(:__fontisan_field_accessors_defined?, false)
+          defined?(BinData::Record) && self.class < BinData::Record &&
+          !self.class.method_defined?(:__fontisan_field_accessors_defined?, false)
         install_class_field_accessors(fields)
       end
 
@@ -304,7 +308,8 @@ module BinData
         next unless name
         next unless name.to_s.match?(/\A[a-zA-Z_][a-zA-Z0-9_]*\z/)
 
-        self.class.class_eval(<<~RUBY)
+        # rubocop:disable-next Style/DocumentDynamicEvalDefinition
+        self.class.class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
           def #{name}
             instantiate_obj_at(#{index}) if @field_objs[#{index}].nil?
             @field_objs[#{index}]
@@ -322,7 +327,8 @@ module BinData
         RUBY
       end
 
-      self.class.class_eval(<<~RUBY)
+      # rubocop:disable-next Style/DocumentDynamicEvalDefinition
+      self.class.class_eval(<<~RUBY, __FILE__, __LINE__ + 1)
         def __fontisan_field_accessors_defined?
           true
         end
