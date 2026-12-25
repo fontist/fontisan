@@ -196,6 +196,24 @@ module BinData
   end
 
   class Base
+    remove_method :new if method_defined?(:new, false)
+
+    # Object#clone copies the prototype's singleton class, re-inserting every
+    # BinData field accessor and invalidating the method cache on each
+    # insertion. Under concurrent Ractors those invalidations become VM-wide
+    # scheduling barriers. Record accessors are defined on the class (see
+    # DSLMixin#fontisan_dsl_snapshot!), so the hot path has no singleton
+    # methods and can use dup. A prototype that still carries singleton
+    # methods or plugin modules keeps clone, which preserves its behaviour.
+    def new(value = nil, parent = nil)
+      obj = singleton_methods.empty? ? dup : clone
+      obj.parent = parent if parent
+      obj.initialize_instance
+      obj.assign(value) if value
+
+      obj
+    end
+
     class << self
       # BinData's lazy arg_processor cache made Ractor-safe: processors are
       # shareable when materialized in the main Ractor, and a non-main Ractor
@@ -219,6 +237,65 @@ module BinData
             end
         end
       end
+    end
+  end
+
+  class Struct
+    private
+
+    # Record field accessors are installed on the class once, in the main
+    # Ractor, when BinData first builds a prototype (i.e. after the class body
+    # has run, matching the precedence of BinData's singleton accessors).
+    # A worker reuses those class methods; only a dynamic Struct (fields
+    # supplied at construction, with no class-level accessors) still needs
+    # BinData's per-object singleton methods.
+    def define_field_accessors
+      fields = get_parameter(:fields)
+
+      if !Fontisan::RactorSupport.non_main_ractor? &&
+         defined?(BinData::Record) && self.class < BinData::Record &&
+         !self.class.method_defined?(:__fontisan_field_accessors_defined?, false)
+        install_class_field_accessors(fields)
+      end
+
+      fields.each_with_index do |field, index|
+        name = field.name_as_sym
+        next unless name
+        next if self.class.method_defined?(name, false)
+
+        define_field_accessors_for(name, index)
+      end
+    end
+
+    def install_class_field_accessors(fields)
+      fields.each_with_index do |field, index|
+        name = field.name_as_sym
+        next unless name
+        next unless name.to_s.match?(/\A[a-zA-Z_][a-zA-Z0-9_]*\z/)
+
+        self.class.class_eval(<<~RUBY)
+          def #{name}
+            instantiate_obj_at(#{index}) if @field_objs[#{index}].nil?
+            @field_objs[#{index}]
+          end
+
+          def #{name}=(*vals)
+            instantiate_obj_at(#{index}) if @field_objs[#{index}].nil?
+            @field_objs[#{index}].assign(*vals)
+          end
+
+          def #{name}?
+            instantiate_obj_at(#{index}) if @field_objs[#{index}].nil?
+            include_obj?(@field_objs[#{index}])
+          end
+        RUBY
+      end
+
+      self.class.class_eval(<<~RUBY)
+        def __fontisan_field_accessors_defined?
+          true
+        end
+      RUBY
     end
   end
 
