@@ -57,6 +57,22 @@ RSpec.describe "Ractor support" do
     expect(got).to eq([false, false])
   end
 
+  it "delegates BasePrimitive methods in a fresh Ractor" do
+    got = ractor_value(Ractor.new do
+      BinData::Uint16be.new(300).clamp(0, 255)
+    end)
+
+    expect(got).to eq(255)
+  end
+
+  it "defines BinData integer classes before a Ractor names them" do
+    got = ractor_value(Ractor.new do
+      BinData::Uint40le.new(5).clamp(0, 10)
+    end)
+
+    expect(got).to eq(5)
+  end
+
   it "refuses Native and Ffi resets in a Ractor" do
     got = ractor_value(Ractor.new do
       [Fontisan::Native, Fontisan::Ffi].map do |tier|
