@@ -60,6 +60,15 @@ module CompetitorMatrix
     false
   end
 
+  def fonttools_available?
+    return @fonttools_available if defined?(@fonttools_available)
+
+    _out, _err, status = Open3.capture3("python3", "-c", "import fontTools")
+    @fonttools_available = status.success?
+  rescue StandardError
+    @fonttools_available = false
+  end
+
   def tool_versions
     {
       fontisan: Fontisan::VERSION,
@@ -214,9 +223,12 @@ module CompetitorMatrix
 
   def validate(kind, file)
     return nil unless file && File.exist?(file)
+    return nil unless fonttools_available?
 
     JSON.parse(capture("python3", VALIDATOR, kind.to_s, file, TEXT))
       .transform_keys(&:to_sym)
+  rescue StandardError
+    nil
   end
 
   def ms(seconds)
@@ -321,7 +333,8 @@ module CompetitorMatrix
 
   def run(rounds: 3)
     versions = tool_versions
-    tools = { fontisan: method(:fontisan_round), fonttools: python_worker }
+    tools = { fontisan: method(:fontisan_round) }
+    tools[:fonttools] = python_worker if fonttools_available?
     tools[:harfbuzz] = method(:harfbuzz_round) if
       Open3.capture3("hb-subset", "--version").last.success?
     tools[:fontkit] = fontkit_worker if fontkit_available?
