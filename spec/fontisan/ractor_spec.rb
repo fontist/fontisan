@@ -73,6 +73,17 @@ RSpec.describe "Ractor support" do
     expect(got).to eq(5)
   end
 
+  it "loads table instances without per-object singleton methods" do
+    font = Fontisan::FontLoader.load(ttf, mode: :metadata, lazy: true)
+
+    begin
+      expect(font.table("name").singleton_methods).to be_empty
+      expect(font.table("OS/2").singleton_methods).to be_empty
+    ensure
+      font.close if font.respond_to?(:close)
+    end
+  end
+
   it "refuses Native and Ffi resets in a Ractor" do
     got = ractor_value(Ractor.new do
       [Fontisan::Native, Fontisan::Ffi].map do |tier|
