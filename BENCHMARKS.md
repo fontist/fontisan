@@ -88,3 +88,57 @@ parsing (~1.2 ms/glyph). The TODO's ">2x slower than fontTools triggers
 optimization" threshold is brushed by the OTF row on some runs; if it
 holds under median-of-N measurement, the hot path to optimize is
 Ufo::Reader, not the compilers.
+
+## Head-to-head competitor matrix
+
+Run with `bundle exec rake competitors` (`benchmark/competitor_matrix.rb`); the
+matrix is optional-tool tolerant and reports `n/a` for any missing competitor.
+The checked-in numbers are a 5-round median on the fetched `ci` corpus
+(`source-sans-3-regular-ttf`, `source-sans-3-regular-otf`,
+`source-sans-3-vf-upright-ttf`, `noto-sans-hinted-regular`, and the WOFF2 of
+Source Sans 3 Regular), measured on arm64-darwin23 with Ruby 4.0.7, fontisan
+0.4.68 (native auto tier), fontTools 4.55.8, HarfBuzz `hb-subset` 14.2.1, and
+fontkit 3.1.1. Each tool times inside its runtime, except HarfBuzz, whose
+`hb-subset` CLI timing includes process startup. `parse_metadata` reads four
+fonts; `subset_text` subsets the TTF with a fixed 54-byte ASCII text;
+`vf_instance` pins `wght=700`; `woff2_decode` fully loads the WOFF2; and
+`woff2_encode` converts the TTF to WOFF2.
+
+| operation | fontisan | fontTools | HarfBuzz | fontkit | fastest |
+|---|---:|---:|---:|---:|---|
+| parse_metadata | 24.9 ms | 3.4 ms | n/a | 12.9 ms | fontTools |
+| subset_text | 0.7 ms | 695.9 ms | 18.4 ms | 25.8 ms | fontisan |
+| vf_instance | 5.6 ms | 14250.8 ms | 27.2 ms | n/a | fontisan |
+| woff2_decode | 8.7 ms | 1496.6 ms | n/a | 5.2 ms | fontkit |
+| woff2_encode | 2196.3 ms | 4148.0 ms | n/a | n/a | fontisan |
+
+### Conformance
+
+Every produced artifact is parsed independently by fontTools
+(`benchmark/competitors/validate_output.py`); metadata rows are compared to
+the expected family/weight values for the four fonts.
+
+| tool | metadata | subset_text | vf_instance | woff2_decode | woff2_encode |
+|---|---|---|---|---|---|
+| fontisan | PASS | PASS (42 glyphs, 177632 B) | PASS (fvar=false, weight=700, 2478 glyphs) | PASS | PASS (18 tables, 139088 B) |
+| fonttools | PASS | PASS (66 glyphs, 17708 B) | PASS (fvar=false, weight=700, 2478 glyphs) | PASS | PASS (18 tables, 139212 B) |
+| harfbuzz | n/a | PASS (66 glyphs, 17576 B) | PASS (fvar=false, weight=700, 1791 glyphs) | n/a | n/a |
+| fontkit | PASS | PARTIAL (no standalone cmap; 42 glyphs, 11899 B) | n/a | PASS | n/a |
+
+Notes on the comparison:
+
+- `parse_metadata` is not a like-for-like lazy-open: fontTools and fontkit
+  open lazily and touch only `name` and `OS/2`, while fontisan's `Reference.read`
+  returns its full typed metadata snapshot (per-face SHA-256, table digests,
+  and normalized headers).
+- fontisan's `subset_text` keeps the layout tables (GPOS/GSUB/post), so its
+  artifact is larger than fontTools' 17.7 KB subset; the subset still passes
+  the independent cmap/text-coverage check. fontkit's `createSubset` is a
+  PDF-oriented subset without a standalone cmap, hence PARTIAL.
+- HarfBuzz's VF instance keeps 1791 glyphs vs 2478 for fontTools/fontisan
+  (HarfBuzz drops unused glyphs by default in `hb-subset`), yet still validates
+  as a static `wght=700` font.
+- HarfBuzz timing is CLI end-to-end (process spawn included); the in-process
+  timings for fontisan, fontTools and fontkit do not include process spawn.
+  Competitor installs vary by machine; rerun `rake competitors` before citing
+  a different platform.
