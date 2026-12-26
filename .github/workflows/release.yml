@@ -69,7 +69,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  publish-existing:
     name: Publish gems from an existing build
     if: ${{ inputs.publish_run_id }}
     runs-on: ubuntu-latest
