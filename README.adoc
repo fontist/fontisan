@@ -2533,7 +2533,15 @@ fresh clone needs no manual step.
 bundle exec rake corpus:fetch    # download + checksum the ci tier (TIER=ci|large|all)
 bundle exec rake corpus:verify   # compare read goldens; never writes
 bundle exec rake bench           # run the benches, print the report, write BENCHMARKS.md
+bundle exec rake competitors     # head-to-head matrix vs fontTools/HarfBuzz/fontkit
 ----
+
+`rake competitors` runs `benchmark/competitor_matrix.rb` against the fetched
+`ci` corpus and reports per-operation medians plus format/conformance checks.
+fontTools, HarfBuzz (`hb-subset`) and Node + `fontkit` are optional; the matrix
+reports `n/a` for whatever is not installed (set `NODE_PATH` or install
+`fontkit` in a local `node_modules` for the fontkit column). The checked-in
+results are in link:BENCHMARKS.md[BENCHMARKS.md].
 
 Goldens are compared, never regenerated, by the tests. `corpus:regenerate` is
 the one explicit rewrite and belongs in a PR that shows the golden diff.
