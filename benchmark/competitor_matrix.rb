@@ -107,12 +107,8 @@ module CompetitorMatrix
 
     t, checks[:metadata] = timed do
       %i[ttf otf vf noto].map do |key|
-        data = Fontisan::Reference.read(path(key), mode: :metadata).first.data
-        record = data["names"].find do |name|
-          name["name_id"] == 1 && name["language_id"] == 1033
-        end || data["names"].find { |name| name["name_id"] == 1 }
-        [record && record["string"],
-         data.dig("header_fields", "OS/2", "us_weight_class")]
+        face = Fontisan::Reference.metadata(path(key)).first
+        [face.family_name, face.weight_class]
       end
     end
     ops[:parse_metadata] = t
@@ -302,7 +298,9 @@ module CompetitorMatrix
              "median per operation. fontisan, fontTools and fontkit time the " \
              "operation inside their runtime; HarfBuzz uses the `hb-subset` " \
              "CLI, so its timing includes process startup. fontisan uses its " \
-             "`auto` engine selection (native tier when the extension is loaded)."
+             "`auto` engine selection (native tier when the extension is loaded); " \
+             "parse_metadata uses its metadata-only `Reference.metadata` path " \
+             "against the competitors' lazy opens."
     lines << ""
     lines << "| operation | fontisan | fontTools | HarfBuzz | fontkit | fastest |"
     lines << "|---|---:|---:|---:|---:|---|"

@@ -64,9 +64,10 @@ module Fontisan
     # Typed results (see fontisan/reference/values.rb).
     %w[AuditAxis AuditDirRow AuditReport CmapDigest ConvertResult ErrorInfo
        FvarAxis FvarData FvarInstance HmtxMetrics LayoutData LayoutTable
-       NameRecord OutlineHashes OutlineSummary PostData ReadFace ScanErrors
-       ScanIssue ScanNames ScanRow ScanValidation TableDigest ValidationIssue
-       ValidationSummary Value VariationData VariableInstance].each do |name|
+       MetadataFace NameRecord OutlineHashes OutlineSummary PostData ReadFace
+       ScanErrors ScanIssue ScanNames ScanRow ScanValidation TableDigest
+       ValidationIssue ValidationSummary Value VariationData
+       VariableInstance].each do |name|
       autoload name.to_sym, "fontisan/reference/values"
     end
 
@@ -93,6 +94,33 @@ module Fontisan
             font = FontLoader.load(path, font_index: index, mode: mode, lazy: lazy)
             begin
               read_face(font, index, sha, format, mode, lazy)
+            ensure
+              font.close if font.respond_to?(:close)
+            end
+          end
+          normalize(faces)
+        end
+      end
+
+      # Lightweight metadata-only read for one face per font file.
+      #
+      # Unlike {.read}, this loads only the metadata tables and returns the
+      # cataloging fields callers need (family/style names, weight/width
+      # class, italic/bold flags, units per em and glyph count). It does not
+      # compute file/table digests or build the full read snapshot.
+      #
+      # @param path [String]
+      # @return [Array<MetadataFace>] one typed face per collection member
+      def metadata(path)
+        path = path_arg(path)
+        malformed_font do
+          format = FontLoader.detect_format(path)&.to_s
+          count = face_count(path)
+          faces = Array.new(count) do |index|
+            font = FontLoader.load(path, font_index: index,
+                                         mode: :metadata, lazy: true)
+            begin
+              metadata_face(font, index, format)
             ensure
               font.close if font.respond_to?(:close)
             end
@@ -296,6 +324,7 @@ module Fontisan
       def wrap_result(operation, result)
         case operation
         when :read then Array(result).map { |face| ReadFace.new(face) }
+        when :metadata then Array(result).map { |face| MetadataFace.new(face) }
         when :audit then Array(result).map { |report| AuditReport.new(report) }
         when :audit_dir then Array(result).map { |row| AuditDirRow.new(row) }
         when :scan then Array(result).map { |row| ScanRow.new(row) }
@@ -401,6 +430,50 @@ module Fontisan
       end
 
       # ---- read ----------------------------------------------------------
+
+      def metadata_face(font, index, format)
+        name = available_table(font, "name")
+        os2 = available_table(font, "OS/2")
+        head = available_table(font, "head")
+        maxp = available_table(font, "maxp")
+        selection = os2&.fs_selection
+        mac_style = head&.mac_style
+
+        {
+          index: index,
+          format: format,
+          family_name: metadata_name(name, 1),
+          subfamily_name: metadata_name(name, 2),
+          full_name: metadata_name(name, 4),
+          postscript_name: metadata_name(name, 6),
+          typographic_family_name: metadata_name(name, 16),
+          typographic_subfamily_name: metadata_name(name, 17),
+          wws_family_name: metadata_name(name, 21),
+          wws_subfamily_name: metadata_name(name, 22),
+          weight_class: os2&.us_weight_class,
+          width_class: os2&.us_width_class,
+          italic: metadata_flag(selection, 0x1, mac_style, 0x2),
+          bold: metadata_flag(selection, 0x20, mac_style, 0x1),
+          units_per_em: head&.units_per_em,
+          glyph_count: maxp&.num_glyphs,
+        }
+      end
+
+      def metadata_name(table, name_id)
+        return nil unless table
+
+        table.english_name(name_id)
+      rescue StandardError
+        nil
+      end
+
+      def metadata_flag(selection, selection_bit, mac_style, mac_bit)
+        flags = selection || mac_style
+        return nil if flags.nil?
+
+        bit = selection ? selection_bit : mac_bit
+        (flags.to_i & bit) != 0
+      end
 
       def read_face(font, index, sha, format, mode, lazy)
         {

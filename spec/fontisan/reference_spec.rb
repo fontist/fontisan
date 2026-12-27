@@ -139,6 +139,47 @@ RSpec.describe Fontisan::Reference do
     end
   end
 
+  describe ".metadata" do
+    it "returns the lightweight cataloging fields" do
+      face = described_class.metadata(ttf).first
+      expect(face.family_name).to eq("Test TTF")
+      expect(face.subfamily_name).to eq("Regular")
+      expect(face.full_name).to eq("Test TTF")
+      expect(face.postscript_name).to eq("TestTTF-Regular")
+      expect(face.weight_class).to eq(400)
+      expect(face.width_class).to eq(5)
+      expect(face.italic?).to be(false)
+      expect(face.bold?).to be(false)
+      expect(face.units_per_em).to eq(1000)
+      expect(face.glyph_count).to eq(6)
+    end
+
+    it "matches read names and OS/2 weight and returns one face per collection member" do
+      read = described_class.read(ttf, mode: :metadata).first
+      face = described_class.metadata(ttf).first
+      name = read.names.find do |record|
+        record.name_id == 1 && record.language_id == 1033
+      end
+      expect(face.family_name).to eq(name.string)
+      expect(face.weight_class)
+        .to eq(read.header_fields["OS/2"]["us_weight_class"])
+      expect(described_class.metadata(ttc).map(&:index)).to eq([0, 1])
+    end
+
+    it "reads typographic names when present" do
+      face = described_class.metadata(vf).first
+      expect(face.typographic_family_name).to eq("Mona Sans VF")
+      expect(face.typographic_subfamily_name).to eq("Regular")
+    end
+
+    it "rejects a loaded font object and raises for a missing file" do
+      font = Fontisan::FontLoader.load(ttf)
+      expect { described_class.metadata(font) }.to raise_error(TypeError, /file path/)
+      expect { described_class.metadata(File.join(out, "none.ttf")) }
+        .to raise_error(Errno::ENOENT)
+    end
+  end
+
   describe ".audit" do
     it "drops the clock and version fields" do
       report = described_class.audit(ttf, validate: true).first
