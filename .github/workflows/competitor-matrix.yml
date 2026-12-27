@@ -1,0 +1,62 @@
+name: Competitor Matrix
+
+# Head-to-head benchmark and conformance matrix against fontTools, HarfBuzz
+# and fontkit on the fetched ci corpus. Dispatch-only: numbers depend on the
+# runner platform and installed competitor versions; keep BENCHMARKS.md in
+# sync with the artifact below.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: competitor-matrix
+  cancel-in-progress: false
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build native tier
+        run: bundle exec rake compile
+
+      - name: Install competitor tools
+        run: |
+          python3 -m pip install fonttools==4.55.8
+          sudo apt-get update
+          sudo apt-get install -y libharfbuzz-bin
+          npm install --prefix "$HOME/fontkit" fontkit@3.1.1
+
+      - name: Fetch ci-tier corpus
+        run: bundle exec rake corpus:fetch
+
+      - name: Run competitor matrix
+        run: NODE_PATH="$HOME/fontkit/node_modules" bundle exec ruby benchmark/competitor_matrix.rb --rounds 5 | tee competitor-matrix.md
+
+      - name: Upload matrix results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: competitor-matrix
+          path: competitor-matrix.md
+          retention-days: 90
+
+      - name: Job summary
+        if: always()
+        run: cat competitor-matrix.md >> "$GITHUB_STEP_SUMMARY"

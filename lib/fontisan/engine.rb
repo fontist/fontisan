@@ -32,8 +32,8 @@ module Fontisan
     # The order `auto` resolves (fontisan#160, phase-3 gates passed): the
     # Rust native tier first, the FFI tier second, Ruby as the floor.
     AUTO_ORDER = %i[native ffi ruby].freeze
-    OPS = %i[read metadata outline_hashes audit audit_dir scan convert extract
-             instance glyph_ids subset].freeze
+    OPS = %i[read metadata tables outline_hashes audit audit_dir scan convert
+             extract instance glyph_ids subset].freeze
     REPLACEABLE_TIERS = %i[native ffi].freeze
     TIER_CONTRACT = %i[available? supports? call].freeze
     FACE_ENTRY = "fontisan/ruby"
@@ -79,6 +79,12 @@ module Fontisan
         return Reference.wrap_result(:metadata, Engine.with_ractor_call(:metadata) { super }) if Engine.ractor_isolated?
 
         Engine.dispatch(:metadata, args, kwargs, &)
+      end
+
+      def tables(*args, **kwargs, &)
+        return Reference.wrap_result(:tables, Engine.with_ractor_call(:tables) { super }) if Engine.ractor_isolated?
+
+        Engine.dispatch(:tables, args, kwargs, &)
       end
 
       def outline_hashes(*args, **kwargs, &)

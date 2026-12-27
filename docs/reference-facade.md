@@ -20,6 +20,7 @@ is recorded in the row/entry. A non-path argument raises `TypeError`.
 |---|---|
 | `read(path, mode: :metadata, lazy: true)` | Array of `ReadFace` (`index`, `format`, `tables`, `names`, `cmap`, `fvar`, `outlines`, `hmtx_metrics`, `post`, `layout`, `variation`, …) |
 | `metadata(path)` | Array of `MetadataFace` (`index`, `format`, `family_name`, `subfamily_name`, `full_name`, `postscript_name`, `weight_class`, `width_class`, `italic`, `bold`, `units_per_em`, `glyph_count`, …); metadata-only, no digests |
+| `tables(path)` | Array of `TableListFace` (`index`, `format`, `tables`: `TableInfo` `tag`, `length`); table-directory decode only, no table bodies or digests (lightweight WOFF/WOFF2 inspect) |
 | `outline_hashes(path, index: 0)` | `OutlineHashes` (`kind`, `hashes`) |
 | `audit(path, validate: false)` | Array of `AuditReport`, one per face (`font_index`, `family_name`, `validation_issues`, `validation_summary`, …) |
 | `audit_dir(dir, validate: false)` | Array of `AuditDirRow` (`path`, `faces`, `error`), sorted by relative path; files with ttf otf ttc otc woff woff2 dfont pfa pfb extensions |
@@ -37,6 +38,12 @@ Three additions to existing behaviour, nothing else: optional `timestamp:`
 (Unix seconds or Time) fixing `head.modified` in WOFF2 encode and
 `StaticFontBuilder` (nil = today's clock behaviour); fontist's `glyph_ids` step
 in `subset`; quiet `convert`.
+
+## `tables` face
+
+`index, format, tables` where each table is `tag` and `length` (uncompressed
+length for WOFF/WOFF2 directory entries, SFNT table length for TrueType/OpenType).
+Only the table directory is decoded; table bodies and digests are not read.
 
 ## `metadata` face
 

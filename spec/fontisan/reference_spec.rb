@@ -139,6 +139,31 @@ RSpec.describe Fontisan::Reference do
     end
   end
 
+  describe ".tables" do
+    it "matches the SFNT read table directory tags and lengths" do
+      face = described_class.tables(ttf).first
+      read = described_class.read(ttf, mode: :full, lazy: false).first
+      expect(face.tables.map(&:tag)).to eq(read.tables.map(&:tag))
+      expect(face.tables.map(&:length)).to eq(read.tables.map(&:length))
+    end
+
+    it "decodes WOFF and WOFF2 table directories" do
+      expect(described_class.tables(woff).first.tables.map(&:tag))
+        .to include("head", "name")
+      woff2 = File.join(dir, "TestWOFF2.woff2")
+      expect(described_class.tables(woff2).first.tables.map(&:tag))
+        .to include("head", "name")
+    end
+
+    it "returns one face per collection member and rejects bad paths" do
+      expect(described_class.tables(ttc).map(&:index)).to eq([0, 1])
+      font = Fontisan::FontLoader.load(ttf)
+      expect { described_class.tables(font) }.to raise_error(TypeError, /file path/)
+      expect { described_class.tables(File.join(out, "none.ttf")) }
+        .to raise_error(Errno::ENOENT)
+    end
+  end
+
   describe ".metadata" do
     it "returns the lightweight cataloging fields" do
       face = described_class.metadata(ttf).first

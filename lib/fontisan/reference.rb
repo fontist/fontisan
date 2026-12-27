@@ -66,8 +66,8 @@ module Fontisan
        FvarAxis FvarData FvarInstance HmtxMetrics LayoutData LayoutTable
        MetadataFace NameRecord OutlineHashes OutlineSummary PostData ReadFace
        ScanErrors ScanIssue ScanNames ScanRow ScanValidation TableDigest
-       ValidationIssue ValidationSummary Value VariationData
-       VariableInstance].each do |name|
+       TableInfo TableListFace ValidationIssue ValidationSummary Value
+       VariationData VariableInstance].each do |name|
       autoload name.to_sym, "fontisan/reference/values"
     end
 
@@ -121,6 +121,33 @@ module Fontisan
                                          mode: :metadata, lazy: true)
             begin
               metadata_face(font, index, format)
+            ensure
+              font.close if font.respond_to?(:close)
+            end
+          end
+          normalize(faces)
+        end
+      end
+
+      # Table directory of every face in a font file.
+      #
+      # Decodes only the table directory (tags and uncompressed lengths): no
+      # table body is read and no digest is computed. For WOFF and WOFF2 this
+      # is the lightweight decode/inspect path; for SFNT it is the offset
+      # table's directory.
+      #
+      # @param path [String]
+      # @return [Array<TableListFace>] one typed face per collection member
+      def tables(path)
+        path = path_arg(path)
+        malformed_font do
+          format = FontLoader.detect_format(path)&.to_s
+          count = face_count(path)
+          faces = Array.new(count) do |index|
+            font = FontLoader.load(path, font_index: index,
+                                         mode: :metadata, lazy: true)
+            begin
+              table_list_face(font, index, format)
             ensure
               font.close if font.respond_to?(:close)
             end
@@ -325,6 +352,7 @@ module Fontisan
         case operation
         when :read then Array(result).map { |face| ReadFace.new(face) }
         when :metadata then Array(result).map { |face| MetadataFace.new(face) }
+        when :tables then Array(result).map { |face| TableListFace.new(face) }
         when :audit then Array(result).map { |report| AuditReport.new(report) }
         when :audit_dir then Array(result).map { |row| AuditDirRow.new(row) }
         when :scan then Array(result).map { |row| ScanRow.new(row) }
@@ -430,6 +458,32 @@ module Fontisan
       end
 
       # ---- read ----------------------------------------------------------
+
+      def table_list_face(font, index, format)
+        { index: index, format: format, tables: table_entries(font) }
+      end
+
+      def table_entries(font)
+        entries = case font
+                  when Fontisan::Woff2Font, Fontisan::WoffFont
+                    font.table_entries.map do |entry|
+                      [entry.tag, entry.orig_length]
+                    end
+                  when Fontisan::SfntFont
+                    font.tables.map do |entry|
+                      [entry.tag, entry.table_length]
+                    end
+                  else
+                    font.table_names.map { |tag| [tag, nil] }
+                  end
+        entries.map do |tag, length|
+          { tag: table_tag(tag), length: length&.to_i }
+        end
+      end
+
+      def table_tag(tag)
+        tag.to_s.dup.force_encoding("UTF-8")
+      end
 
       def metadata_face(font, index, format)
         name = available_table(font, "name")

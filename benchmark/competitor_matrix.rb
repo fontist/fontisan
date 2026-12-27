@@ -128,7 +128,7 @@ module CompetitorMatrix
     File.binwrite(checks[:vf_file], bytes)
 
     t, tables = timed do
-      Fontisan::Reference.read(path(:woff2), mode: :full).first.data["tables"].size
+      Fontisan::Reference.tables(path(:woff2)).first.tables.size
     end
     ops[:woff2_decode] = t
     checks[:woff2_decode_tables] = tables
@@ -300,6 +300,7 @@ module CompetitorMatrix
              "CLI, so its timing includes process startup. fontisan uses its " \
              "`auto` engine selection (native tier when the extension is loaded); " \
              "parse_metadata uses its metadata-only `Reference.metadata` path " \
+             "and woff2_decode its table-directory `Reference.tables` path " \
              "against the competitors' lazy opens."
     lines << ""
     lines << "| operation | fontisan | fontTools | HarfBuzz | fontkit | fastest |"

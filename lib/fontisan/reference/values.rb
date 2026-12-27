@@ -274,6 +274,32 @@ module Fontisan
       def stat = data["STAT"]
     end
 
+    # One table directory entry of {.tables}.
+    class TableInfo < Value
+      def tag
+        data["tag"]
+      end
+
+      def length
+        data["length"]
+      end
+    end
+
+    # One table-directory face of {.tables}.
+    class TableListFace < Value
+      def index
+        data["index"]
+      end
+
+      def format
+        data["format"]
+      end
+
+      def tables
+        wrap_list(data["tables"], TableInfo)
+      end
+    end
+
     # One lightweight metadata face of {.metadata}.
     class MetadataFace < Value
       def index
