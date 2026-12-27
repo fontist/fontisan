@@ -38,7 +38,7 @@ jobs:
 
       - name: Install competitor tools
         run: |
-          python3 -m pip install fonttools==4.55.8
+          python3 -m pip install "fonttools[woff]==4.55.8"
           sudo apt-get update
           sudo apt-get install -y libharfbuzz-bin
           npm install --prefix "$HOME/fontkit" fontkit@3.1.1
@@ -47,7 +47,9 @@ jobs:
         run: bundle exec rake corpus:fetch
 
       - name: Run competitor matrix
-        run: NODE_PATH="$HOME/fontkit/node_modules" bundle exec ruby benchmark/competitor_matrix.rb --rounds 5 | tee competitor-matrix.md
+        run: |
+          set -o pipefail
+          NODE_PATH="$HOME/fontkit/node_modules" bundle exec ruby benchmark/competitor_matrix.rb --rounds 5 | tee competitor-matrix.md
 
       - name: Upload matrix results
         if: always()
