@@ -142,6 +142,13 @@ module Fontisan
         path = path_arg(path)
         malformed_font do
           format = FontLoader.detect_format(path)&.to_s
+          if format == "woff2"
+            entries = Fontisan::Woff2Font.table_directory(path).map do |entry|
+              { tag: table_tag(entry.tag), length: entry.orig_length.to_i }
+            end
+            next normalize([{ index: 0, format: format, tables: entries }])
+          end
+
           count = face_count(path)
           faces = Array.new(count) do |index|
             font = FontLoader.load(path, font_index: index,

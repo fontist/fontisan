@@ -151,8 +151,17 @@ RSpec.describe Fontisan::Reference do
       expect(described_class.tables(woff).first.tables.map(&:tag))
         .to include("head", "name")
       woff2 = File.join(dir, "TestWOFF2.woff2")
-      expect(described_class.tables(woff2).first.tables.map(&:tag))
-        .to include("head", "name")
+      tables = described_class.tables(woff2).first.tables
+      expect(tables.map(&:tag)).to include("head", "name")
+      expect(tables.map(&:length)).to all(be_a(Integer))
+      expect(tables.map(&:length)).to all(be_positive)
+    end
+
+    it "reads the WOFF2 directory without decompressing the table block" do
+      woff2 = File.join(dir, "TestWOFF2.woff2")
+      entries = Fontisan::Woff2Font.table_directory(woff2)
+      expect(entries.map(&:tag)).to include("head", "name")
+      expect(entries.map(&:orig_length)).to all(be_a(Integer))
     end
 
     it "returns one face per collection member and rejects bad paths" do
