@@ -114,6 +114,9 @@ module Fontisan
       def metadata(path)
         path = path_arg(path)
         malformed_font do
+          fast = metadata_sfnt_face(path)
+          next normalize([fast]) if fast
+
           format = FontLoader.detect_format(path)&.to_s
           count = face_count(path)
           faces = Array.new(count) do |index|
@@ -492,11 +495,52 @@ module Fontisan
         tag.to_s.dup.force_encoding("UTF-8")
       end
 
+      def metadata_sfnt_face(path)
+        data = File.binread(path)
+        return nil if data.bytesize < 12
+
+        format = case data.byteslice(0, 4)
+                 when "\x00\x01\x00\x00".b then "ttf"
+                 when "OTTO".b then "otf"
+                 else return nil
+                 end
+        count = data.byteslice(4, 2).unpack1("n")
+        return nil if 12 + (count * 16) > data.bytesize
+
+        wanted = { "name" => nil, "OS/2" => nil, "head" => nil, "maxp" => nil }
+        count.times do |index|
+          entry = data.byteslice(12 + (index * 16), 16)
+          tag = entry.byteslice(0, 4).force_encoding("UTF-8")
+          next unless wanted.key?(tag)
+
+          offset, length = entry.byteslice(8, 8).unpack("NN")
+          return nil if offset + length > data.bytesize
+
+          wanted[tag] = data.byteslice(offset, length)
+        end
+
+        metadata_face_values(
+          wanted["name"] && Tables::Name.read(wanted["name"]),
+          wanted["OS/2"] && Tables::Os2.read(wanted["OS/2"]),
+          wanted["head"] && Tables::Head.read(wanted["head"]),
+          wanted["maxp"] && Tables::Maxp.read(wanted["maxp"]),
+          0, format
+        )
+      rescue StandardError
+        nil
+      end
+
       def metadata_face(font, index, format)
-        name = available_table(font, "name")
-        os2 = available_table(font, "OS/2")
-        head = available_table(font, "head")
-        maxp = available_table(font, "maxp")
+        metadata_face_values(
+          available_table(font, "name"),
+          available_table(font, "OS/2"),
+          available_table(font, "head"),
+          available_table(font, "maxp"),
+          index, format
+        )
+      end
+
+      def metadata_face_values(name, os2, head, maxp, index, format)
         selection = os2&.fs_selection
         mac_style = head&.mac_style
 
