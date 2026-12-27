@@ -402,6 +402,33 @@ module Fontisan
       woff2
     end
 
+    # Decode only the WOFF2 header and table directory.
+    #
+    # The compressed table block is not read, so this is the lightweight
+    # inspect path for WOFF2: tags and uncompressed lengths only.
+    #
+    # @param path [String] WOFF2 file path
+    # @return [Array<Woff2TableDirectoryEntry>] decoded table entries
+    # @raise [Errno::ENOENT] if the file does not exist
+    # @raise [InvalidFontError] if the signature is invalid
+    def self.table_directory(path)
+      raise ArgumentError, "path cannot be nil or empty" if path.nil? || path.to_s.empty?
+      raise Errno::ENOENT, "File not found: #{path}" unless File.exist?(path)
+
+      File.open(path, "rb") do |io|
+        header = Woff2::Woff2Header.read(io)
+        unless header.signature == Woff2::Woff2Header::SIGNATURE
+          raise InvalidFontError,
+                "Invalid WOFF2 signature: expected 0x#{Woff2::Woff2Header::SIGNATURE.to_s(16)}, " \
+                "got 0x#{header.signature.to_i.to_s(16)}"
+        end
+
+        read_table_directory_from_io(io, header)
+      end
+    rescue BinData::ValidityError, EOFError => e
+      raise InvalidFontError, "Invalid WOFF2 file: #{e.message}"
+    end
+
     # Read table directory from IO
     #
     # @param io [IO] Open file handle
