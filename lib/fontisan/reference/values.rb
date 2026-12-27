@@ -274,6 +274,73 @@ module Fontisan
       def stat = data["STAT"]
     end
 
+    # One lightweight metadata face of {.metadata}.
+    class MetadataFace < Value
+      def index
+        data["index"]
+      end
+
+      def format
+        data["format"]
+      end
+
+      def family_name
+        data["family_name"]
+      end
+
+      def subfamily_name
+        data["subfamily_name"]
+      end
+
+      def full_name
+        data["full_name"]
+      end
+
+      def postscript_name
+        data["postscript_name"]
+      end
+
+      def typographic_family_name
+        data["typographic_family_name"]
+      end
+
+      def typographic_subfamily_name
+        data["typographic_subfamily_name"]
+      end
+
+      def wws_family_name
+        data["wws_family_name"]
+      end
+
+      def wws_subfamily_name
+        data["wws_subfamily_name"]
+      end
+
+      def weight_class
+        data["weight_class"]
+      end
+
+      def width_class
+        data["width_class"]
+      end
+
+      def italic?
+        data["italic"]
+      end
+
+      def bold?
+        data["bold"]
+      end
+
+      def units_per_em
+        data["units_per_em"]
+      end
+
+      def glyph_count
+        data["glyph_count"]
+      end
+    end
+
     # One face of {.read}.
     class ReadFace < Value
       def index
