@@ -51,6 +51,8 @@ module Fontisan
                      is_fixed_pitch min_mem_type42 max_mem_type42 min_mem_type1
                      max_mem_type1].freeze
 
+    METADATA_NAME_IDS = [1, 2, 4, 6, 16, 17, 21, 22].freeze
+
     # Ruby errors a malformed font can provoke inside the parsers and builders.
     # They are not part of any contract; {.malformed_font} turns them into
     # Fontisan::InvalidFontError. A bare RuntimeError is deliberately absent:
@@ -497,13 +499,50 @@ module Fontisan
 
       def metadata_sfnt_face(path)
         data = File.binread(path)
+        format = sfnt_metadata_format(data)
+        return nil unless format
+
+        wanted = sfnt_metadata_tables(data)
+        return nil unless wanted
+
+        names = metadata_direct_names(wanted["name"])
+        weight, width, selection = metadata_direct_os2(wanted["OS/2"])
+        units = metadata_u16(wanted["head"], 18)
+        mac_style = metadata_u16(wanted["head"], 44)
+        glyph_count = metadata_u16(wanted["maxp"], 4)
+
+        {
+          index: 0,
+          format: format,
+          family_name: names[1],
+          subfamily_name: names[2],
+          full_name: names[4],
+          postscript_name: names[6],
+          typographic_family_name: names[16],
+          typographic_subfamily_name: names[17],
+          wws_family_name: names[21],
+          wws_subfamily_name: names[22],
+          weight_class: weight,
+          width_class: width,
+          italic: metadata_flag(selection, 0x1, mac_style, 0x2),
+          bold: metadata_flag(selection, 0x20, mac_style, 0x1),
+          units_per_em: units,
+          glyph_count: glyph_count,
+        }
+      rescue StandardError
+        nil
+      end
+
+      def sfnt_metadata_format(data)
         return nil if data.bytesize < 12
 
-        format = case data.byteslice(0, 4)
-                 when "\x00\x01\x00\x00".b then "ttf"
-                 when "OTTO".b then "otf"
-                 else return nil
-                 end
+        case data.byteslice(0, 4)
+        when "\x00\x01\x00\x00".b then "ttf"
+        when "OTTO".b then "otf"
+        end
+      end
+
+      def sfnt_metadata_tables(data)
         count = data.byteslice(4, 2).unpack1("n")
         return nil if 12 + (count * 16) > data.bytesize
 
@@ -518,16 +557,71 @@ module Fontisan
 
           wanted[tag] = data.byteslice(offset, length)
         end
+        wanted
+      end
 
-        metadata_face_values(
-          wanted["name"] && Tables::Name.read(wanted["name"]),
-          wanted["OS/2"] && Tables::Os2.read(wanted["OS/2"]),
-          wanted["head"] && Tables::Head.read(wanted["head"]),
-          wanted["maxp"] && Tables::Maxp.read(wanted["maxp"]),
-          0, format
-        )
-      rescue StandardError
-        nil
+      def metadata_direct_names(bytes)
+        return {} unless bytes && bytes.bytesize >= 6
+
+        _format, count, storage_offset = bytes.byteslice(0, 6).unpack("nnn")
+        return {} if storage_offset > bytes.bytesize
+
+        storage = bytes.byteslice(storage_offset..) || "".b
+        candidates = {}
+        count.times do |index|
+          record = bytes.byteslice(6 + (index * 12), 12)
+          break unless record && record.bytesize == 12
+
+          platform, _encoding, language, name_id, length, offset =
+            record.unpack("nnnnnn")
+          next unless METADATA_NAME_IDS.include?(name_id)
+
+          priority = if platform == 3 && language == 0x409
+                       :windows
+                     elsif platform == 1 && language.zero?
+                       :mac
+                     end
+          next unless priority
+
+          key = [name_id, priority]
+          next if candidates.key?(key)
+
+          raw = if offset + length <= storage.bytesize
+                  storage.byteslice(offset, length)
+                end
+          candidates[key] = decode_metadata_name(raw, platform, length)
+        end
+        METADATA_NAME_IDS.to_h do |id|
+          [id, candidates[[id, :windows]] || candidates[[id, :mac]]]
+        end
+      end
+
+      def decode_metadata_name(raw, platform, length)
+        return nil unless raw && length.positive?
+
+        case platform
+        when 3, 0
+          raw.dup.force_encoding("UTF-16BE")
+            .encode("UTF-8", invalid: :replace, undef: :replace)
+        when 1
+          raw.dup.force_encoding("ASCII-8BIT")
+            .encode("UTF-8", invalid: :replace, undef: :replace)
+        else
+          raw.dup.force_encoding("UTF-8").scrub
+        end
+      end
+
+      def metadata_direct_os2(bytes)
+        return [nil, nil, nil] unless bytes && bytes.bytesize >= 64
+
+        weight, width = bytes.byteslice(4, 4).unpack("nn")
+        [weight, width, bytes.byteslice(62, 2).unpack1("n")]
+      end
+
+      def metadata_u16(bytes, offset)
+        return nil unless bytes && bytes.bytesize >= offset + 2
+
+        bytes.byteslice(offset, 2).unpack1("n")
       end
 
       def metadata_face(font, index, format)
