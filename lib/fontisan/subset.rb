@@ -6,6 +6,7 @@ module Fontisan
   module Subset
     autoload :Builder, "fontisan/subset/builder"
     autoload :GlyphMapping, "fontisan/subset/glyph_mapping"
+    autoload :Layout, "fontisan/subset/layout"
     autoload :Options, "fontisan/subset/options"
     autoload :Profile, "fontisan/subset/profile"
     autoload :SharedState, "fontisan/subset/shared_state"

@@ -38,6 +38,12 @@ module Fontisan
       # @return [Boolean] true to drop hints, false to retain them
       attribute :drop_hints, :boolean, default: -> { false }
 
+      # Whether to rewrite GSUB/GPOS/GDEF to the retained glyph set and prune
+      # post names and name records (web profile; fontisan#497).
+      #
+      # @return [Boolean] true to use the layout-aware subsetter
+      attribute :layout_subset, :boolean, default: -> { true }
+
       # Whether to drop glyph names from the post table
       #
       # Glyph names are useful for debugging but not required for rendering.

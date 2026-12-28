@@ -31,6 +31,13 @@ Reason: unclassified.
 
 - OTS exception: `fonttools-test-t1-pfb/format:otf`
 
+## GDEF: invalid table offset (2)
+
+Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
+
+- OTS exception: `quirk-empty-optional-tables/subset:text-latin`
+- OTS exception: `quirk-empty-optional-tables/subset:unicodes-sample`
+
 ## GDEF: zero-length table (2)
 
 Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
@@ -38,32 +45,7 @@ Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes 
 - OTS exception: `quirk-empty-optional-tables/format:otf`
 - OTS exception: `quirk-empty-optional-tables/format:woff`
 
-## GPOS: invalid table offset (2)
-
-Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
-
-- OTS exception: `quirk-empty-optional-tables/subset:text-latin`
-- OTS exception: `quirk-empty-optional-tables/subset:unicodes-sample`
-
-## Layout: bad glyph ID: N (2)
-
-Reason: subset leaves GSUB/GPOS referencing glyph ids beyond the subset glyph count.
-
-- OTS exception: `noto-sans-jp-subset-regular-otf/subset:text-latin`
-- OTS exception: `noto-sans-jp-subset-regular-otf/subset:unicodes-sample`
-
-## Layout: bad glyph count: N (6)
-
-Reason: subset leaves GSUB/GPOS referencing glyph ids beyond the subset glyph count.
-
-- OTS exception: `source-sans-3-regular-otf-woff/subset:text-latin`
-- OTS exception: `source-sans-3-regular-otf-woff/subset:unicodes-sample`
-- OTS exception: `source-sans-3-regular-otf-woff2/subset:text-latin`
-- OTS exception: `source-sans-3-regular-otf-woff2/subset:unicodes-sample`
-- OTS exception: `source-sans-3-regular-otf/subset:text-latin`
-- OTS exception: `source-sans-3-regular-otf/subset:unicodes-sample`
-
-## Variations: Required fvar table is missing (187)
+## Variations: Required fvar table is missing (195)
 
 Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore references (measured: instance and VF->static convert outputs).
 
@@ -228,6 +210,8 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `mona-sans-vf-all-axes/instance:97`
 - OTS exception: `mona-sans-vf-all-axes/instance:98`
 - OTS exception: `mona-sans-vf-all-axes/instance:99`
+- OTS exception: `mona-sans-vf-all-axes/subset:text-latin`
+- OTS exception: `mona-sans-vf-all-axes/subset:unicodes-sample`
 - OTS exception: `noto-sans-vf-wdth-wght/format:woff`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:0`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:1`
@@ -238,6 +222,8 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `noto-sans-vf-wdth-wght/instance:6`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:7`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:8`
+- OTS exception: `noto-sans-vf-wdth-wght/subset:text-latin`
+- OTS exception: `noto-sans-vf-wdth-wght/subset:unicodes-sample`
 - OTS exception: `source-sans-3-vf-italic-ttf/format:woff`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:0`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:1`
@@ -246,6 +232,8 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:4`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:5`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:6`
+- OTS exception: `source-sans-3-vf-italic-ttf/subset:text-latin`
+- OTS exception: `source-sans-3-vf-italic-ttf/subset:unicodes-sample`
 - OTS exception: `source-sans-3-vf-upright-ttf/format:woff`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:0`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:1`
@@ -254,6 +242,8 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:4`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:5`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:6`
+- OTS exception: `source-sans-3-vf-upright-ttf/subset:text-latin`
+- OTS exception: `source-sans-3-vf-upright-ttf/subset:unicodes-sample`
 
 ## cmap: bad glyph id offset (N > N) (2)
 
@@ -297,38 +287,6 @@ Reason: TTC writer emits overlapping table records for shared tables.
 
 - OTS exception: `ttc-4members-shared/format:ttc`
 
-## post: Bad number of glyphs: N (27)
-
-Reason: subset leaves the post table at the source glyph count (not subsetted).
-
-- OTS exception: `fonttools-test-ttf/subset:text-latin`
-- OTS exception: `fonttools-test-woff2/subset:text-latin`
-- OTS exception: `mona-sans-vf-all-axes/subset:text-latin`
-- OTS exception: `mona-sans-vf-all-axes/subset:unicodes-sample`
-- OTS exception: `names-mac-and-windows-mixed/subset:text-latin`
-- OTS exception: `names-mac-roman-only/subset:text-latin`
-- OTS exception: `names-windows-nonascii-only/subset:text-latin`
-- OTS exception: `noto-sans-hinted-regular/subset:text-latin`
-- OTS exception: `noto-sans-hinted-regular/subset:unicodes-sample`
-- OTS exception: `noto-sans-vf-wdth-wght/subset:text-latin`
-- OTS exception: `noto-sans-vf-wdth-wght/subset:unicodes-sample`
-- OTS exception: `noto-serif-tangut-regular/subset:text-latin`
-- OTS exception: `noto-serif-tangut-regular/subset:unicodes-sample`
-- OTS exception: `quirk-name-format-1/subset:text-latin`
-- OTS exception: `quirk-os2-version-0/subset:text-latin`
-- OTS exception: `quirk-sfnt-version-otto-on-glyf/subset:text-latin`
-- OTS exception: `quirk-sfnt-version-true/subset:text-latin`
-- OTS exception: `source-sans-3-regular-ttf-woff/subset:text-latin`
-- OTS exception: `source-sans-3-regular-ttf-woff/subset:unicodes-sample`
-- OTS exception: `source-sans-3-regular-ttf-woff2/subset:text-latin`
-- OTS exception: `source-sans-3-regular-ttf-woff2/subset:unicodes-sample`
-- OTS exception: `source-sans-3-regular-ttf/subset:text-latin`
-- OTS exception: `source-sans-3-regular-ttf/subset:unicodes-sample`
-- OTS exception: `source-sans-3-vf-italic-ttf/subset:text-latin`
-- OTS exception: `source-sans-3-vf-italic-ttf/subset:unicodes-sample`
-- OTS exception: `source-sans-3-vf-upright-ttf/subset:text-latin`
-- OTS exception: `source-sans-3-vf-upright-ttf/subset:unicodes-sample`
-
 # Known reference bugs outside OTS
 
 - `Tables::Cff::CharString` hintmask/cntrmask: `@io&.read` is nil for the top-level mask bytes, so they are
@@ -346,17 +304,17 @@ Ruby raises on these inputs today; the golden keeps class and masked message.
 - Reference error: `woff2-collection-4members/extract:2`
 - Reference error: `woff2-collection-4members/extract:3`
 
-## Fontisan::Error: Conversion failed: Transformation failed: Output validation failed: Table 'cmap' failed validation, Table 'cmap' failed validation, Table 'cmap' failed validation (1)
+## Fontisan::Error: Conversion failed: Transformation failed: Output validation failed: cmap.num_tables is N but must be >= N, cmap table has no Unicode mapping, cmap table has no format N subtable (1)
 
 - Reference error: `quirk-empty-cmap-table/format:otf`
 
-## Fontisan::Error: Conversion failed: Transformation failed: Output validation failed: Table 'name' failed validation (1)
-
-- Reference error: `names-mac-roman-only/format:otf`
-
-## Fontisan::Error: Conversion failed: Transformation failed: Output validation failed: Table 'name' failed validation, Table 'name' failed validation, Table 'name' failed validation (1)
+## Fontisan::Error: Conversion failed: Transformation failed: Output validation failed: name record N is missing or empty, name record N is missing or empty, name table has no record with platform N, encoding N, language N (1)
 
 - Reference error: `quirk-empty-name-table/format:otf`
+
+## Fontisan::Error: Conversion failed: Transformation failed: Output validation failed: name table has no record with platform N, encoding N, language N (1)
+
+- Reference error: `names-mac-roman-only/format:otf`
 
 ## Fontisan::Error: Conversion failed: Transformation failed: Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet) (2)
 

@@ -187,7 +187,7 @@ module Fontisan
         byte_op(OP_INSTANCE, [axes.size].pack("N") + axes.join + File.binread(File.path(path)))
       end
 
-      def serve_subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil, layout_subset: false)
+      def serve_subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil, layout_subset: true)
         _ = timestamp
         path = File.path(path)
         gids = subset_glyph_ids(path, unicodes, text)

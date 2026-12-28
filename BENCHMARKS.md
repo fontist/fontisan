@@ -151,15 +151,18 @@ Notes on the comparison:
 ## Subset shaping and table-size baseline
 
 Run with `bundle exec rake subset_shaping` (`benchmark/subset_shaping_check.rb`;
-`STRICT=1` gates shaping). Baseline for the Source Sans 3 ci-corpus request
-(`The quick brown fox jumps over the lazy dog 0123456789`, web profile):
+`STRICT=1` gates shaping and the artifact-size target). Baseline for the Source
+Sans 3 ci-corpus request (`The quick brown fox jumps over the lazy dog
+0123456789`, web profile, layout-aware default):
 
-- Subset: **177,632 B**
-- `GPOS=96,520`, `GSUB=39,734`, `post=24,347`, `name=9,034`, `glyf=7,120`,
-  `loca=172`, `hmtx=168`, `cmap=108` (remaining metadata tables total 182 B)
-- HarfBuzz shaping of `AVATAR To office fi fl The quick brown fox`: **FAIL**
-  (first difference at glyph 0: original `0+530`, subset `0+653`; 41 vs 42
-  positioned glyphs)
+- Subset: **17,124 B** (target <= 25,000 B; fontTools default 17,415 B)
+- `GPOS=3,132`, `GSUB=2,188`, `GDEF=44`, `post=32`, `name=494`, `glyf=10,144`,
+  `loca=268`, `hmtx=264`, `cmap=116` (remaining metadata tables total 182 B)
+- HarfBuzz shaping: **PASS** for kerning/ligature (`AVATAR To office fi fl The
+  quick brown fox`, 41 positioned glyphs), mark attachment (`x́z̈ q̂`, 7
+  positioned glyphs), and the Source Sans 3 VF default-instance fixture (47
+  positioned glyphs).
 
-This is the Phase 0 report-only baseline for #497; no output is changed by the
-harness.
+The layout-aware subsetter rewrites GSUB/GPOS/GDEF to the retained glyph set,
+prunes empty lookups/features, writes `post` v3 and keeps `name` IDs 0-6. The
+old pass-through output is available with `layout_subset: false`.

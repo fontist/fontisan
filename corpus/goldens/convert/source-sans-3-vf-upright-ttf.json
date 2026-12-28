@@ -196,16 +196,16 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "post: Bad number of glyphs: N",
+      "known_reference_bug": "Variations: Required fvar table is missing",
       "ots": {
-        "detail": "member 0: ERROR: post: Bad number of glyphs: 2478 | ERROR: post: Failed to parse table",
+        "detail": "member 0: ERROR: Variations: Required fvar table is missing | ERROR: Variations: Failed to parse variation region list",
         "verdict": "fail"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "50762423f5a446bd3a1c3e00ecee74dfeeb18fb910168784f4b19fdd02f03b03",
-        "size": 350876
+        "sha256": "5d8c72fe53d6436140917c56fb1ce76aa1a69419157bb6cddc7b5043bc81ef96",
+        "size": 7428
       },
       "params": {
         "op": "subset",
@@ -214,16 +214,16 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "post: Bad number of glyphs: N",
+      "known_reference_bug": "Variations: Required fvar table is missing",
       "ots": {
-        "detail": "member 0: ERROR: post: Bad number of glyphs: 2478 | ERROR: post: Failed to parse table",
+        "detail": "member 0: ERROR: Variations: Required fvar table is missing | ERROR: Variations: Failed to parse variation region list",
         "verdict": "fail"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "d2b6608a353ce6e5d01a321b9fbb39e0e2eb40b25363eab411bf2277e206558e",
-        "size": 350204
+        "sha256": "3f68b43ba19ac4b440507a733f0416537e75726a2eea0e3b888a1afd476d9fbd",
+        "size": 3708
       },
       "params": {
         "op": "subset",

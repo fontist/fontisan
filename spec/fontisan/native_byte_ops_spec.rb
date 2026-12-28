@@ -304,27 +304,19 @@ RSpec.describe "native byte ops" do
           end
         end
 
-        it "serves layout_subset: true with the layout-aware subsetter" do
+        it "defaults to the layout-aware subsetter and honours layout_subset: false" do
           text = "The quick brown fox jumps over the lazy dog"
           plain, layout = tier do
             [
-              Fontisan::Reference.subset(vf, text: text),
-              Fontisan::Reference.subset(vf, text: text, layout_subset: true)
+              Fontisan::Reference.subset(vf, text: text, layout_subset: false),
+              Fontisan::Reference.subset(vf, text: text)
                 .tap { expect(Fontisan::Engine.served_by(:subset)).to eq(name) },
             ]
           end
           expect(layout).not_to eq(plain)
           expect(layout.bytesize).to be < plain.bytesize
+          expect(ruby { Fontisan::Reference.subset(vf, text: text) }).to eq(layout)
         end
-      end
-    end
-  end
-
-  describe "layout_subset on the Ruby tier" do
-    it "raises because only the native and ffi tiers serve it" do
-      ruby do
-        expect { Fontisan::Reference.subset(ttf, text: "A", layout_subset: true) }
-          .to raise_error(Fontisan::Error, /layout_subset requires the native or ffi engine tier/)
       end
     end
   end

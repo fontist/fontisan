@@ -12,7 +12,7 @@ module Fontisan
         # @param table [Post] parsed post table
         # @return [String] binary post bytes for the subset
         def self.call(context:, tag:, table:)
-          return build_v3(context) if context.options.drop_names
+          return build_v3(context) if context.options.drop_names || Layout.enabled?(context.options)
 
           context.font.table_data["post"]
         end

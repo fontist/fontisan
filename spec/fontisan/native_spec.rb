@@ -316,7 +316,7 @@ RSpec.describe Fontisan::Native do
       expect(described_class.native_convert(ttf, 3, 1, 0)).to start_with("wOF2")
       name, data = described_class.native_extract(ttc, 0, 1)
       expect([name, data.bytesize]).to match([a_string_ending_with(".ttf"), be > 0])
-      expect(described_class.native_subset(ttf, [0, 1], "web")).to be_a(String)
+      expect(described_class.native_subset(ttf, [0, 1], "web", true)).to be_a(String)
     end
   end
 end

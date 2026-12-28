@@ -67,16 +67,14 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "Layout: bad glyph count: N",
       "ots": {
-        "detail": "member 0: ERROR: Layout: bad glyph count: 523 | ERROR: GPOS: Failed to parse coverage table 2",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "otf",
-        "sha256": "d395d8251a62cc05ac264d4957d931be79c762944b5989d704efc6a186d2f784",
-        "size": 145276
+        "sha256": "cadb0bc7c7aa7468ba4c6207fd1d786ce590128a84f9d4dc6ca936ebd48e475e",
+        "size": 7180
       },
       "params": {
         "op": "subset",
@@ -85,16 +83,14 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "Layout: bad glyph count: N",
       "ots": {
-        "detail": "member 0: ERROR: Layout: bad glyph count: 523 | ERROR: GPOS: Failed to parse coverage table 2",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "otf",
-        "sha256": "e94a357d675ab84e5b94ddd3dcdaf72c11179c94fbd844a6f25c4af7806f816f",
-        "size": 144524
+        "sha256": "efac264ec682ce03a6681a886c10c616cf75b3cff93c89f0364fb094041fc39f",
+        "size": 2904
       },
       "params": {
         "op": "subset",

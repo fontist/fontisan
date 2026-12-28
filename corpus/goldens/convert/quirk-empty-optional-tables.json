@@ -77,16 +77,16 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "GPOS: invalid table offset",
+      "known_reference_bug": "GDEF: invalid table offset",
       "ots": {
-        "detail": "member 0: ERROR: GPOS: invalid table offset | Failed to sanitize file!",
+        "detail": "member 0: ERROR: GDEF: invalid table offset | Failed to sanitize file!",
         "verdict": "fail"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "9efee8b8c6ab0602f3f32ebcea515a3648ebfb01ca4e120af4ebe3c29b5e6c81",
-        "size": 1716
+        "sha256": "618960aa4202a5bf2a2f5feffb185b09b22422f0db0865471367f4ea08dac569",
+        "size": 1144
       },
       "params": {
         "op": "subset",
@@ -95,16 +95,16 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "GPOS: invalid table offset",
+      "known_reference_bug": "GDEF: invalid table offset",
       "ots": {
-        "detail": "member 0: ERROR: GPOS: invalid table offset | Failed to sanitize file!",
+        "detail": "member 0: ERROR: GDEF: invalid table offset | Failed to sanitize file!",
         "verdict": "fail"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "26314fff1ec9e3b109abd0e461badcf52f7359f112551de2862de7680b61d8ca",
-        "size": 1832
+        "sha256": "c57a194045d20e961ca20480d1ea78fcbd9db878a56412f1b2734f2fd0a8f8ab",
+        "size": 1260
       },
       "params": {
         "op": "subset",
