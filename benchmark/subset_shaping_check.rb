@@ -79,8 +79,14 @@ module SubsetShapingCheck
         return 0
       end
 
+      # The shaping fixture has glyphs the size request does not (AVATAR, office,
+      # fi, fl), so the subset it is shaped through must be built from it too.
+      shape_subset_path = File.join(dir, "subset-shaping.ttf")
+      shape_bytes = Fontisan::Reference.subset(font, text: SHAPING_TEXT)
+      File.binwrite(shape_subset_path, shape_bytes)
+
       original = shape_positions(font, SHAPING_TEXT)
-      subset = shape_positions(subset_path, SHAPING_TEXT)
+      subset = shape_positions(shape_subset_path, SHAPING_TEXT)
       if original == subset
         puts "shaping: PASS (#{original.size} positioned glyphs)"
         return 0
