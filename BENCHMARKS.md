@@ -147,3 +147,19 @@ Notes on the comparison:
   timings for fontisan, fontTools and fontkit do not include process spawn.
   Competitor installs and runner platforms vary; dispatch the workflow before
   citing another platform.
+
+## Subset shaping and table-size baseline
+
+Run with `bundle exec rake subset_shaping` (`benchmark/subset_shaping_check.rb`;
+`STRICT=1` gates shaping). Baseline for the Source Sans 3 ci-corpus request
+(`The quick brown fox jumps over the lazy dog 0123456789`, web profile):
+
+- Subset: **177,632 B**
+- `GPOS=96,520`, `GSUB=39,734`, `post=24,347`, `name=9,034`, `glyf=7,120`,
+  `loca=172`, `hmtx=168`, `cmap=108` (remaining metadata tables total 182 B)
+- HarfBuzz shaping of `AVATAR To office fi fl The quick brown fox`: **FAIL**
+  (first difference at glyph 0: original `0+530`, subset `0+653`; 41 vs 42
+  positioned glyphs)
+
+This is the Phase 0 report-only baseline for #497; no output is changed by the
+harness.
