@@ -323,8 +323,13 @@ module Fontisan
       # @param timestamp [Integer, Time, nil] ignored: Subset::Builder keeps
       #   the source head.modified
       # @return [String] binary font bytes
-      def subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil)
+      def subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil, layout_subset: false)
         _ = timestamp
+        if layout_subset
+          raise Fontisan::Error,
+                "layout_subset requires the native or ffi engine tier"
+        end
+
         path = path_arg(path)
         font = malformed_font { FontLoader.load(path, mode: :full, lazy: false) }
         codepoints = Array(unicodes).map(&:to_i) + text.to_s.codepoints

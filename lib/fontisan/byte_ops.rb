@@ -151,9 +151,10 @@ module Fontisan
     end
 
     def subset_options?(options, path)
-      return false unless options.keys.all? { |key| %i[unicodes text profile timestamp].include?(key) }
+      return false unless options.keys.all? { |key| %i[unicodes text profile timestamp layout_subset].include?(key) }
       return false if path.nil?
       return false unless SUBSET_PROFILES.include?(options.fetch(:profile, "web"))
+      return false unless [true, false].include?(options.fetch(:layout_subset, false))
 
       text = options[:text]
       return false unless text.nil? || text.is_a?(String)

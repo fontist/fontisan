@@ -54,6 +54,7 @@ module Fontisan
     FLAG_VALIDATE = 1
     FLAG_FONTSPECTOR = 2
     FLAG_PROFILE = 4
+    SUBSET_FLAG_LAYOUT = 1
 
     CONVERT_FAILED = 8
     SUBSET_PROFILE_CODES = { "pdf" => 0, "web" => 1, "minimal" => 2 }.freeze
@@ -186,12 +187,13 @@ module Fontisan
         byte_op(OP_INSTANCE, [axes.size].pack("N") + axes.join + File.binread(File.path(path)))
       end
 
-      def serve_subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil)
+      def serve_subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil, layout_subset: false)
         _ = timestamp
         path = File.path(path)
         gids = subset_glyph_ids(path, unicodes, text)
         head = [SUBSET_PROFILE_CODES.fetch(profile.to_s), gids.size, 0, 0].pack("NNNN")
-        byte_op(OP_SUBSET, head + gids.pack("N*") + File.binread(path))
+        flags = layout_subset ? SUBSET_FLAG_LAYOUT : 0
+        byte_op(OP_SUBSET, head + gids.pack("N*") + File.binread(path), flags)
       end
 
       # The standalone glyph-id lookup (ABI 2, OP_GLYPH_IDS): the engine reads
@@ -242,8 +244,8 @@ module Fontisan
 
       # The payload of a byte operation; a failure is raised as the Ruby
       # exception the message names (the ABI carries no cause chain).
-      def byte_op(operation, input)
-        reply = client.call(operation, input)
+      def byte_op(operation, input, flags = 0)
+        reply = client.call(operation, input, flags)
         return reply.payload if reply.status == Client::OK
 
         raise_byte_failure(reply)

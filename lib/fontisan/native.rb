@@ -26,7 +26,7 @@ module Fontisan
     # engine pin in ext/*/Cargo.toml, which each build embeds. ABI_VERSION does
     # not move on a repin, so this is what keeps a stale binary from serving old
     # behaviour. A repin seds it with the Cargo files (repin-push162.sh).
-    ENGINE_REV = "aea6344a6b25aa15c35960c88703374bbfb73c20"
+    ENGINE_REV = "d85731a4ab8ff04fbd9da1507bb4a533fbe3cdc2"
 
     # Operations served natively. Convert, extract, instance and subset are
     # path-based only (card 2f): the object-based entry points
@@ -212,12 +212,12 @@ module Fontisan
         native_instance(File.path(path), values.to_a)
       end
 
-      def subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil)
+      def subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil, layout_subset: false)
         _ = timestamp
         path = File.path(path)
         codepoints = Array(unicodes).map(&:to_i) + text.to_s.codepoints
         gids = native_glyph_ids(path, codepoints, File.basename(path))
-        native_subset(path, gids, profile.to_s)
+        native_subset(path, gids, profile.to_s, layout_subset ? true : false)
       end
 
       # Sorted, unique glyph ids, the same lookup the subset path uses.
