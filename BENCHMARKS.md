@@ -94,7 +94,7 @@ Ufo::Reader, not the compilers.
 Run with `bundle exec rake competitors` (`benchmark/competitor_matrix.rb`), or
 dispatch `.github/workflows/competitor-matrix.yml`; the matrix is optional-tool
 tolerant and reports `n/a` for any missing competitor. The checked-in numbers
-are a 5-round median from CI run 52102152861 on the fetched `ci` corpus
+are a 5-round median from CI run 52318966693 on the fetched `ci` corpus
 (`source-sans-3-regular-ttf`, `source-sans-3-regular-otf`,
 `source-sans-3-vf-upright-ttf`, `noto-sans-hinted-regular`, and the WOFF2 of
 Source Sans 3 Regular), measured on x86_64-linux (GitHub Actions ubuntu-latest)
@@ -107,11 +107,11 @@ the WOFF2 table directory; and `woff2_encode` converts the TTF to WOFF2.
 
 | operation | fontisan | fontTools | HarfBuzz | fontkit | fastest |
 |---|---:|---:|---:|---:|---|
-| parse_metadata | 1.5 ms | 4.6 ms | n/a | 9.4 ms | fontisan |
-| subset_text | 0.7 ms | 231.6 ms | 3.3 ms | 18.7 ms | fontisan |
-| vf_instance | 6.2 ms | 5876.7 ms | 10.3 ms | n/a | fontisan |
-| woff2_decode | 0.5 ms | 408.0 ms | n/a | 7.5 ms | fontisan |
-| woff2_encode | 740.1 ms | 1320.5 ms | n/a | n/a | fontisan |
+| parse_metadata | 2.5 ms | 4.0 ms | n/a | 8.6 ms | fontisan |
+| subset_text | 3.7 ms | 200.3 ms | 3.1 ms | 16.5 ms | harfbuzz |
+| vf_instance | 6.8 ms | 5182.7 ms | 11.3 ms | n/a | fontisan |
+| woff2_decode | 0.5 ms | 379.0 ms | n/a | 7.7 ms | fontisan |
+| woff2_encode | 788.6 ms | 1257.7 ms | n/a | n/a | fontisan |
 
 ### Conformance
 
@@ -121,8 +121,8 @@ the expected family/weight values for the four fonts.
 
 | tool | metadata | subset_text | vf_instance | woff2_decode | woff2_encode |
 |---|---|---|---|---|---|
-| fontisan | PASS | PASS (42 glyphs, 177632 B) | PASS (fvar=false, weight=700, 2478 glyphs) | PASS | PASS (18 tables, 139312 B) |
-| fonttools | PASS | PASS (66 glyphs, 17708 B) | PASS (fvar=false, weight=700, 2478 glyphs) | PASS | PASS (18 tables, 138984 B) |
+| fontisan | PASS | PASS (66 glyphs, 17124 B) | PASS (fvar=false, weight=700, 2478 glyphs) | PASS | PASS (18 tables, 139196 B) |
+| fonttools | PASS | PASS (66 glyphs, 17708 B) | PASS (fvar=false, weight=700, 2478 glyphs) | PASS | PASS (18 tables, 138852 B) |
 | harfbuzz | n/a | PASS (66 glyphs, 17576 B) | PASS (fvar=false, weight=700, 1791 glyphs) | n/a | n/a |
 | fontkit | PASS | PARTIAL (no standalone cmap; 42 glyphs, 11899 B) | n/a | PASS | n/a |
 
@@ -135,11 +135,13 @@ Notes on the comparison:
   (`Woff2Font.table_directory` reads the header/table directory without
   decompressing the Brotli table block); fontTools fully loads the WOFF2 and
   fontkit opens it lazily.
-- fontisan's `subset_text` keeps the layout tables (GPOS/GSUB/post), so its
-  artifact is larger than fontTools' 17.7 KB subset; the subset still passes
-  the independent cmap/text-coverage check. fontkit's `createSubset` is a
-  PDF-oriented subset without a standalone cmap, hence PARTIAL. Layout-aware
-  subsetting is tracked in fontist/fontisan#497.
+- fontisan's `subset_text` is layout-aware by default: GSUB/GPOS/GDEF are
+  rewritten to the retained glyph set with glyph-ID/class remapping and empty
+  lookups/features pruned, `post` is v3 and `name` keeps IDs 0-6. It keeps the
+  same 66 glyphs as fontTools at 17,124 B (fontTools 17,708 B; HarfBuzz
+  17,576 B) and passes the independent cmap/text-coverage check. The timing
+  includes the layout work; fontkit's `createSubset` is a PDF-oriented subset
+  without a standalone cmap, hence PARTIAL.
 - HarfBuzz's VF instance keeps 1791 glyphs vs 2478 for fontTools/fontisan
   (HarfBuzz drops unused glyphs by default in `hb-subset`), yet still validates
   as a static `wght=700` font.
@@ -151,15 +153,18 @@ Notes on the comparison:
 ## Subset shaping and table-size baseline
 
 Run with `bundle exec rake subset_shaping` (`benchmark/subset_shaping_check.rb`;
-`STRICT=1` gates shaping). Baseline for the Source Sans 3 ci-corpus request
-(`The quick brown fox jumps over the lazy dog 0123456789`, web profile):
+`STRICT=1` gates shaping and the artifact-size target). Baseline for the Source
+Sans 3 ci-corpus request (`The quick brown fox jumps over the lazy dog
+0123456789`, web profile, layout-aware default):
 
-- Subset: **177,632 B**
-- `GPOS=96,520`, `GSUB=39,734`, `post=24,347`, `name=9,034`, `glyf=7,120`,
-  `loca=172`, `hmtx=168`, `cmap=108` (remaining metadata tables total 182 B)
-- HarfBuzz shaping of `AVATAR To office fi fl The quick brown fox`: **FAIL**
-  (first difference at glyph 0: original `0+530`, subset `0+653`; 41 vs 42
-  positioned glyphs)
+- Subset: **17,124 B** (target <= 25,000 B; fontTools default 17,415 B)
+- `GPOS=3,132`, `GSUB=2,188`, `GDEF=44`, `post=32`, `name=494`, `glyf=10,144`,
+  `loca=268`, `hmtx=264`, `cmap=116` (remaining metadata tables total 182 B)
+- HarfBuzz shaping: **PASS** for kerning/ligature (`AVATAR To office fi fl The
+  quick brown fox`, 41 positioned glyphs), mark attachment (`x́z̈ q̂`, 7
+  positioned glyphs), and the Source Sans 3 VF default-instance fixture (47
+  positioned glyphs).
 
-This is the Phase 0 report-only baseline for #497; no output is changed by the
-harness.
+The layout-aware subsetter rewrites GSUB/GPOS/GDEF to the retained glyph set,
+prunes empty lookups/features, writes `post` v3 and keeps `name` IDs 0-6. The
+old pass-through output is available with `layout_subset: false`.

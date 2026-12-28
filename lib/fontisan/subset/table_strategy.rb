@@ -29,6 +29,9 @@ module Fontisan
                "fontisan/subset/table_strategy/color_bitmap_subsetter"
       autoload :ColorBitmapSubtablePlan,
                "fontisan/subset/table_strategy/color_bitmap_subtable_plan"
+      autoload :Gdef, "fontisan/subset/table_strategy/gdef"
+      autoload :Gpos, "fontisan/subset/table_strategy/gpos"
+      autoload :Gsub, "fontisan/subset/table_strategy/gsub"
       autoload :Glyf, "fontisan/subset/table_strategy/glyf"
       autoload :GlyfLocaBuilder,
                "fontisan/subset/table_strategy/glyf_loca_builder"
@@ -61,6 +64,9 @@ module Fontisan
         "CFF2" => :Cff2,
         "CBDT" => :Cbdt,
         "CBLC" => :Cblc,
+        "GSUB" => :Gsub,
+        "GPOS" => :Gpos,
+        "GDEF" => :Gdef,
       }.freeze
 
       # Resolve a table tag to its strategy class. Returns PassThrough

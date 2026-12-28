@@ -1,0 +1,81 @@
+name: Subset Gate
+
+# Layout-aware subset conformance gate (fontist/fontisan#497, #511):
+# HarfBuzz shaping positions of the original vs subset on kerning, ligature,
+# mark-attachment and variable-font fixtures, plus the Source Sans 3 artifact
+# size target and table-size breakdown, on the native and ruby tiers.
+
+on:
+  pull_request:
+    paths:
+      - "lib/fontisan/subset/**"
+      - "lib/fontisan/reference.rb"
+      - "lib/fontisan/native.rb"
+      - "lib/fontisan/ffi.rb"
+      - "lib/fontisan/byte_ops.rb"
+      - "ext/**"
+      - "benchmark/subset_shaping_check.rb"
+      - "rakelib/bench.rake"
+      - "corpus/goldens/convert/**"
+      - "corpus/TRIAGE_CONVERT.md"
+      - ".github/workflows/subset-gate.yml"
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: subset-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  subset-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install HarfBuzz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libharfbuzz-bin
+
+      - name: Build native tier
+        run: bundle exec rake compile
+
+      - name: Fetch ci-tier corpus
+        run: bundle exec rake corpus:fetch
+
+      - name: Shaping and size gate (native tier)
+        run: |
+          set -o pipefail
+          STRICT=1 bundle exec rake subset_shaping | tee subset-gate.md
+
+      - name: Shaping and size gate (ruby tier)
+        run: |
+          set -o pipefail
+          FONTISAN_ENGINE=ruby FONTISAN_ENGINE_STRICT=0 STRICT=1 \
+            bundle exec rake subset_shaping | tee subset-gate-ruby.md
+
+      - name: Upload subset gate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: subset-gate
+          path: |
+            subset-gate.md
+            subset-gate-ruby.md
+          retention-days: 90
+
+      - name: Job summary
+        if: always()
+        run: cat subset-gate.md >> "$GITHUB_STEP_SUMMARY" || true

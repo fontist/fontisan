@@ -29,7 +29,7 @@ is recorded in the row/entry. A non-path argument raises `TypeError`.
 | `extract(path, index:, output_dir:)` | path of the extracted file (`UnpackCommand`) |
 | `instance(path, coords:, timestamp: nil)` | binary String (`Instancer#instance`); `timestamp` ignored |
 | `glyph_ids(path, unicodes:, text:)` | sorted unique gids; raises `Fontisan::Error` "None of the requested characters exist in &lt;basename&gt;" |
-| `subset(path, unicodes:, text:, profile: "web", timestamp: nil)` | binary String; gids then `Subset::Builder`; `timestamp` ignored |
+| `subset(path, unicodes:, text:, profile: "web", timestamp: nil, layout_subset: true)` | binary String; gids then `Subset::Builder`; layout-aware for web unless `layout_subset: false`; `timestamp` ignored |
 
 `Engine.scan` and `Engine.audit_dir` return the same `ScanRow` / `AuditDirRow`
 objects with `served_by` set.

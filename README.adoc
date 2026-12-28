@@ -85,6 +85,17 @@ ruby tier is used there, with Ractor-local served/counter state. See
 link:docs/guide/engines.md[Engines] for tiers, platforms, Ractors and
 troubleshooting.
 
+=== Subsetting
+
+The web subset profile (`Reference.subset` with default `profile: "web"`,
+`fontisan subset --profile web`, and `Subset::Options.new(profile: "web")`) is
+layout-aware by default: GSUB, GPOS and GDEF are rewritten to the retained
+glyph set with glyph-ID and class remapping and empty lookups/features pruned,
+GSUB closure runs over the standard shaping features, `post` is rewritten to
+version 3 (no glyph names) and `name` keeps IDs 0-6. Pass `layout_subset: false`
+to `Reference.subset` or `Subset::Options` to keep the legacy pass-through
+tables.
+
 === Python face
 
 https://github.com/fontist/fontisan-python[fontisan-python] is the Python face

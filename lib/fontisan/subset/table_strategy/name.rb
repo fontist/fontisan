@@ -11,7 +11,10 @@ module Fontisan
         # @param table [Name] parsed name table (unused)
         # @return [String] source name bytes verbatim
         def self.call(context:, tag:, table:)
-          context.font.table_data[tag]
+          data = context.font.table_data[tag]
+          return Layout.subset_name(data) if Layout.enabled?(context.options)
+
+          data
         end
       end
     end

@@ -416,12 +416,18 @@ fn native_instance(ruby: &Ruby, path: String, coords: Vec<(String, f64)>) -> Res
     Ok(bytes_value(ruby, &bytes))
 }
 
-fn native_subset(ruby: &Ruby, path: String, gids: Vec<u32>, profile: String) -> Result<Value, Error> {
+fn native_subset(
+    ruby: &Ruby,
+    path: String,
+    gids: Vec<u32>,
+    profile: String,
+    layout: bool,
+) -> Result<Value, Error> {
     let bytes = finish(
         ruby,
         nogvl(move || {
             let input = read_file(&path)?;
-            subset::subset(&input, &gids, &profile)
+            subset::subset_with_layout(&input, &gids, &profile, layout)
                 .map_err(|e| Fail::simple(e.class, e.message.clone()))
         }),
     )?;
@@ -498,7 +504,7 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     native.define_singleton_method("native_convert", function!(native_convert, 4))?;
     native.define_singleton_method("native_extract", function!(native_extract, 3))?;
     native.define_singleton_method("native_instance", function!(native_instance, 2))?;
-    native.define_singleton_method("native_subset", function!(native_subset, 3))?;
+    native.define_singleton_method("native_subset", function!(native_subset, 4))?;
     native.define_singleton_method("native_glyph_ids", function!(native_glyph_ids, 3))?;
     native.define_singleton_method("native_outline_hashes", function!(native_outline_hashes, 2))?;
     native.define_singleton_method("native_selftest_panic", function!(native_selftest_panic, 0))?;

@@ -323,12 +323,12 @@ module Fontisan
       # @param timestamp [Integer, Time, nil] ignored: Subset::Builder keeps
       #   the source head.modified
       # @return [String] binary font bytes
-      def subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil)
+      def subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil, layout_subset: true)
         _ = timestamp
         path = path_arg(path)
         font = malformed_font { FontLoader.load(path, mode: :full, lazy: false) }
         codepoints = Array(unicodes).map(&:to_i) + text.to_s.codepoints
-        options = Subset::Options.new(profile: profile)
+        options = Subset::Options.new(profile: profile, layout_subset: layout_subset)
         malformed_font do
           gids = gids_for(font, codepoints, File.basename(path))
           Subset::Builder.new(font, gids, options).build

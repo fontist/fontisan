@@ -178,8 +178,18 @@ module Fontisan
         base_gids = glyph_ids.dup
         base_gids.unshift(0) if options.include_notdef && !base_gids.include?(0)
 
-        # Calculate closure using GlyphAccessor
-        @closure = accessor.closure_for(base_gids)
+        if Layout.enabled?(options)
+          # GSUB closure runs on the requested glyphs before glyf component
+          # expansion, matching the Rust engine's layout path.
+          glyphs = { 0 => true }
+          glyph_ids.each { |g| glyphs[g] = true }
+          gsub = font.table_data["GSUB"]
+          Layout.gsub_closure(gsub, glyphs) if gsub
+          @closure = accessor.closure_for(glyphs.keys.sort)
+        else
+          # Calculate closure using GlyphAccessor
+          @closure = accessor.closure_for(base_gids)
+        end
       end
 
       # Build glyph mapping
@@ -207,14 +217,24 @@ module Fontisan
       # @return [Hash<String, String>] Hash of table tag => binary data
       # @raise [Fontisan::SubsettingError] If table subsetting fails
       def subset_tables
-        profile_tables = Profile.for_name(options.profile)
+        profile_tables = if Layout.enabled?(options)
+                           Layout.web_profile_tables
+                         else
+                           Profile.for_name(options.profile)
+                         end
         subset = {}
 
         # Create table subsetter
         subsetter = TableSubsetter.new(font, mapping, options)
 
         profile_tables.each do |tag|
-          table = font.table(tag)
+          # GDEF has no Ruby parser class; the layout strategy works from the
+          # raw table bytes when layout-aware subsetting is enabled.
+          table = if tag == "GDEF" && Layout.enabled?(options)
+                    font.table_data[tag]
+                  else
+                    font.table(tag)
+                  end
           next unless table
 
           begin

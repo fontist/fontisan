@@ -57,16 +57,14 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "Layout: bad glyph ID: N",
       "ots": {
-        "detail": "member 0: ERROR: Layout: bad glyph ID: 255 | ERROR: GPOS: Failed to parse converge 1 table",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "otf",
-        "sha256": "1adaab2c3d6dcfd0d48758644806e7bd6632ba66be940f01bb2afcfd2e768948",
-        "size": 68216
+        "sha256": "afe73cda38e4a76f5139709c5de160643f53bafc4b0e3e2cbacc79992774aca3",
+        "size": 2680
       },
       "params": {
         "op": "subset",
@@ -75,16 +73,14 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "Layout: bad glyph ID: N",
       "ots": {
-        "detail": "member 0: ERROR: Layout: bad glyph ID: 255 | ERROR: GPOS: Failed to parse converge 1 table",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "otf",
-        "sha256": "0c4542ecddde2a96c6815497eb4f3f9e66e6bc18a397581f38acd07e7c8e222b",
-        "size": 68228
+        "sha256": "40ef0d7cd86aa272c483bcb2c2a21e917ad01e9b72356160987af2c889f87ca6",
+        "size": 1396
       },
       "params": {
         "op": "subset",

@@ -36,16 +36,14 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "post: Bad number of glyphs: N",
       "ots": {
-        "detail": "member 0: ERROR: post: Bad number of glyphs: 2478 | ERROR: post: Failed to parse table",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "cd45d306c6656a73ae35924636ad19936432dd6e487e8b873537f1dbf7fc2ea4",
-        "size": 174380
+        "sha256": "7860cd84a5098718321214e23c145e1e0127ba3f82ae715c134ddec657ca4633",
+        "size": 11644
       },
       "params": {
         "op": "subset",
@@ -54,16 +52,14 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "post: Bad number of glyphs: N",
       "ots": {
-        "detail": "member 0: ERROR: post: Bad number of glyphs: 2478 | ERROR: post: Failed to parse table",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "9504896790aaaed024c4a75d89547c7afeb46b07a2d74a8d1febe77c4f082379",
-        "size": 172400
+        "sha256": "adf4ae47bb4c27936bff9fdfa1f72adb84cb17902bb5fbff04daf810e3923168",
+        "size": 4776
       },
       "params": {
         "op": "subset",

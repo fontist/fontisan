@@ -303,6 +303,20 @@ RSpec.describe "native byte ops" do
             expect(Fontisan::Engine.served_by(:subset)).to eq(name)
           end
         end
+
+        it "defaults to the layout-aware subsetter and honours layout_subset: false" do
+          text = "The quick brown fox jumps over the lazy dog"
+          plain, layout = tier do
+            [
+              Fontisan::Reference.subset(vf, text: text, layout_subset: false),
+              Fontisan::Reference.subset(vf, text: text)
+                .tap { expect(Fontisan::Engine.served_by(:subset)).to eq(name) },
+            ]
+          end
+          expect(layout).not_to eq(plain)
+          expect(layout.bytesize).to be < plain.bytesize
+          expect(ruby { Fontisan::Reference.subset(vf, text: text) }).to eq(layout)
+        end
       end
     end
   end
