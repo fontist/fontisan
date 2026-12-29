@@ -69,13 +69,23 @@ RSpec.describe Fontisan::Tables::Colr do
       expect(colr.version).to eq(0)
     end
 
-    it "rejects unsupported version 1" do
-      data = [1, 0, 14, 14, 0].pack("nnNNn")
+    it "rejects unsupported version 2" do
+      data = [2, 0, 14, 14, 0].pack("nnNNn")
 
       expect do
         described_class.read(data)
       end.to raise_error(Fontisan::CorruptedTableError,
                          /Unsupported COLR version/)
+    end
+
+    it "raises for a truncated version 1 header" do
+      # Version 1 needs 34 header bytes; this fixture has only 14.
+      data = [1, 0, 0, 0, 0].pack("nnNNn")
+
+      expect do
+        described_class.read(data)
+      end.to raise_error(Fontisan::CorruptedTableError,
+                         /Failed to parse COLR table/)
     end
   end
 
