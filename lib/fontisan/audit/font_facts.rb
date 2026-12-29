@@ -29,20 +29,6 @@ module Fontisan
         false
       end
 
-      # Whether the audit's outline extractor cannot draw this font's glyphs
-      # (CFF2 or CID-keyed CFF): outline-based checks skip instead of treating
-      # every glyph as empty.
-      def unsupported_outlines?(font)
-        return true if font.has_table?("CFF2")
-        return false unless font.has_table?("CFF ")
-
-        cff = font.table("CFF ")
-        top = cff&.top_dict(0)
-        top ? top.cid_font? : false
-      rescue StandardError
-        false
-      end
-
       # Whether the font is a CJK font (more than 150 CJK codepoints).
       def cjk_font?(font)
         cmap = font.has_table?("cmap") ? font.table("cmap") : nil

@@ -59,6 +59,7 @@ module Fontisan
       autoload :DictBuilder, "fontisan/tables/cff/dict_builder"
       autoload :Encoding, "fontisan/tables/cff/encoding"
       autoload :ExpertCharsets, "fontisan/tables/cff/expert_charsets"
+      autoload :FdSelect, "fontisan/tables/cff/fd_select"
       autoload :Header, "fontisan/tables/cff/header"
       autoload :HintOperationInjector,
                "fontisan/tables/cff/hint_operation_injector"
@@ -331,6 +332,60 @@ module Fontisan
               "Failed to parse Local Subr INDEX: #{e.message}"
       end
 
+      # Whether this font is a CID-keyed font (has the ROS operator).
+      #
+      # @param index [Integer] Font index (0-based)
+      # @return [Boolean] True for CID-keyed CFF fonts
+      def cid_font?(index = 0)
+        top_dict(index)&.cid_font? || false
+      end
+
+      # Get the Font DICTs of a CID-keyed font (its FDArray).
+      #
+      # Each Font DICT carries the Private DICT (and through it the local
+      # subroutines) for the glyphs whose FDSelect entry names it.
+      #
+      # @param index [Integer] Font index (0-based)
+      # @return [Array<TopDict>] Parsed Font DICTs
+      def font_dicts(index = 0)
+        @font_dicts ||= {}
+        return @font_dicts[index] if @font_dicts.key?(index)
+
+        top = top_dict(index)
+        offset = top&.fd_array
+        @font_dicts[index] = if offset.nil?
+                               []
+                             else
+                               io = StringIO.new(@raw_data)
+                               io.seek(offset)
+                               fd_index = Index.new(io, start_offset: offset)
+                               fd_index.to_a.map { |data| TopDict.new(data) }
+                             end
+      rescue StandardError => e
+        raise CorruptedTableError, "Failed to parse FDArray: #{e.message}"
+      end
+
+      # Get the per-glyph Font DICT selection of a CID-keyed font.
+      #
+      # @param index [Integer] Font index (0-based)
+      # @return [Array<Integer>, nil] FD index per glyph, or nil when the
+      #   font has no FDSelect (all glyphs use FD 0)
+      def fd_select(index = 0)
+        @fd_select ||= {}
+        return @fd_select[index] if @fd_select.key?(index)
+
+        top = top_dict(index)
+        offset = top&.fd_select
+        @fd_select[index] = if offset.nil?
+                              nil
+                            else
+                              count = charstrings_index(index)&.count.to_i
+                              FdSelect.read(@raw_data, offset, count)
+                            end
+      rescue StandardError => e
+        raise CorruptedTableError, "Failed to parse FDSelect: #{e.message}"
+      end
+
       # Get the CharStrings INDEX for a specific font
       #
       # The CharStrings INDEX contains glyph outline programs
@@ -370,8 +425,13 @@ module Fontisan
       #   puts charstring.bounding_box
       #   charstring.to_commands.each { |cmd| puts cmd.inspect }
       def charstring_for_glyph(glyph_index, font_index = 0)
-        charstrings, priv_dict, local_subr_index = glyph_sources(font_index)
+        sources = glyph_sources(font_index)
+        return nil unless sources
+
+        charstrings = sources[:charstrings]
         return nil unless charstrings
+
+        priv_dict, local_subr_index = sources[:cid] ? sources_for_glyph(sources, glyph_index) : [sources[:private], sources[:local_subrs]]
         return nil unless priv_dict
 
         charstrings.charstring_at(
@@ -481,16 +541,67 @@ module Fontisan
 
       private
 
-      # CharStrings INDEX, Private DICT and Local Subr INDEX of one font,
-      # parsed once. charstring_for_glyph is called per glyph, and re-parsing
-      # the whole INDEX each time made it quadratic in the glyph count.
+      # CharStrings INDEX and the interpreting sources of one font, parsed
+      # once. charstring_for_glyph is called per glyph, and re-parsing the
+      # whole INDEX each time made it quadratic in the glyph count.
+      #
+      # CID-keyed fonts resolve their Private DICT and Local Subr INDEX per
+      # Font DICT (FDArray/FDSelect); the sources hash carries one
+      # [private_dict, local_subrs] pair per FD.
       def glyph_sources(font_index)
         @glyph_sources ||= {}
         @glyph_sources[font_index] ||= begin
           charstrings = charstrings_index(font_index)
-          priv_dict = charstrings && private_dict(font_index)
-          [charstrings, priv_dict, priv_dict && local_subrs(font_index)]
+          if charstrings && cid_font?(font_index)
+            fds = font_dicts(font_index).map do |fd|
+              private_sources(fd.private)
+            end
+            {
+              charstrings: charstrings,
+              cid: true,
+              fds: fds,
+              fd_select: fd_select(font_index),
+            }
+          else
+            priv_dict = charstrings && private_dict(font_index)
+            {
+              charstrings: charstrings,
+              private: priv_dict,
+              local_subrs: priv_dict && local_subrs(font_index),
+            }
+          end
         end
+      end
+
+      # The [private_dict, local_subrs] pair for one glyph of a CID-keyed
+      # font, selected through FDSelect.
+      def sources_for_glyph(sources, glyph_index)
+        select = sources[:fd_select]
+        fd_index = select ? select[glyph_index] : 0
+        sources[:fds][fd_index.to_i] || [nil, nil]
+      end
+
+      # Parse the Private DICT bytes named by a [size, offset] pair and the
+      # Local Subr INDEX it points at (relative to the Private DICT start).
+      def private_sources(private_info)
+        return [nil, nil] unless private_info
+
+        size, offset = private_info
+        return [nil, nil] if size <= 0 || offset.negative?
+
+        private_data = @raw_data[offset, size]
+        return [nil, nil] unless private_data
+
+        priv_dict = PrivateDict.new(private_data)
+        subrs_offset = priv_dict.subrs
+        return [priv_dict, nil] unless subrs_offset
+
+        absolute_offset = offset + subrs_offset
+        io = StringIO.new(@raw_data)
+        io.seek(absolute_offset)
+        [priv_dict, Index.new(io, start_offset: absolute_offset)]
+      rescue StandardError => e
+        raise CorruptedTableError, "Failed to parse Private DICT: #{e.message}"
       end
     end
   end

@@ -909,8 +909,14 @@ module Fontisan
           { kind: "glyf", hashes: glyf_hashes(font) }
         elsif (cff = cff_table(font))
           { kind: "cff", hashes: cff_hashes(cff) }
-        elsif font.has_table?("CFF2") && (raw = raw_table(font, "CFF2"))
-          { kind: "cff2", hashes: TableDigests.cff2_charstrings(raw).map { |c| Digest::SHA256.hexdigest(c) } }
+        elsif (cff2 = available_table(font, "CFF2"))
+          raw = raw_table(font, "CFF2") || cff2.raw_data
+          {
+            kind: "cff2",
+            hashes: TableDigests.cff2_charstrings(raw).map do |c|
+              Digest::SHA256.hexdigest(c)
+            end,
+          }
         else
           { kind: nil, hashes: [] }
         end

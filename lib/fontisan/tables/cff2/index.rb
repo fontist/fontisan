@@ -100,10 +100,16 @@ module Fontisan
           @off_size = read_uint8
           raise CorruptedTableError, "invalid CFF2 offSize: #{@off_size}" unless (1..4).cover?(@off_size)
 
-          @offsets = Array.new(@count + 1) { read_offset(@off_size) }
+          @offsets = []
+          (@count + 1).times { @offsets << read_offset(@off_size) }
           validate_offsets!
 
           data_size = @offsets.last - 1
+          remaining = @io.size - @io.pos
+          if data_size.negative? || data_size > remaining
+            raise CorruptedTableError,
+                  "unexpected EOF in CFF2 INDEX at offset #{@start_offset}"
+          end
           @data = read_bytes(data_size)
         end
 

@@ -220,8 +220,8 @@
             {
               "category": "mandatory_glyphs",
               "location": "glyph.0.outline",
-              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
-              "severity": "error"
+              "message": ".notdef has 5 contours. It looks like it is a TOFU with a cross.",
+              "severity": "info"
             },
             {
               "category": "name/repeating_characters",
@@ -453,9 +453,9 @@
             }
           ],
           "validation_summary": {
-            "error_count": 5,
+            "error_count": 4,
             "fatal_count": 0,
-            "info_count": 29,
+            "info_count": 30,
             "passed": false,
             "total": 43,
             "warning_count": 9

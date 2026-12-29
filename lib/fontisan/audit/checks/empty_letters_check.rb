@@ -10,8 +10,6 @@ module Fontisan
         INVISIBLE_LETTERS = [0x115F, 0x1160, 0x3164, 0xFFA0].freeze
 
         def self.call(font)
-          return [] if FontFacts.unsupported_outlines?(font)
-
           cmap = font.has_table?("cmap") ? font.table("cmap") : nil
           mappings = cmap ? cmap.unicode_mappings.sort_by { |cp, _| cp } : []
           names = GlyphNames.table(font)

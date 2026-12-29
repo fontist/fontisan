@@ -61,9 +61,15 @@ module Fontisan
         # Initialize and parse a DICT from binary data
         #
         # @param data [String, IO, StringIO] Binary DICT data
-        def initialize(data)
+        # @param cff2 [Boolean] Parse CFF2 DICTs (operators 22/23: vsindex/blend)
+        # @param var_store [Cff2::VarStore, nil] Variation store providing
+        #   region indexes for DICT blend operands
+        def initialize(data, cff2: false, var_store: nil)
           @data = data.is_a?(String) ? data : data.read
           @dict = {}
+          @cff2 = cff2
+          @var_store = var_store
+          @vsindex = 0
           @io = StringIO.new(@data)
           parse!
         end
@@ -147,8 +153,16 @@ module Fontisan
             if operator?(byte)
               # Process operator with current operand stack
               operator = read_operator(byte)
-              process_operator(operator, operand_stack)
-              operand_stack.clear
+              if @cff2 && operator == 22
+                @vsindex = operand_stack.pop.to_i
+                @vsindex = 0 if @vsindex.negative?
+                operand_stack.clear
+              elsif @cff2 && operator == 23
+                blend_operand_stack(operand_stack)
+              else
+                process_operator(operator, operand_stack)
+                operand_stack.clear
+              end
             else
               # Read operand and push onto stack
               @io.pos -= 1 # Unread the byte
@@ -158,13 +172,44 @@ module Fontisan
           end
         end
 
+        # Apply a CFF2 DICT blend to the operand stack (the last operand is
+        # the number of blended values; values and their per-region deltas
+        # precede it).
+        def blend_operand_stack(stack)
+          unless @var_store
+            raise CorruptedTableError,
+                  "Blend operator used without a variation store"
+          end
+          return if stack.empty?
+
+          count = stack.pop.to_i
+          return if count <= 0
+
+          regions = @var_store.region_count(@vsindex)
+          needed = count * (regions + 1)
+          if stack.size < needed
+            raise CorruptedTableError,
+                  "Blend operator requires #{needed} operands, got #{stack.size}"
+          end
+
+          operands = stack.pop(needed)
+          scalars = @var_store.scalars(@vsindex)
+          values = Array.new(count) do |i|
+            regions.times.reduce(operands[i]) do |acc, r|
+              acc + (operands[count + (i * regions) + r] * scalars[r])
+            end
+          end
+          stack.concat(values)
+        end
+
         # Check if a byte is an operator
         #
         # @param byte [Integer] Byte value
         # @return [Boolean] True if operator byte
         def operator?(byte)
-          # Operators are 0-21 or escape (12) followed by another byte
-          byte <= 21 || byte == 12
+          # Operators are 0-21 or escape (12) followed by another byte;
+          # CFF2 adds 22-27 (vsindex, blend, vstore).
+          byte <= (@cff2 ? 27 : 21)
         end
 
         # Read an operator (single or two-byte)
