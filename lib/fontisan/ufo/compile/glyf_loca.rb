@@ -76,12 +76,13 @@ module Fontisan
             end_points << [point_count - 1].pack("n")
           end
 
-          # instructions: empty for MVP
-          instructions = [0].pack("n")
+          # instructions (TrueType hint bytecode, length-prefixed)
+          instructions = (glyph.tt_instructions || "".b).b
+          encoded_instructions = [instructions.bytesize].pack("n") + instructions
 
           flags, x_bytes, y_bytes = encode_points(glyph.contours)
 
-          header + end_points + instructions + flags + x_bytes + y_bytes
+          header + end_points + encoded_instructions + flags + x_bytes + y_bytes
         end
 
         # Encode all points across contours into (flags, x_bytes, y_bytes).
@@ -146,6 +147,8 @@ module Fontisan
         #   - full 2×2 → WE_HAVE_A_TWO_BY_TWO (4 F2Dot14)
         def self.encode_composite(glyph, name_to_gid)
           header = [-1, 0, 0, 0, 0].pack("s>n4")
+          instructions = (glyph.tt_instructions || "".b).b
+          has_instructions = instructions.bytesize.positive?
 
           body = +""
           components = glyph.components
@@ -172,6 +175,7 @@ module Fontisan
             end
 
             flags |= 0x0020 if idx < components.size - 1 # MORE_COMPONENTS
+            flags |= 0x0100 if idx == components.size - 1 && has_instructions
 
             body << [flags, gid].pack("n*")
 
@@ -189,6 +193,11 @@ module Fontisan
               body << [to_f2dot14(t.a), to_f2dot14(t.b),
                        to_f2dot14(t.c), to_f2dot14(t.d)].pack("s>4")
             end
+          end
+
+          if has_instructions
+            body << [instructions.bytesize].pack("n")
+            body << instructions
           end
 
           header + body

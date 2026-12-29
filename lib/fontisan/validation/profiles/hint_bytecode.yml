@@ -1,0 +1,8 @@
+name: hint_bytecode
+description: Bounded TrueType bytecode and CFF hint validation
+loading_mode: full
+severity_threshold: warning
+requirements:
+  - id: hinting_bytecode
+    type: check
+    check: hinting_bytecode

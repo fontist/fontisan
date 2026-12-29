@@ -35,7 +35,8 @@ module Fontisan
         end
       end
 
-      attr_accessor :width, :height, :note, :lib
+      attr_accessor :width, :height, :note, :lib, :tt_instructions,
+                    :cff_charstring
       attr_reader :name, :unicodes, :contours, :components, :anchors,
                   :guidelines, :images
 
@@ -51,10 +52,18 @@ module Fontisan
         @images = []
         @note = nil
         @lib = Lib.new
+        @tt_instructions = nil
+        @cff_charstring = nil
       end
 
       def add_unicode(codepoint)
         @unicodes << codepoint.to_i
+      end
+
+      # Rename this glyph. Callers that key glyphs by name must update their
+      # collection key as well (see Layer).
+      def name=(value)
+        @name = value.to_s
       end
 
       def add_contour(contour)

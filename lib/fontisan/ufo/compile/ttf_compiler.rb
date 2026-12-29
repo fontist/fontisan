@@ -57,6 +57,8 @@ module Fontisan
           copy = Ufo::Glyph.new(name: original.name)
           copy.width = original.width
           copy.height = original.height
+          copy.tt_instructions = original.tt_instructions
+          copy.cff_charstring = original.cff_charstring
           original.unicodes.each { |cp| copy.add_unicode(cp) }
           original.contours.each { |c| copy.add_contour(clone_contour(c)) }
           original.components.each { |c| copy.add_component(c) }

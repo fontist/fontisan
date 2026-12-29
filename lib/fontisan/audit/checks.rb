@@ -19,6 +19,8 @@ module Fontisan
                "fontisan/audit/checks/collection_integrity_check"
       autoload :VariableFontCheck, "fontisan/audit/checks/variable_font_check"
       autoload :HintingCheck, "fontisan/audit/checks/hinting_check"
+      autoload :HintingBytecodeCheck,
+               "fontisan/audit/checks/hinting_bytecode_check"
       autoload :Woff2ValidationCheck,
                "fontisan/audit/checks/woff2_validation_check"
       autoload :FormatRoundTripCheck,

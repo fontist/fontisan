@@ -301,6 +301,8 @@ module Fontisan
                               desc: "Generate Unicode mappings (Type 1 opening option)"
     option :hinting_mode, type: :string,
                           desc: "Hinting mode: preserve, auto, none, or full"
+    option :hint_loss, type: :string,
+                       desc: "Hint loss policy for outline conversion: error, warn (default), or ignore"
     option :optimize_cff, type: :boolean,
                           desc: "Enable CFF subroutine optimization"
     option :optimize_tables, type: :boolean,
@@ -1101,6 +1103,7 @@ module Fontisan
       # Build generating options from CLI flags
       generating = {}
       generating[:hinting_mode] = opts[:hinting_mode] if opts[:hinting_mode]
+      generating[:hint_loss] = opts[:hint_loss] if opts[:hint_loss]
       generating[:decompose_on_output] = true if opts[:decompose_on_output]
       generating[:optimize_tables] = true if opts[:optimize_tables]
 

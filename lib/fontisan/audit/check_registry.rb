@@ -39,6 +39,7 @@ module Fontisan
         when :collection_integrity then Checks::CollectionIntegrityCheck
         when :variable_font then Checks::VariableFontCheck
         when :hinting then Checks::HintingCheck
+        when :hinting_bytecode then Checks::HintingBytecodeCheck
         when :woff2_validation then Checks::Woff2ValidationCheck
         when :format_round_trip then Checks::FormatRoundTripCheck
         when :opentype_conformance then Checks::OpenTypeConformanceCheck

@@ -15,6 +15,10 @@ module Fontisan
 
   class SubsettingError < Error; end
 
+  # Raised when an outline conversion would drop hinting information and
+  # the caller requested the strict hint-loss policy (`hint_loss: "error"`).
+  class HintLossError < Error; end
+
   # Base variation error with context and suggestions
   #
   # Provides detailed error information including context hash and

@@ -12,7 +12,7 @@ module Fontisan
     # Fontisan::Ufo::Reader and Fontisan::Ufo::Writer.
     class Font
       attr_accessor :path, :info, :features, :kerning, :groups, :lib,
-                    :ufo_version, :images
+                    :ufo_version, :images, :cff_data
       attr_reader :layers, :data
 
       def initialize
@@ -26,6 +26,7 @@ module Fontisan
         @lib = Lib.new
         @data = nil # DataSet needs the Font ref, set by Reader
         @images = ImageSet.new
+        @cff_data = nil
       end
 
       # Convenience accessor for the default layer's glyphs.
