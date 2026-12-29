@@ -125,3 +125,30 @@ requirements:
   - id: name/repeating_characters
     type: check
     check: name/repeating_characters
+  - id: opentype/unitsperem
+    type: check
+    check: opentype/unitsperem
+  - id: opentype/post_table_version
+    type: check
+    check: opentype/post_table_version
+  - id: opentype/layout_valid_feature_tags
+    type: check
+    check: opentype/layout_valid_feature_tags
+  - id: opentype/layout_valid_script_tags
+    type: check
+    check: opentype/layout_valid_script_tags
+  - id: opentype/layout_valid_language_tags
+    type: check
+    check: opentype/layout_valid_language_tags
+  - id: opentype/postscript_name
+    type: check
+    check: opentype/postscript_name
+  - id: opentype/loca/maxp_num_glyphs
+    type: check
+    check: opentype/loca/maxp_num_glyphs
+  - id: opentype/maxadvancewidth
+    type: check
+    check: opentype/maxadvancewidth
+  - id: opentype/maxp_version
+    type: check
+    check: opentype/maxp_version

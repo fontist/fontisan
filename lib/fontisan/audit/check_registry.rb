@@ -104,6 +104,24 @@ module Fontisan
         when :unique_glyphnames then Checks::UniqueGlyphnamesCheck
         when :"name/repeating_characters"
           Checks::NameRepeatingCharactersCheck
+        when :"opentype/unitsperem"
+          Checks::OpentypeUnitsperemCheck
+        when :"opentype/post_table_version"
+          Checks::OpentypePostTableVersionCheck
+        when :"opentype/layout_valid_feature_tags"
+          Checks::OpentypeLayoutValidFeatureTagsCheck
+        when :"opentype/layout_valid_script_tags"
+          Checks::OpentypeLayoutValidScriptTagsCheck
+        when :"opentype/layout_valid_language_tags"
+          Checks::OpentypeLayoutValidLanguageTagsCheck
+        when :"opentype/postscript_name"
+          Checks::OpentypePostscriptNameCheck
+        when :"opentype/loca/maxp_num_glyphs"
+          Checks::OpentypeLocaMaxpNumGlyphsCheck
+        when :"opentype/maxadvancewidth"
+          Checks::OpentypeMaxadvancewidthCheck
+        when :"opentype/maxp_version"
+          Checks::OpentypeMaxpVersionCheck
         end
       end
     end

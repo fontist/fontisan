@@ -110,6 +110,24 @@ module Fontisan
                "fontisan/audit/checks/unique_glyphnames_check"
       autoload :NameRepeatingCharactersCheck,
                "fontisan/audit/checks/name_repeating_characters_check"
+      autoload :OpentypeUnitsperemCheck,
+               "fontisan/audit/checks/opentype_unitsperem_check"
+      autoload :OpentypePostTableVersionCheck,
+               "fontisan/audit/checks/opentype_post_table_version_check"
+      autoload :OpentypeLayoutValidFeatureTagsCheck,
+               "fontisan/audit/checks/opentype_layout_valid_feature_tags_check"
+      autoload :OpentypeLayoutValidScriptTagsCheck,
+               "fontisan/audit/checks/opentype_layout_valid_script_tags_check"
+      autoload :OpentypeLayoutValidLanguageTagsCheck,
+               "fontisan/audit/checks/opentype_layout_valid_language_tags_check"
+      autoload :OpentypePostscriptNameCheck,
+               "fontisan/audit/checks/opentype_postscript_name_check"
+      autoload :OpentypeLocaMaxpNumGlyphsCheck,
+               "fontisan/audit/checks/opentype_loca_maxp_num_glyphs_check"
+      autoload :OpentypeMaxadvancewidthCheck,
+               "fontisan/audit/checks/opentype_maxadvancewidth_check"
+      autoload :OpentypeMaxpVersionCheck,
+               "fontisan/audit/checks/opentype_maxp_version_check"
     end
   end
 end
