@@ -15,9 +15,12 @@ Fontisan implements CFF2 entirely in pure Ruby. The pieces:
 * `Tables::Cff2::DictEncoder` — DICT operand/operator encoding
 * `Tables::Cff2::FdSelect` — format 0 and format 3 FDSelect for CID-keyed fonts
 * `Tables::Cff::Cff2CharStringBuilder` — charstring builder with
-  vsindex (operator 22, replacing CFF1's hmoveto) and blend (operator 23)
+  vsindex (operator 15) and blend (operator 16), and no width operand
 * `Ufo::Compile::Cff2` — assembles the CFF2 table from UFO glyphs
-* `Ufo::Compile::Cff2Subrs` — bias calculation + GlobalSubr/LocalSubr INDEXes
+* `Ufo::Compile::Cff2Regions` — derives variation regions and model
+  delta weights from normalized master locations
+* `Ufo::Compile::Cff2Subrs` — bias calculation, call operand encoding,
+  GlobalSubr/LocalSubr INDEXes, and charstring subroutinization
 
 == Building a CFF2 table directly
 
@@ -38,8 +41,42 @@ cff2_bytes = Fontisan::Ufo::Compile::Cff2.build(
 ----
 
 When `variation_store:` is present, it is placed between the GlobalSubr
-INDEX and CharStrings INDEX, and the Top DICT records its offset via
-operator 24.
+INDEX and CharStrings INDEX, prefixed with its uint16 length as CFF2
+requires, and the Top DICT records its offset via operator 24.
+
+== Variation regions from master locations
+
+Variable CFF2 builds accept a normalized design-space location per
+master — a Hash of axis tag to normalized coordinate, or an Array in
+axis order:
+
+[source,ruby]
+----
+cff2_bytes = Fontisan::Ufo::Compile::Cff2.build(
+  default_font,
+  glyphs: glyphs,
+  masters: [
+    { font: bold_font, location: { "wght" => 1.0 } },
+    { font: light_font, location: { "wght" => -1.0 } },
+  ],
+  axis_count: 1,
+  axes: [{ tag: "wght", min: 100, default: 400, max: 900 }],
+)
+----
+
+Regions and model delta weights are derived with the same algorithm as
+`fontTools.varLib.models.VariationModel`:
+
+* positive peaks produce `(0, peak, 1)` axis supports; negative peaks
+  produce `(-1, peak, 0)`
+* support boxes are split around intermediate masters on the same axis
+* duplicate locations are deduplicated (first master wins); masters at
+  the origin are ignored
+* blend deltas are transformed through the model's delta weights so
+  multi-master and multi-axis designs interpolate correctly
+
+`Cff2.variation_regions(masters, axis_count, axes:)` returns the region
+definitions without serializing the table.
 
 == CFF2 table layout
 
@@ -71,24 +108,25 @@ converges in 2-3 passes).
 
 == Variable charstrings: blend and vsindex
 
-CFF2 introduces two new charstring operators:
+CFF2 introduces two new charstring operators (CFF2 Private DICT uses
+the DICT codes 22/23 for its own vsindex/blend operands):
 
 [cols="1,1,3", options="header"]
 |===
 | Operator | Code | Purpose
 
-| `vsindex` | 22 | Selects the variation region scalars (replaces CFF1 `hmoveto`)
+| `vsindex` | 15 | Selects the ItemVariationData subtable (region set)
 
-| `blend` | 23 | Pops n+1 numbers per operand, blends using region scalars
+| `blend` | 16 | Pops K counts, base values and one delta per region, then pushes K blended values
 |===
 
-The blend protocol:
+The blend protocol (R = region count of the selected ItemVariationData):
 
-  stack before: [base_value, delta_r0, delta_r1, ..., delta_r(n-1), n, blend]
+  stack before: [base_value, delta_r0, ..., delta_r(R-1), 1, blend]
   stack after:  [blended_value]
 
-The blended value is `base_value + Σ(delta_i × scalar_i)` for the
-currently selected regions.
+For a single coordinate. Multiple coordinates can be batched by pushing
+K values followed by K before blend.
 
 `Tables::Cff::Cff2CharStringBuilder.build_variable` encodes variable
 outlines directly:
@@ -99,7 +137,7 @@ charstring = Fontisan::Tables::Cff::Cff2CharStringBuilder.build_variable(
   default_outline,
   master_outlines: [bold_outline, light_outline],
   num_regions: 2,
-  width: 600,
+  delta_weights: model_delta_weights,
 )
 # → charstring bytes with base values + per-region deltas + blend
 ----
@@ -107,7 +145,8 @@ charstring = Fontisan::Tables::Cff::Cff2CharStringBuilder.build_variable(
 The builder tracks per-master position via
 `MasterState = Struct.new(:current_x, :current_y)` to compute relative
 deltas as the command sequence is walked. All masters must share the
-same command structure as the default outline.
+same command structure as the default outline. CFF2 charstrings do not
+encode glyph widths (widths come from `hmtx`).
 
 When all deltas for a coordinate are zero, the blend operator is
 omitted for that coordinate — visually identical output, smaller file.
@@ -131,17 +170,29 @@ fdselect_bytes = Fontisan::Tables::Cff2::FdSelect.build(
 
 == Subroutines
 
+Both static and variable CFF2 compilation run charstring
+subroutinization by default (`subroutinize: true` on `Cff2.build` and
+`VariableOtf.new`, or pass `subroutinize: false` to compare raw output).
 `Ufo::Compile::Cff2Subrs` provides:
 
 * `bias(count)` — subroutine bias per spec:
-  ** 107 when count ≤ 1240
-  ** 1131 when count ≤ 33800
+  ** 107 when count < 1240
+  ** 1131 when count < 33900
   ** 32768 above
 * `build_index(subrs)` — uint32 INDEX builder for both GlobalSubr and
   LocalSubr (same structure — DRY)
+* `encode_integer(value)` / `encode_call(index, count:, type:)` —
+  charstring number encoding and biased `callsubr`/`callgsubr` operands
+* `subroutinize(charstrings, type:, num_regions:)` — detects repeated
+  stack-neutral instruction fragments, emits subroutines ending in
+  `return`, and rewrites callers with biased call operands
 
-By default the GlobalSubr INDEX is empty (count=0). Per-FontDICT
-LocalSubr INDEXes are also empty in the static-font case.
+The compiler emits selected subroutines in the GlobalSubr INDEX and
+uses `callgsubr`; `type: :local` emits `callsubr` operands for local
+subr sets. Fragments never split number encodings, blend operand
+sequences, or hint operators/mask bytes: hints stay inline in the
+caller and blend sequences are copied verbatim into the subroutine so
+their operands and offsets are preserved.
 
 == Compiling to a CFF2 OTF
 
@@ -159,17 +210,17 @@ For variable CFF2:
 ----
 orchestrator = Fontisan::Ufo::Compile::VariableOtf.new(
   default_font,
-  master_fonts: [bold_font, light_font],
+  master_fonts: [
+    { font: bold_font, location: { "wght" => 1.0 } },
+    { font: light_font, location: { "wght" => -1.0 } },
+  ],
   axes: [{ tag: "wght", min: 100, default: 400, max: 900 }],
 )
 orchestrator.compile(output_path: "Variable.otf")
 ----
 
-NOTE: The current `VariableOtf` orchestrator emits a static CFF2 table
-with `fvar`, `STAT`, and `avar` for axes — the blend/vsindex operators
-exist in `Cff2CharStringBuilder` but are not yet wired through the
-default compile path. Until that integration lands, instances
-generated from the variable OTF will all render the default master.
+`master_fonts` entries may also be plain Fonts paired with a
+`master_locations:` array of normalized locations.
 
 == Spec reference
 

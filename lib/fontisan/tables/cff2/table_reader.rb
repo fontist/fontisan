@@ -98,15 +98,19 @@ module Fontisan
           vstore_offset = @top_dict[VSTORE_OPERATOR]
           return nil unless vstore_offset
 
-          # Seek to Variable Store
-          @io.seek(vstore_offset)
-
-          # Parse Variable Store structure
-          @variable_store = {
-            regions: read_region_list,
-            item_variation_data: read_item_variation_data,
-          }
-
+          # CFF2 embeds the ItemVariationStore with a uint16 length
+          # prefix. Legacy/test fixtures use a bare region list at the
+          # offset; fall back to that layout when the standard parse fails.
+          standard = read_standard_variable_store(vstore_offset)
+          if standard
+            @variable_store = standard
+          else
+            @io.seek(vstore_offset)
+            @variable_store = {
+              regions: read_region_list,
+              item_variation_data: read_item_variation_data,
+            }
+          end
           @variable_store
         end
 
@@ -264,6 +268,126 @@ module Fontisan
         end
 
         private
+
+        # Parse a CFF2-embedded ItemVariationStore (uint16 length prefix
+        # followed by the OpenType ItemVariationStore).
+        #
+        # @param offset [Integer] Top DICT VarStore offset
+        # @return [Hash, nil] store data, or nil when the bytes do not
+        #   match the standard CFF2 layout
+        def read_standard_variable_store(offset)
+          length_bytes = @data.byteslice(offset, 2)
+          return nil if length_bytes.nil? || length_bytes.bytesize < 2
+
+          length = length_bytes.unpack1("n")
+          store_start = offset + 2
+          available = @data.bytesize - store_start
+          return nil if available < 12
+
+          if length == 0xFFFF
+            store_bytes = @data.byteslice(store_start, available)
+          else
+            return nil if length < 12 || length > available
+
+            store_bytes = @data.byteslice(store_start, length)
+          end
+
+          parse_standard_store_bytes(store_bytes)
+        end
+
+        def parse_standard_store_bytes(bytes)
+          io = StringIO.new(bytes)
+          io.set_encoding(Encoding::BINARY)
+          format = io.read(2).unpack1("n")
+          return nil unless format == 1
+
+          region_list_offset = io.read(4).unpack1("N")
+          data_count = io.read(2).unpack1("n")
+          return nil if region_list_offset + 4 > bytes.bytesize
+
+          data_offsets = Array.new(data_count) do
+            raw = io.read(4)
+            return nil unless raw && raw.bytesize == 4
+
+            raw.unpack1("N")
+          end
+          return nil if data_offsets.any? { |o| o >= bytes.bytesize }
+
+          regions = parse_standard_region_list(bytes, region_list_offset)
+          return nil if regions.nil?
+
+          item_data = data_offsets.map do |data_offset|
+            parsed = parse_standard_item_variation_data(bytes, data_offset)
+            return nil if parsed.nil?
+
+            parsed
+          end
+
+          { regions: regions, item_variation_data: item_data }
+        end
+
+        def parse_standard_region_list(bytes, offset)
+          header = bytes.byteslice(offset, 4)
+          return nil if header.nil? || header.bytesize < 4
+
+          axis_count, region_count = header.unpack("n2")
+          region_bytes = region_count * axis_count * 6
+          return nil if offset + 4 + region_bytes > bytes.bytesize
+
+          Array.new(region_count) do |region_idx|
+            axes = Array.new(axis_count) do |axis_idx|
+              pos = offset + 4 + (region_idx * axis_count + axis_idx) * 6
+              start_coord, peak_coord, end_coord =
+                bytes.byteslice(pos, 6).unpack("s>3")
+              {
+                start_coord: start_coord / 16_384.0,
+                peak_coord: peak_coord / 16_384.0,
+                end_coord: end_coord / 16_384.0,
+              }
+            end
+            { axis_count: axis_count, axes: axes }
+          end
+        end
+
+        def parse_standard_item_variation_data(bytes, offset)
+          header = bytes.byteslice(offset, 6)
+          return nil if header.nil? || header.bytesize < 6
+
+          item_count, short_delta_count, region_index_count =
+            header.unpack("n3")
+          pos = offset + 6
+          index_bytes = region_index_count * 2
+          return nil if pos + index_bytes > bytes.bytesize
+
+          region_indices =
+            region_index_count.zero? ? [] : bytes.byteslice(pos, index_bytes).unpack("n*")
+          pos += index_bytes
+
+          delta_sets = Array.new(item_count) do
+            deltas = []
+            short_delta_count.times do
+              return nil if pos + 2 > bytes.bytesize
+
+              deltas << bytes.byteslice(pos, 2).unpack1("s>")
+              pos += 2
+            end
+            (region_index_count - short_delta_count).times do
+              return nil if pos + 1 > bytes.bytesize
+
+              value = bytes.getbyte(pos)
+              value -= 256 if value > 127
+              deltas << value
+              pos += 1
+            end
+            deltas
+          end
+
+          {
+            item_count: item_count,
+            region_indices: region_indices,
+            delta_sets: delta_sets,
+          }
+        end
 
         # Read bytes safely with EOF checking
         #
