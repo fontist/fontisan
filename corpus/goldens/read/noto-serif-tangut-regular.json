@@ -124,14 +124,26 @@
               "location": "cmap",
               "message": "Missing separator glyph U+2029",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "Font is missing the 'gasp' table. Try exporting the font with autohinting enabled.\nIf you are dealing with an unhinted font, it can be fixed by running the fonts through the command 'gftools fix-nonhinting'\nGFTools is available at https://pypi.org/project/gftools/",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 2.170",
+              "severity": "info"
             }
           ],
           "validation_summary": {
-            "error_count": 0,
+            "error_count": 1,
             "fatal_count": 0,
-            "info_count": 7,
-            "passed": true,
-            "total": 12,
+            "info_count": 8,
+            "passed": false,
+            "total": 14,
             "warning_count": 5
           },
           "version": "Version 2.170",

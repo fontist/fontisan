@@ -408,15 +408,45 @@
               "location": "OS/2.fsSelection",
               "message": "OS/2.fsSelection bit 7 (USE_TYPO_METRICS) was NOT set.",
               "severity": "error"
+            },
+            {
+              "category": "opentype/GDEF_mark_chars",
+              "location": "GDEF.glyphClassDef",
+              "message": "The following mark characters should be in the GDEF mark glyph class:\n\n* U+0310 (uni0310)\n* U+0337 (uni0337)\n* U+0338 (uni0338)\n* U+034F (uni034F)\n* U+035C (uni035C)\n* U+035E (uni035E)\n* U+035F (uni035F)\n* U+0361 (uni0361)\n* U+1DCD (uni1DCD)",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/name/license_url",
+              "location": "name.nameID.13",
+              "message": "Please consider using HTTPS URLs in the license description",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"SourceSans3VF\" is a CamelCased name. To solve this, simply use spaces instead in the font name.",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"SourceSans3VF\" contains an abbreviation.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 3,
+            "error_count": 5,
             "fatal_count": 0,
-            "info_count": 27,
+            "info_count": 28,
             "passed": false,
-            "total": 36,
-            "warning_count": 6
+            "total": 41,
+            "warning_count": 8
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 200,

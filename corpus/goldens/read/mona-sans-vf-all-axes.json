@@ -908,15 +908,45 @@
               "location": "HVAR",
               "message": "All variable fonts on the Google Fonts collection must have a properly set HVAR table in order to avoid costly text-layout operations on certain platforms.",
               "severity": "error"
+            },
+            {
+              "category": "nested_components",
+              "location": "glyf",
+              "message": "The following glyphs have components which are themselves component glyphs:\n\n* Dcroat\n* Eogonek\n* uni1EDA\n* uni1EE2\n* uni1EDC\n* uni1EDE\n* uni1EE0\n* uni1EE8\n* uni1EF0\n* uni1EEA\n* uni1EEC\n* uni1EEE\n* uni1EE2.ss01\n* uni1EF0.ss01\n* uni1ECB\n* ij\n* uni1EDB\n* uni1EE3\n* uni1EDD\n* uni1EDF\n* uni1EE1\n* uni1EE9\n* uni1EF1\n* uni1EEB\n* uni1EED\n* uni1EEF\n* uni1ECB.ss01\n* uni1EE3.ss01\n* uni1EF1.ss01\n* nine.numr\n* onehalf\n* onequarter\n* threequarters\n* oneeighth\n* threeeighths\n* fiveeighths\n* seveneighths\n* uni2079\n* exclamdown.case\n* questiondown.case\n* exclamdown.ss01.case\n* questiondown.ss01.case\n* quotedblleft\n* quotedblright\n* quoteleft\n* quoteright\n* quotedblleft.ss01\n* quotedblright.ss01",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "Font is missing the 'gasp' table. Try exporting the font with autohinting enabled.\nIf you are dealing with an unhinted font, it can be fixed by running the fonts through the command 'gftools fix-nonhinting'\nGFTools is available at https://pypi.org/project/gftools/",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 2.027;Glyphs 3.4.1 (3436)",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vendor_id",
+              "location": "OS/2.achVendID",
+              "message": "OS/2 VendorID value 'GTHB' is not yet recognized.\nIf you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx\n",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"Mona Sans VF\" contains an abbreviation.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 112,
+            "error_count": 115,
             "fatal_count": 0,
-            "info_count": 5,
+            "info_count": 6,
             "passed": false,
-            "total": 122,
-            "warning_count": 5
+            "total": 127,
+            "warning_count": 6
           },
           "version": "Version 2.027;Glyphs 3.4.1 (3436)",
           "weight_class": 400,

@@ -1628,7 +1628,7 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
 
       it "fails when STAT misses an fvar axis" do
         stat = [1, 0, 8, 1].pack("nnnn") + [18].pack("N") + [0, 0].pack("nN") +
-               ["wght"].pack("a4") + [256, 0].pack("nn")
+          ["wght"].pack("a4") + [256, 0].pack("nn")
         fvar = fvar_table([axis("wght", 100.0, 400.0, 900.0)])
         expect(described_class.call(font_with("fvar" => fvar,
                                               "STAT" => stat))).to eq([])
@@ -1819,7 +1819,7 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
         Fontisan::Audit::Checks::UniversalHasFeaturesCheck,
         Fontisan::Audit::Checks::UniversalFileSizeCheck,
         Fontisan::Audit::Checks::UniversalFieldValuesCheck,
-        Fontisan::Audit::Checks::UniversalFontdataNamecheckCheck
+        Fontisan::Audit::Checks::UniversalFontdataNamecheckCheck,
       ].each do |klass|
         it "#{klass.name.split('::').last} reports no issues without configuration" do
           expect(klass.call(font_with({}))).to eq([])
@@ -2046,10 +2046,389 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe "fontspector parity wave 16" do
+    def font_with(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+
+        def table_data(tag = nil)
+          tag.nil? ? tables : tables[tag]
+        end
+      end.new(tables)
+    end
+
+    def fake_name(records)
+      recs = records.map do |name_id, value|
+        Struct.new(:platform_id, :encoding_id, :language_id, :name_id, :string)
+          .new(3, 1, 1033, name_id, value)
+      end
+      name = Struct.new(:name_records) do
+        def decode_all_strings; end
+      end
+      name.new(recs)
+    end
+
+    def gdef_class_bytes(gid, klass)
+      header = [1, 0, 12, 0, 0, 0].pack("n6")
+      class_def = [1, gid, 1, klass].pack("n4")
+      header + class_def
+    end
+
+    describe Fontisan::Audit::Checks::StatInStaticsCheck do
+      def stat_bytes(axis_tags, indices)
+        count = indices.size
+        axes_offset = 18
+        values_offset = axes_offset + (axis_tags.size * 8)
+        hdr = [1, 1, 8, axis_tags.size, axes_offset, count, values_offset]
+          .pack("nnnnNnN")
+        axes = axis_tags.map { |tag| [tag].pack("a4") + [256, 0].pack("nn") }.join
+        records = indices.map do |index|
+          [1, index, 0, 0].pack("nnnn") + [0].pack("N")
+        end
+        rel = []
+        pos = count * 2
+        records.each do |rec|
+          rel << pos
+          pos += rec.bytesize
+        end
+        hdr + axes + rel.pack("n*") + records.join
+      end
+
+      it ".code returns :STAT_in_statics" do
+        expect(described_class.code).to eq(:STAT_in_statics)
+      end
+
+      it "fails when a static font has two STAT values for the same axis" do
+        data = stat_bytes(["wght"], [0, 0])
+        issues = described_class.call(font_with("STAT" => data))
+        expect(issues.size).to eq(1)
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("'wght' axis (2)")
+      end
+
+      it "passes with a single entry per axis and skips variable fonts" do
+        ok = font_with("STAT" => stat_bytes(["wght"], [0]))
+        expect(described_class.call(ok)).to eq([])
+        variable = font_with("STAT" => stat_bytes(["wght"], [0, 0]), "fvar" => true)
+        expect(described_class.call(variable)).to eq([])
+        expect(described_class.call(font_with({}))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::WhitespaceInkCheck do
+      it ".code returns :whitespace_ink" do
+        expect(described_class.code).to eq(:whitespace_ink)
+      end
+
+      it "flags whitespace codepoints mapped to a glyph with ink" do
+        base = Fontisan::FontLoader.load("spec/fixtures/fonts/MonaSansVF/MonaSansVF[wght,opsz].ttf")
+        a_gid = base.table("cmap").unicode_mappings[0x41]
+        cmap = Struct.new(:unicode_mappings).new({ 0x20 => a_gid })
+        wrapper = Struct.new(:base, :cmap) do
+          def has_table?(tag) = tag == "cmap" || base.has_table?(tag)
+          def table(tag) = tag == "cmap" ? cmap : base.table(tag)
+          def table_data(tag) = base.table_data(tag)
+        end.new(base, cmap)
+        issues = described_class.call(wrapper)
+        expect(issues.first.message).to include("* A")
+        expect(issues.first.severity).to eq("error")
+      end
+
+      it "passes when the space glyph has no ink" do
+        base = Fontisan::FontLoader.load("spec/fixtures/fonts/MonaSansVF/MonaSansVF[wght,opsz].ttf")
+        expect(described_class.call(base)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::NestedComponentsCheck do
+      it ".code returns :nested_components" do
+        expect(described_class.code).to eq(:nested_components)
+      end
+
+      it "flags glyphs whose components are themselves composites" do
+        font = Fontisan::FontLoader.load("spec/fixtures/fonts/MonaSansVF/MonaSansVF[wght,opsz].ttf")
+        issues = described_class.call(font)
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("* Dcroat")
+        expect(described_class.call(font_with({}))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::TransformedComponentsCheck do
+      it ".code returns :transformed_components" do
+        expect(described_class.code).to eq(:transformed_components)
+      end
+
+      it "passes when there are no transformed components" do
+        font = Fontisan::FontLoader.load("spec/fixtures/fonttools/TestTTF.ttf")
+        expect(described_class.call(font)).to eq([])
+        expect(described_class.call(font_with({}))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeGdefMarkCharsCheck do
+      it ".code returns :opentype/GDEF_mark_chars" do
+        expect(described_class.code).to eq(:"opentype/GDEF_mark_chars")
+      end
+
+      it "warns about mark characters outside the GDEF mark class" do
+        cmap = Struct.new(:unicode_mappings).new({ 0x301 => 5 })
+        font = font_with("GDEF" => nil, "cmap" => cmap)
+        issues = described_class.call(font)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("U+0301 (glyph5)")
+      end
+
+      it "passes non-mark characters and skips without GDEF" do
+        cmap = Struct.new(:unicode_mappings).new({ 0x41 => 1 })
+        font = font_with("GDEF" => nil, "cmap" => cmap)
+        expect(described_class.call(font)).to eq([])
+        expect(described_class.call(font_with("cmap" => cmap))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeGdefNonMarkCharsCheck do
+      it ".code returns :opentype/GDEF_non_mark_chars" do
+        expect(described_class.code).to eq(:"opentype/GDEF_non_mark_chars")
+      end
+
+      it "warns when a non-mark character is in the GDEF mark class" do
+        cmap = Struct.new(:unicode_mappings).new({ 0x41 => 1 })
+        font = font_with("GDEF" => gdef_class_bytes(1, 3), "cmap" => cmap)
+        issues = described_class.call(font)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("U+0041 (glyph1)")
+      end
+
+      it "accepts marks in the mark class" do
+        cmap = Struct.new(:unicode_mappings).new({ 0x301 => 1 })
+        font = font_with("GDEF" => gdef_class_bytes(1, 3), "cmap" => cmap)
+        expect(described_class.call(font)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeGlyfNonTransformedDuplicateComponentsCheck do
+      it ".code returns the check code" do
+        expect(described_class.code)
+          .to eq(:"opentype/glyf_non_transformed_duplicate_components")
+      end
+
+      it "passes when there are no duplicate components" do
+        font = Fontisan::FontLoader.load("spec/fixtures/fonttools/TestTTF.ttf")
+        expect(described_class.call(font)).to eq([])
+        expect(described_class.call(font_with({}))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypePointsOutOfBoundsCheck do
+      it ".code returns :opentype/points_out_of_bounds" do
+        expect(described_class.code).to eq(:"opentype/points_out_of_bounds")
+      end
+
+      it "passes when all glyph points lie inside their bounds" do
+        font = Fontisan::FontLoader.load("spec/fixtures/fonttools/TestTTF.ttf")
+        expect(described_class.call(font)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeHmtxCffNumGlyphsCheck do
+      it ".code returns :opentype/hmtx_cff_num_glyphs" do
+        expect(described_class.code).to eq(:"opentype/hmtx_cff_num_glyphs")
+      end
+
+      it "passes a self-consistent CFF font and skips TrueType" do
+        otf = Fontisan::FontLoader.load("spec/fixtures/fonttools/TestOTF.otf")
+        expect(described_class.call(otf)).to eq([])
+        ttf = Fontisan::FontLoader.load("spec/fixtures/fonttools/TestTTF.ttf")
+        expect(described_class.call(ttf)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeNamePostscriptVsCffCheck do
+      it ".code returns :opentype/name/postscript_vs_cff" do
+        expect(described_class.code).to eq(:"opentype/name/postscript_vs_cff")
+      end
+
+      it "fails when the name table PS name differs from the CFF FontName" do
+        cff = Struct.new(:font_names).new(["TestFont"])
+        name = fake_name([[6, "OtherName"]])
+        issues = described_class.call(font_with("CFF " => cff, "name" => name))
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message)
+          .to include("Name table PostScript name 'OtherName' does not match")
+      end
+
+      it "fails when the CFF has more than one font name" do
+        cff = Struct.new(:font_names).new(["A", "B"])
+        issues = described_class.call(font_with("CFF " => cff))
+        expect(issues.first.message).to include("Unexpected number of font names")
+      end
+
+      it "passes a CFF font with a matching name and skips TrueType" do
+        cff = Struct.new(:font_names).new(["TestFont"])
+        name = fake_name([[6, "TestFont"]])
+        expect(described_class.call(font_with("CFF " => cff, "name" => name))).to eq([])
+        expect(described_class.call(font_with("name" => name))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsGaspCheck do
+      it ".code returns :googlefonts/gasp" do
+        expect(described_class.code).to eq(:"googlefonts/gasp")
+      end
+
+      it "reports the gasp ranges and warns about unnecessary ranges" do
+        font = Fontisan::FontLoader.load("spec/fixtures/fonttools/TestTTF.ttf")
+        issues = described_class.call(font)
+        expect(issues.first.severity).to eq("info")
+        expect(issues.first.message).to include("These are the ppm ranges")
+        expect(issues.map(&:message).join).to include("range of 8 that may be unnecessary")
+      end
+
+      it "fails when the gasp table is missing and skips CFF fonts" do
+        issues = described_class.call(font_with({}))
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("Font is missing the 'gasp' table")
+        expect(described_class.call(font_with("CFF " => true))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsOldTtfautohintCheck do
+      it ".code returns :googlefonts/old_ttfautohint" do
+        expect(described_class.code).to eq(:"googlefonts/old_ttfautohint")
+      end
+
+      it "warns on old ttfautohint versions" do
+        name = fake_name([[5, "Version 1.000; ttfautohint (v1.8.3) -l 8"]])
+        issues = described_class.call(font_with("name" => name))
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message)
+          .to include("ttfautohint used in font = 1.8.3; latest = 1.8.4")
+      end
+
+      it "fails to parse non-semver versions and reports undetected versions" do
+        bad = fake_name([[5, "Version 1.000; ttfautohint (v1.8.4.7-5d5b) -l 8"]])
+        issues = described_class.call(font_with("name" => bad))
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("Failed to parse ttfautohint version values")
+        undetected = fake_name([[5, "Version 1.000"]])
+        info = described_class.call(font_with("name" => undetected)).first
+        expect(info.severity).to eq("info")
+        expect(info.message).to include("Version 1.000")
+      end
+
+      it "accepts the latest version" do
+        name = fake_name([[5, "Version 1.000; ttfautohint (v1.8.4) -l 8"]])
+        expect(described_class.call(font_with("name" => name))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameLicenseUrlCheck do
+      let(:ofl_desc) do
+        "This Font Software is licensed under the SIL Open Font License, " \
+          "Version 1.1. This license is available with a FAQ at: " \
+          "https://openfontlicense.org"
+      end
+
+      it ".code returns :googlefonts/name/license_url" do
+        expect(described_class.code).to eq(:"googlefonts/name/license_url")
+      end
+
+      it "accepts a matching OFL license URL" do
+        name = fake_name([[13, ofl_desc], [14, "https://openfontlicense.org"]])
+        expect(described_class.call(font_with("name" => name))).to eq([])
+      end
+
+      it "flags an inconsistent license URL" do
+        name = fake_name([[13, ofl_desc], [14, "https://example.com/"]])
+        issues = described_class.call(font_with("name" => name))
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("Licensing inconsistency")
+      end
+
+      it "warns about http URLs and old OFL URLs" do
+        desc = ofl_desc.sub("https://openfontlicense.org", "http://openfontlicense.org")
+        name = fake_name([[13, desc], [14, "http://scripts.sil.org/OFL"]])
+        messages = described_class.call(font_with("name" => name)).map(&:message)
+        expect(messages.join).to include("Please consider using HTTPS URLs in the license description")
+        expect(messages.join).to include("Please consider using HTTPS URLs in the license info URL")
+        expect(messages.join).to include("OFL url is no longer")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsVendorIdCheck do
+      it ".code returns :googlefonts/vendor_id" do
+        expect(described_class.code).to eq(:"googlefonts/vendor_id")
+      end
+
+      it "warns on editor default and unknown vendor IDs" do
+        os2 = Struct.new(:ach_vend_id).new("UKWN")
+        issues = described_class.call(font_with("OS/2" => os2))
+        expect(issues.first.message).to include("'UKWN', a font editor default")
+        unknown = Struct.new(:ach_vend_id).new("NONE")
+        issues = described_class.call(font_with("OS/2" => unknown))
+        expect(issues.first.message).to include("is not yet recognized")
+      end
+
+      it "accepts a registered vendor ID" do
+        os2 = Struct.new(:ach_vend_id).new("GOOG")
+        expect(described_class.call(font_with("OS/2" => os2))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsFamilyNameComplianceCheck do
+      it ".code returns :googlefonts/family_name_compliance" do
+        expect(described_class.code).to eq(:"googlefonts/family_name_compliance")
+      end
+
+      it "fails camelcased names unless they are exceptions" do
+        issues = described_class.call(font_with("name" => fake_name([[1, "GollyGhost"]])))
+        expect(issues.first.message).to include("is a CamelCased name")
+        expect(described_class.call(font_with("name" => fake_name([[1, "KoHo"]])))).to eq([])
+      end
+
+      it "fails abbreviations unless they are listed and allows SC endings" do
+        issues = described_class.call(font_with("name" => fake_name([[1, "DTL Prokyon"]])))
+        expect(issues.first.message).to include("contains an abbreviation")
+        expect(described_class.call(font_with("name" => fake_name([[1, "PT Sans"]])))).to eq([])
+        expect(described_class.call(font_with("name" => fake_name([[1, "Amatic SC"]])))).to eq([])
+      end
+
+      it "fails forbidden characters and lowercase starts" do
+        issues = described_class.call(font_with("name" => fake_name([[1, "KonKhmer_SleokChher"]])))
+        expect(issues.map(&:message).join).to include("characters which are not allowed")
+        issues = described_class.call(font_with("name" => fake_name([[1, "cabin"]])))
+        expect(issues.first.message).to include("doesn't start with an uppercase letter")
+        expect(described_class.call(font_with("name" => fake_name([[1, "Nunito"]])))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameMandatoryEntriesCheck do
+      it ".code returns :googlefonts/name/mandatory_entries" do
+        expect(described_class.code).to eq(:"googlefonts/name/mandatory_entries")
+      end
+
+      it "requires family, subfamily, full name, PS name, designer and version" do
+        complete = fake_name([[1, "A"], [2, "B"], [4, "C"], [6, "D"], [9, "E"], [5, "F"]])
+        expect(described_class.call(font_with("name" => complete))).to eq([])
+        missing = fake_name([[1, "A"], [2, "B"], [4, "C"], [6, "D"], [5, "F"]])
+        issues = described_class.call(font_with("name" => missing))
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("nameId=9 (DESIGNER)")
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..15 parity checks" do
+    it ".for(:fontspector) returns the wave-1..16 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(100)
+      expect(checks.size).to eq(116)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)

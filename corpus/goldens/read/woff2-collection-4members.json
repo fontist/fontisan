@@ -328,15 +328,45 @@
               "location": "cmap",
               "message": "Missing separator glyph U+2029",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "These are the ppm ranges declared on the gasp table:\n\n| PPM <= 8     | - Use grayscale rendering                             |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n|--------------|-------------------------------------------------------|\n| PPM <= 65535 | - Use grid-fitting                                    |\n|              | \t- Use grayscale rendering                            |\n|              | \t- Use gridfitting with ClearType symmetric smoothing |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "The gasp table has a range of 8 that may be unnecessary",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 1.000, Version 1.000",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vendor_id",
+              "location": "OS/2.achVendID",
+              "message": "OS/2 VendorID value 'NONE' is not yet recognized.\nIf you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx\n",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"Test TTF\" contains an abbreviation.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 20,
+            "error_count": 21,
             "fatal_count": 0,
-            "info_count": 7,
+            "info_count": 9,
             "passed": false,
-            "total": 33,
-            "warning_count": 6
+            "total": 38,
+            "warning_count": 8
           },
           "version": "Version 1.000",
           "weight_class": 400,
@@ -453,15 +483,51 @@
               "location": "name.nameID.5",
               "message": "Font is lacking ttfautohint params on its version strings on the name table.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "These are the ppm ranges declared on the gasp table:\n\n| PPM <= 8     | - Use grayscale rendering                             |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n|--------------|-------------------------------------------------------|\n| PPM <= 65535 | - Use grid-fitting                                    |\n|              | \t- Use grayscale rendering                            |\n|              | \t- Use gridfitting with ClearType symmetric smoothing |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "The gasp table has a range of 8 that may be unnecessary",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: ",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vendor_id",
+              "location": "OS/2.achVendID",
+              "message": "OS/2 VendorID value 'NONE' is not yet recognized.\nIf you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx\n",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/name/mandatory_entries",
+              "location": "name.nameID.9",
+              "message": "Font lacks entry with nameId=9 (DESIGNER)",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/name/mandatory_entries",
+              "location": "name.nameID.5",
+              "message": "Font lacks entry with nameId=5 (VERSION_STRING)",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 7,
+            "error_count": 9,
             "fatal_count": 1,
-            "info_count": 1,
+            "info_count": 3,
             "passed": false,
-            "total": 15,
-            "warning_count": 6
+            "total": 21,
+            "warning_count": 8
           },
           "weight_class": 400,
           "width_class": 5
@@ -577,15 +643,51 @@
               "location": "name.nameID.5",
               "message": "Font is lacking ttfautohint params on its version strings on the name table.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "These are the ppm ranges declared on the gasp table:\n\n| PPM <= 8     | - Use grayscale rendering                             |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n|--------------|-------------------------------------------------------|\n| PPM <= 65535 | - Use grid-fitting                                    |\n|              | \t- Use grayscale rendering                            |\n|              | \t- Use gridfitting with ClearType symmetric smoothing |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "The gasp table has a range of 8 that may be unnecessary",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: ",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vendor_id",
+              "location": "OS/2.achVendID",
+              "message": "OS/2 VendorID value 'NONE' is not yet recognized.\nIf you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx\n",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/name/mandatory_entries",
+              "location": "name.nameID.9",
+              "message": "Font lacks entry with nameId=9 (DESIGNER)",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/name/mandatory_entries",
+              "location": "name.nameID.5",
+              "message": "Font lacks entry with nameId=5 (VERSION_STRING)",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 7,
+            "error_count": 9,
             "fatal_count": 1,
-            "info_count": 1,
+            "info_count": 3,
             "passed": false,
-            "total": 15,
-            "warning_count": 6
+            "total": 21,
+            "warning_count": 8
           },
           "weight_class": 400,
           "width_class": 5
@@ -792,15 +894,33 @@
               "location": "cmap",
               "message": "Missing separator glyph U+2029",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 1.000, Version 1.000",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vendor_id",
+              "location": "OS/2.achVendID",
+              "message": "OS/2 VendorID value 'NONE' is not yet recognized.\nIf you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx\n",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"Test OTF\" contains an abbreviation.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 18,
+            "error_count": 19,
             "fatal_count": 0,
-            "info_count": 6,
+            "info_count": 7,
             "passed": false,
-            "total": 30,
-            "warning_count": 6
+            "total": 33,
+            "warning_count": 7
           },
           "version": "Version 1.000",
           "weight_class": 400,

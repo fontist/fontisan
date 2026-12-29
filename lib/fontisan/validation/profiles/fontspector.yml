@@ -302,3 +302,51 @@ requirements:
   - id: googlefonts/parametric_axes_hidden
     type: check
     check: googlefonts/parametric_axes_hidden
+  - id: STAT_in_statics
+    type: check
+    check: STAT_in_statics
+  - id: whitespace_ink
+    type: check
+    check: whitespace_ink
+  - id: nested_components
+    type: check
+    check: nested_components
+  - id: transformed_components
+    type: check
+    check: transformed_components
+  - id: opentype/GDEF_mark_chars
+    type: check
+    check: opentype/GDEF_mark_chars
+  - id: opentype/GDEF_non_mark_chars
+    type: check
+    check: opentype/GDEF_non_mark_chars
+  - id: opentype/glyf_non_transformed_duplicate_components
+    type: check
+    check: opentype/glyf_non_transformed_duplicate_components
+  - id: opentype/points_out_of_bounds
+    type: check
+    check: opentype/points_out_of_bounds
+  - id: opentype/hmtx_cff_num_glyphs
+    type: check
+    check: opentype/hmtx_cff_num_glyphs
+  - id: opentype/name/postscript_vs_cff
+    type: check
+    check: opentype/name/postscript_vs_cff
+  - id: googlefonts/gasp
+    type: check
+    check: googlefonts/gasp
+  - id: googlefonts/old_ttfautohint
+    type: check
+    check: googlefonts/old_ttfautohint
+  - id: googlefonts/name/license_url
+    type: check
+    check: googlefonts/name/license_url
+  - id: googlefonts/vendor_id
+    type: check
+    check: googlefonts/vendor_id
+  - id: googlefonts/family_name_compliance
+    type: check
+    check: googlefonts/family_name_compliance
+  - id: googlefonts/name/mandatory_entries
+    type: check
+    check: googlefonts/name/mandatory_entries

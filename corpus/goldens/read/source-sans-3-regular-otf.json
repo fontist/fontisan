@@ -400,15 +400,39 @@
               "location": "OS/2.fsSelection",
               "message": "OS/2.fsSelection bit 7 (USE_TYPO_METRICS) was NOT set.",
               "severity": "error"
+            },
+            {
+              "category": "opentype/GDEF_mark_chars",
+              "location": "GDEF.glyphClassDef",
+              "message": "The following mark characters should be in the GDEF mark glyph class:\n\n* U+0310 (glyph2335)\n* U+0337 (glyph2396)\n* U+0338 (glyph2397)\n* U+034F (glyph2446)\n* U+035C (glyph2388)\n* U+035E (glyph2389)\n* U+035F (glyph2390)\n* U+0361 (glyph2391)\n* U+1DCD (glyph2392)",
+              "severity": "warning"
+            },
+            {
+              "category": "opentype/hmtx_cff_num_glyphs",
+              "location": "hmtx.numberOfHMetrics",
+              "message": "Mismatch in number of glyphs between the \"hmtx\" table and the \"cff\" table.",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/name/license_url",
+              "location": "name.nameID.13",
+              "message": "Please consider using HTTPS URLs in the license description",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 1,
+            "error_count": 2,
             "fatal_count": 0,
-            "info_count": 29,
+            "info_count": 30,
             "passed": false,
-            "total": 37,
-            "warning_count": 7
+            "total": 41,
+            "warning_count": 9
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 400,

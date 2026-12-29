@@ -228,6 +228,38 @@ module Fontisan
                "fontisan/audit/checks/googlefonts_has_ttfautohint_params_check"
       autoload :GooglefontsParametricAxesHiddenCheck,
                "fontisan/audit/checks/googlefonts_parametric_axes_hidden_check"
+      autoload :StatInStaticsCheck,
+               "fontisan/audit/checks/stat_in_statics_check"
+      autoload :WhitespaceInkCheck,
+               "fontisan/audit/checks/whitespace_ink_check"
+      autoload :NestedComponentsCheck,
+               "fontisan/audit/checks/nested_components_check"
+      autoload :TransformedComponentsCheck,
+               "fontisan/audit/checks/transformed_components_check"
+      autoload :OpentypeGdefMarkCharsCheck,
+               "fontisan/audit/checks/opentype_gdef_mark_chars_check"
+      autoload :OpentypeGdefNonMarkCharsCheck,
+               "fontisan/audit/checks/opentype_gdef_non_mark_chars_check"
+      autoload :OpentypeGlyfNonTransformedDuplicateComponentsCheck,
+               "fontisan/audit/checks/opentype_glyf_non_transformed_duplicate_components_check"
+      autoload :OpentypePointsOutOfBoundsCheck,
+               "fontisan/audit/checks/opentype_points_out_of_bounds_check"
+      autoload :OpentypeHmtxCffNumGlyphsCheck,
+               "fontisan/audit/checks/opentype_hmtx_cff_num_glyphs_check"
+      autoload :OpentypeNamePostscriptVsCffCheck,
+               "fontisan/audit/checks/opentype_name_postscript_vs_cff_check"
+      autoload :GooglefontsGaspCheck,
+               "fontisan/audit/checks/googlefonts_gasp_check"
+      autoload :GooglefontsOldTtfautohintCheck,
+               "fontisan/audit/checks/googlefonts_old_ttfautohint_check"
+      autoload :GooglefontsNameLicenseUrlCheck,
+               "fontisan/audit/checks/googlefonts_name_license_url_check"
+      autoload :GooglefontsVendorIdCheck,
+               "fontisan/audit/checks/googlefonts_vendor_id_check"
+      autoload :GooglefontsFamilyNameComplianceCheck,
+               "fontisan/audit/checks/googlefonts_family_name_compliance_check"
+      autoload :GooglefontsNameMandatoryEntriesCheck,
+               "fontisan/audit/checks/googlefonts_name_mandatory_entries_check"
     end
   end
 end

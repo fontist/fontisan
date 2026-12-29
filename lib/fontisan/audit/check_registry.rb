@@ -217,6 +217,38 @@ module Fontisan
           Checks::GooglefontsHasTtfautohintParamsCheck
         when :"googlefonts/parametric_axes_hidden"
           Checks::GooglefontsParametricAxesHiddenCheck
+        when :STAT_in_statics
+          Checks::StatInStaticsCheck
+        when :whitespace_ink
+          Checks::WhitespaceInkCheck
+        when :nested_components
+          Checks::NestedComponentsCheck
+        when :transformed_components
+          Checks::TransformedComponentsCheck
+        when :"opentype/GDEF_mark_chars"
+          Checks::OpentypeGdefMarkCharsCheck
+        when :"opentype/GDEF_non_mark_chars"
+          Checks::OpentypeGdefNonMarkCharsCheck
+        when :"opentype/glyf_non_transformed_duplicate_components"
+          Checks::OpentypeGlyfNonTransformedDuplicateComponentsCheck
+        when :"opentype/points_out_of_bounds"
+          Checks::OpentypePointsOutOfBoundsCheck
+        when :"opentype/hmtx_cff_num_glyphs"
+          Checks::OpentypeHmtxCffNumGlyphsCheck
+        when :"opentype/name/postscript_vs_cff"
+          Checks::OpentypeNamePostscriptVsCffCheck
+        when :"googlefonts/gasp"
+          Checks::GooglefontsGaspCheck
+        when :"googlefonts/old_ttfautohint"
+          Checks::GooglefontsOldTtfautohintCheck
+        when :"googlefonts/name/license_url"
+          Checks::GooglefontsNameLicenseUrlCheck
+        when :"googlefonts/vendor_id"
+          Checks::GooglefontsVendorIdCheck
+        when :"googlefonts/family_name_compliance"
+          Checks::GooglefontsFamilyNameComplianceCheck
+        when :"googlefonts/name/mandatory_entries"
+          Checks::GooglefontsNameMandatoryEntriesCheck
         end
       end
     end
