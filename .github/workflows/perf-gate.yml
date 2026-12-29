@@ -150,6 +150,14 @@ jobs:
           bundle exec ruby benchmark/ci_gate.rb --mode tiers --platform "${{ matrix.platform }}" --label "${{ matrix.platform }} (${{ matrix.os }})" \
             --save perf-tiers.json | tee tiers-output.md
 
+      - name: Exercise native and ffi specs
+        if: runner.os == 'Linux'
+        run: |
+          bundle exec rspec --options /dev/null --format progress \
+            spec/fontisan/native_spec.rb \
+            spec/fontisan/ffi_spec.rb \
+            spec/fontisan/native_byte_ops_spec.rb
+
       - name: Upload tiers results
         if: always()
         uses: actions/upload-artifact@v4

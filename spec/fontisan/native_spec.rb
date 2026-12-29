@@ -238,8 +238,17 @@ RSpec.describe Fontisan::Native do
 
     it "serves what the extension cannot honour from Ruby (profile validation)" do
       with_engine("native") do
-        Fontisan::Reference.audit(ttf, validate: "web")
+        expect { Fontisan::Reference.audit(ttf, validate: "bogus") }
+          .to raise_error(ArgumentError, /Unknown profile: bogus/)
         expect(Fontisan::Engine.served_by(:audit)).to eq(:ruby)
+      end
+    end
+
+    it "serves the web validation profile natively with the Ruby tier's output" do
+      want = ruby_result { Fontisan::Reference.audit(ttf, validate: "web") }
+      with_engine("native") do
+        expect(Fontisan::Reference.audit(ttf, validate: "web")).to eq(want)
+        expect(Fontisan::Engine.served_by(:audit)).to eq(:native)
       end
     end
 

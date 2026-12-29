@@ -246,16 +246,14 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "Variations: Required fvar table is missing",
       "ots": {
-        "detail": "member 0: ERROR: Variations: Required fvar table is missing | ERROR: Variations: Failed to parse variation region list",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "96eb17d4864b501b4bd8aef8d77e1ed3058323f20df38b37ba9636a61011837f",
-        "size": 28404
+        "sha256": "7e6a3556ee38be0a3fb07d7368a8ac77e4fdc5763f8461eaa511b4577a99414b",
+        "size": 5164
       },
       "params": {
         "op": "subset",
@@ -264,16 +262,14 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "Variations: Required fvar table is missing",
       "ots": {
-        "detail": "member 0: ERROR: Variations: Required fvar table is missing | ERROR: Variations: Failed to parse variation region list",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "9d6e654f71daca39e670c2e55d432e8afc7a81ee2df7a09ca37a4324f906852f",
-        "size": 26372
+        "sha256": "e6ec041ec3293af569396dd139feb9a269e14eb226d4b21cc4991b164f877abb",
+        "size": 3104
       },
       "params": {
         "op": "subset",
