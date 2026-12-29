@@ -106,6 +106,37 @@ RSpec.describe Fontisan::Tables::Cff2 do
     end
   end
 
+  describe ".read error reporting" do
+    it "rejects empty data" do
+      expect { described_class.read("".b) }
+        .to raise_error(Fontisan::CorruptedTableError,
+                        "Failed to parse CFF2 table: empty data")
+    end
+
+    it "reports a truncated header" do
+      expect { described_class.read([2, 0, 5].pack("C*")) }
+        .to raise_error(Fontisan::CorruptedTableError,
+                        "Failed to parse CFF2 header: need 5 bytes, got 3")
+    end
+
+    it "reports a Top DICT past the table" do
+      data = [2, 0, 5, 0, 99, 139 + 8, 139 + 8, 17].pack("C*")
+
+      expect { described_class.read(data) }
+        .to raise_error(Fontisan::CorruptedTableError,
+                        "CFF2 Top DICT runs past the table")
+    end
+
+    it "rejects an invalid CFF2 INDEX offSize without looping" do
+      data = [2, 0, 5, 0, 3, 139 + 8, 139 + 8, 17].pack("C*")
+      data += [0xFFFFFFFF].pack("N")
+      data += [0].pack("C")
+
+      expect { described_class.read(data) }
+        .to raise_error(Fontisan::CorruptedTableError, "invalid CFF2 offSize: 0")
+    end
+  end
+
   describe "corpus CFF2 and CID-keyed CFF fonts" do
     let(:cff2_path) do
       File.expand_path(
