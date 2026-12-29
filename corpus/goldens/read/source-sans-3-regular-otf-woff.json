@@ -181,7 +181,7 @@
           "validation_issues": [
             {
               "category": "sfnt_version",
-              "message": "Check sfnt_version failed to execute: NoMethodError: undefined method 'sfnt_version' for #<Fontisan::WoffHeader>",
+              "message": "Check sfnt_version failed to execute: NoMethodError: undefined method 'sfnt_version' for an instance of Fontisan::WoffHeader",
               "severity": "fatal"
             },
             {
@@ -204,7 +204,7 @@
             },
             {
               "category": "required_tables",
-              "message": "Check required_tables failed to execute: NoMethodError: undefined method 'sfnt_version' for #<Fontisan::WoffHeader>",
+              "message": "Check required_tables failed to execute: NoMethodError: undefined method 'sfnt_version' for an instance of Fontisan::WoffHeader",
               "severity": "fatal"
             },
             {
@@ -473,7 +473,7 @@
           "validation_issues": [
             {
               "category": "table_directory",
-              "message": "Check table_directory failed to execute: NoMethodError: undefined method 'search_range' for #<Fontisan::WoffHeader>",
+              "message": "Check table_directory failed to execute: NoMethodError: undefined method 'search_range' for an instance of Fontisan::WoffHeader",
               "severity": "fatal"
             },
             {
