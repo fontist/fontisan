@@ -3438,7 +3438,7 @@
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "89c3dde86b4df81b0efa109a0c36b1d8cfc805237669e6ab97d079f40aaed766",
+        "sha256": "d24835f03a9f2f27a339e7d2a0a1714b1901ad232ee3a6bea0e7df867657412a",
         "size": 80572
       },
       "params": {
@@ -3454,7 +3454,7 @@
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "1dc3658ff342f5cd6eaef7b79c4f099a5297b1b751d6670544d4b8eb4d774395",
+        "sha256": "0e521a02f8df8a405819918db28174326eb6501f9109e021537e72957445a85c",
         "size": 45280
       },
       "params": {

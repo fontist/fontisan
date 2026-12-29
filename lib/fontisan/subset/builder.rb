@@ -342,7 +342,13 @@ module Fontisan
         sfnt_version = determine_sfnt_version(tables)
 
         # Use FontWriter to assemble the complete font
-        FontWriter.write_font(tables, sfnt_version: sfnt_version)
+        FontWriter.write_font(tables, sfnt_version: sfnt_version,
+                                      alphabetical: variable_tables?(tables))
+      end
+
+      # True when the subset contains a variable font's axis table.
+      def variable_tables?(tables)
+        tables.key?("fvar")
       end
 
       # Determine the sfnt version for the font
