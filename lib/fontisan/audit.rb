@@ -19,7 +19,10 @@ module Fontisan
     autoload :Checks, "fontisan/audit/checks"
     autoload :GdefClasses, "fontisan/audit/gdef_classes"
     autoload :GlyphNames, "fontisan/audit/glyph_names"
+    autoload :DesiredGlyphData, "fontisan/audit/desired_glyph_data"
+    autoload :FontFacts, "fontisan/audit/font_facts"
     autoload :GooglefontsData, "fontisan/audit/googlefonts_data"
+    autoload :StatTable, "fontisan/audit/stat_table"
     autoload :UnicodeCategories, "fontisan/audit/unicode_categories"
   end
 end

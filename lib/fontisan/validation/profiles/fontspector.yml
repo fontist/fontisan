@@ -350,3 +350,39 @@ requirements:
   - id: googlefonts/name/mandatory_entries
     type: check
     check: googlefonts/name/mandatory_entries
+  - id: valid_glyphnames
+    type: check
+    check: valid_glyphnames
+  - id: empty_letters
+    type: check
+    check: empty_letters
+  - id: base_has_width
+    type: check
+    check: base_has_width
+  - id: alt_caron
+    type: check
+    check: alt_caron
+  - id: contour_count
+    type: check
+    check: contour_count
+  - id: opentype/monospace
+    type: check
+    check: opentype/monospace
+  - id: STAT_strings
+    type: check
+    check: STAT_strings
+  - id: googlefonts/STAT/axis_order
+    type: check
+    check: googlefonts/STAT/axis_order
+  - id: googlefonts/STAT/opsz_not_elided
+    type: check
+    check: googlefonts/STAT/opsz_not_elided
+  - id: googlefonts/vertical_metrics
+    type: check
+    check: googlefonts/vertical_metrics
+  - id: googlefonts/name/license
+    type: check
+    check: googlefonts/name/license
+  - id: googlefonts/meta/script_lang_tags
+    type: check
+    check: googlefonts/meta/script_lang_tags

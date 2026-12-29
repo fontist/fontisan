@@ -187,6 +187,7 @@ module Fontisan
         # Parse and execute the CharString program
         def parse!
           io = StringIO.new(@data)
+          @io = io
           width_parsed = false
 
           until io.eof?
@@ -342,7 +343,7 @@ module Fontisan
           when :hstem, :vstem, :hstemhm, :vstemhm
             hint_operator(width_parsed)
           when :hintmask, :cntrmask
-            hintmask_operator
+            hintmask_operator(width_parsed)
 
           # Subroutine operators
           when :callsubr
@@ -752,12 +753,15 @@ module Fontisan
         end
 
         # Hintmask/cntrmask operators
-        def hintmask_operator
+        def hintmask_operator(width_parsed)
+          parse_width_if_needed(width_parsed) unless width_parsed
+          # Remaining operands are implicit vstem hints (Type 2 spec).
+          @stems += @stack.size / 2
+          @stack.clear
           # Calculate number of bytes needed for hint mask
           hint_bytes = (@stems + 7) / 8
           # Skip hint mask bytes (not needed for rendering)
           @io&.read(hint_bytes)
-          @stack.clear
         end
 
         # Flex operators (convert to curves)

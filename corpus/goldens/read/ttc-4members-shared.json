@@ -364,15 +364,33 @@
               "location": "name.nameID.1",
               "message": "\"Test TTF\" contains an abbreviation.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vertical_metrics",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2.sTypoLineGap is 200; it should be 0",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 21,
+            "error_count": 22,
             "fatal_count": 0,
-            "info_count": 9,
+            "info_count": 10,
             "passed": false,
-            "total": 39,
-            "warning_count": 9
+            "total": 42,
+            "warning_count": 10
           },
           "version": "Version 1.000",
           "weight_class": 400,
@@ -531,15 +549,33 @@
               "location": "name.nameID.5",
               "message": "Font lacks entry with nameId=5 (VERSION_STRING)",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vertical_metrics",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2.sTypoLineGap is 200; it should be 0",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 9,
+            "error_count": 10,
             "fatal_count": 1,
-            "info_count": 3,
+            "info_count": 4,
             "passed": false,
-            "total": 22,
-            "warning_count": 9
+            "total": 25,
+            "warning_count": 10
           },
           "weight_class": 400,
           "width_class": 5
@@ -697,15 +733,33 @@
               "location": "name.nameID.5",
               "message": "Font lacks entry with nameId=5 (VERSION_STRING)",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vertical_metrics",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2.sTypoLineGap is 200; it should be 0",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 9,
+            "error_count": 10,
             "fatal_count": 1,
-            "info_count": 3,
+            "info_count": 4,
             "passed": false,
-            "total": 22,
-            "warning_count": 9
+            "total": 25,
+            "warning_count": 10
           },
           "weight_class": 400,
           "width_class": 5
@@ -936,15 +990,33 @@
               "location": "name.nameID.1",
               "message": "\"Test OTF\" contains an abbreviation.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vertical_metrics",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2.sTypoLineGap is 200; it should be 0",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 19,
+            "error_count": 20,
             "fatal_count": 0,
-            "info_count": 7,
+            "info_count": 8,
             "passed": false,
-            "total": 34,
-            "warning_count": 8
+            "total": 37,
+            "warning_count": 9
           },
           "version": "Version 1.000",
           "weight_class": 400,

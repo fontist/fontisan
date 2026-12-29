@@ -284,15 +284,51 @@
               "location": "name.nameID.1",
               "message": "\"Test TTF\" contains an abbreviation.",
               "severity": "error"
+            },
+            {
+              "category": "opentype/monospace",
+              "location": "hhea.numberOfHMetrics",
+              "message": "The OpenType spec recommends at https://learn.microsoft.com/en-us/typography/opentype/spec/recom#hhea-table that hhea.numberOfHMetrics be set to 3 but this font has 6 instead.\nPlease read https://github.com/fonttools/fonttools/issues/3014 to decide whether this makes sense for your font.",
+              "severity": "warning"
+            },
+            {
+              "category": "opentype/monospace",
+              "location": "OS/2.panose",
+              "message": "The PANOSE numbers are incorrect for a monospaced font. Please set PANOSE Proportion to 9 (monospaced)",
+              "severity": "error"
+            },
+            {
+              "category": "opentype/monospace",
+              "location": "hmtx.advanceWidth",
+              "message": "Font is monospaced (common width = 250) but 2 glyphs (33.33%) have a different width. You should check the widths of:\n\n* period (4), width: 241\n* ellipsis (5), width: 723",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vertical_metrics",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2.sTypoLineGap is 200; it should be 0",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 22,
+            "error_count": 24,
             "fatal_count": 0,
-            "info_count": 9,
+            "info_count": 10,
             "passed": false,
-            "total": 40,
-            "warning_count": 9
+            "total": 46,
+            "warning_count": 12
           },
           "version": "Version 1.000",
           "weight_class": 400,

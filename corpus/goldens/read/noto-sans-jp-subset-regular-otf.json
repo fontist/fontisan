@@ -236,15 +236,33 @@
               "location": "name.nameID.1",
               "message": "\"Noto Sans JP\" contains an abbreviation.",
               "severity": "error"
+            },
+            {
+              "category": "base_has_width",
+              "location": "hmtx.advanceWidth",
+              "message": "The following glyphs had zero advance width:\n\n* glyph496 (Some(8413))\n* glyph497 (Some(8414))",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 3,
+            "error_count": 4,
             "fatal_count": 0,
-            "info_count": 6,
+            "info_count": 7,
             "passed": false,
-            "total": 19,
-            "warning_count": 10
+            "total": 22,
+            "warning_count": 11
           },
           "version": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
           "weight_class": 400,
