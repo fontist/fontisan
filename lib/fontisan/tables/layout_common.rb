@@ -120,6 +120,16 @@ module Fontisan
           []
         end
 
+        # Every ScriptRecord tag in the table's ScriptList, in record order.
+        def script_tags(table)
+          data = layout_section(table, table.script_list_offset)
+          return [] unless data
+
+          ScriptList.read(data).script_tags
+        rescue StandardError
+          []
+        end
+
         # Every LangSysRecord tag in the table's ScriptList, in record order.
         def lang_sys_tags(table)
           data = layout_section(table, table.script_list_offset)

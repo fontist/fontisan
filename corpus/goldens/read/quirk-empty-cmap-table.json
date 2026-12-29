@@ -236,6 +236,12 @@
               "location": "name.3/1/1033/14",
               "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
               "severity": "info"
+            },
+            {
+              "category": "opentype/fsselection_wws",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -243,8 +249,8 @@
             "fatal_count": 0,
             "info_count": 7,
             "passed": false,
-            "total": 32,
-            "warning_count": 4
+            "total": 33,
+            "warning_count": 5
           },
           "version": "Version 1.000",
           "weight_class": 400,

@@ -110,6 +110,46 @@ module Fontisan
                "fontisan/audit/checks/unique_glyphnames_check"
       autoload :NameRepeatingCharactersCheck,
                "fontisan/audit/checks/name_repeating_characters_check"
+      autoload :OpentypeUnitsperemCheck,
+               "fontisan/audit/checks/opentype_unitsperem_check"
+      autoload :OpentypePostTableVersionCheck,
+               "fontisan/audit/checks/opentype_post_table_version_check"
+      autoload :OpentypeLayoutValidFeatureTagsCheck,
+               "fontisan/audit/checks/opentype_layout_valid_feature_tags_check"
+      autoload :OpentypeLayoutValidScriptTagsCheck,
+               "fontisan/audit/checks/opentype_layout_valid_script_tags_check"
+      autoload :OpentypeLayoutValidLanguageTagsCheck,
+               "fontisan/audit/checks/opentype_layout_valid_language_tags_check"
+      autoload :OpentypePostscriptNameCheck,
+               "fontisan/audit/checks/opentype_postscript_name_check"
+      autoload :OpentypeLocaMaxpNumGlyphsCheck,
+               "fontisan/audit/checks/opentype_loca_maxp_num_glyphs_check"
+      autoload :OpentypeMaxadvancewidthCheck,
+               "fontisan/audit/checks/opentype_maxadvancewidth_check"
+      autoload :OpentypeMaxpVersionCheck,
+               "fontisan/audit/checks/opentype_maxp_version_check"
+      autoload :OpentypeNameEmptyRecordsCheck,
+               "fontisan/audit/checks/opentype_name_empty_records_check"
+      autoload :OpentypeNamePostscriptNameConsistencyCheck,
+               "fontisan/audit/checks/opentype_name_postscript_name_consistency_check"
+      autoload :OpentypeNameMatchFamilynameFullfontCheck,
+               "fontisan/audit/checks/opentype_name_match_familyname_fullfont_check"
+      autoload :OpentypeFsselectionWwsCheck,
+               "fontisan/audit/checks/opentype_fsselection_wws_check"
+      autoload :OpentypeWeightClassFvarCheck,
+               "fontisan/audit/checks/opentype_weight_class_fvar_check"
+      autoload :OpentypeCodePagesCheck,
+               "fontisan/audit/checks/opentype_code_pages_check"
+      autoload :OpentypeVarfontSameSizeInstanceRecordsCheck,
+               "fontisan/audit/checks/opentype_varfont_same_size_instance_records_check"
+      autoload :OpentypeFvarValidRangeCheck,
+               "fontisan/audit/checks/opentype_fvar_valid_range_check"
+      autoload :OpentypeFvarRegisteredAxisTagsCheck,
+               "fontisan/audit/checks/opentype_fvar_registered_axis_tags_check"
+      autoload :OpentypeCaretSlopeCheck,
+               "fontisan/audit/checks/opentype_caret_slope_check"
+      autoload :OpentypeXavgcharwidthCheck,
+               "fontisan/audit/checks/opentype_xavgcharwidth_check"
     end
   end
 end

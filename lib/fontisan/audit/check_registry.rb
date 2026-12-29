@@ -104,6 +104,46 @@ module Fontisan
         when :unique_glyphnames then Checks::UniqueGlyphnamesCheck
         when :"name/repeating_characters"
           Checks::NameRepeatingCharactersCheck
+        when :"opentype/unitsperem"
+          Checks::OpentypeUnitsperemCheck
+        when :"opentype/post_table_version"
+          Checks::OpentypePostTableVersionCheck
+        when :"opentype/layout_valid_feature_tags"
+          Checks::OpentypeLayoutValidFeatureTagsCheck
+        when :"opentype/layout_valid_script_tags"
+          Checks::OpentypeLayoutValidScriptTagsCheck
+        when :"opentype/layout_valid_language_tags"
+          Checks::OpentypeLayoutValidLanguageTagsCheck
+        when :"opentype/postscript_name"
+          Checks::OpentypePostscriptNameCheck
+        when :"opentype/loca/maxp_num_glyphs"
+          Checks::OpentypeLocaMaxpNumGlyphsCheck
+        when :"opentype/maxadvancewidth"
+          Checks::OpentypeMaxadvancewidthCheck
+        when :"opentype/maxp_version"
+          Checks::OpentypeMaxpVersionCheck
+        when :"opentype/name/empty_records"
+          Checks::OpentypeNameEmptyRecordsCheck
+        when :"opentype/name/postscript_name_consistency"
+          Checks::OpentypeNamePostscriptNameConsistencyCheck
+        when :"opentype/name/match_familyname_fullfont"
+          Checks::OpentypeNameMatchFamilynameFullfontCheck
+        when :"opentype/fsselection_wws"
+          Checks::OpentypeFsselectionWwsCheck
+        when :"opentype/weight_class_fvar"
+          Checks::OpentypeWeightClassFvarCheck
+        when :"opentype/code_pages"
+          Checks::OpentypeCodePagesCheck
+        when :"opentype/varfont/same_size_instance_records"
+          Checks::OpentypeVarfontSameSizeInstanceRecordsCheck
+        when :"opentype/fvar/valid_range"
+          Checks::OpentypeFvarValidRangeCheck
+        when :"opentype/fvar/registered_axis_tags"
+          Checks::OpentypeFvarRegisteredAxisTagsCheck
+        when :"opentype/caret_slope"
+          Checks::OpentypeCaretSlopeCheck
+        when :"opentype/xavgcharwidth"
+          Checks::OpentypeXavgcharwidthCheck
         end
       end
     end

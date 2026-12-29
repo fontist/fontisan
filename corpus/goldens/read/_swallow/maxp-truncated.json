@@ -253,15 +253,41 @@
               "location": "name.3/1/1033/14",
               "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://github.com/behdad/fonttools/blob/master/LICENSE.txt`",
               "severity": "info"
+            },
+            {
+              "category": "opentype/loca/maxp_num_glyphs",
+              "message": "Check opentype/loca/maxp_num_glyphs failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
+              "category": "opentype/maxadvancewidth",
+              "message": "Check opentype/maxadvancewidth failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
+              "category": "opentype/maxp_version",
+              "message": "Check opentype/maxp_version failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
+              "category": "opentype/fsselection_wws",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
+              "severity": "warning"
+            },
+            {
+              "category": "opentype/xavgcharwidth",
+              "message": "Check opentype/xavgcharwidth failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
             }
           ],
           "validation_summary": {
             "error_count": 20,
-            "fatal_count": 3,
+            "fatal_count": 7,
             "info_count": 7,
             "passed": false,
-            "total": 34,
-            "warning_count": 4
+            "total": 39,
+            "warning_count": 5
           },
           "version": "Version 1.000",
           "weight_class": 400,

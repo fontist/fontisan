@@ -109,15 +109,27 @@
               "location": "GPOS.lookups",
               "message": "GPOS table lacks kerning information.",
               "severity": "warning"
+            },
+            {
+              "category": "opentype/name/match_familyname_fullfont",
+              "location": "name.nameID.4",
+              "message": "Font is missing a Full Name entry",
+              "severity": "error"
+            },
+            {
+              "category": "opentype/fsselection_wws",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 6,
+            "error_count": 7,
             "fatal_count": 0,
             "info_count": 1,
             "passed": false,
-            "total": 11,
-            "warning_count": 4
+            "total": 13,
+            "warning_count": 5
           },
           "weight_class": 400,
           "width_class": 5
