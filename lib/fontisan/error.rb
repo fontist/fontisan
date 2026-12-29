@@ -278,4 +278,23 @@ module Fontisan
       )
     end
   end
+
+  # Variation data could not be preserved during outline conversion.
+  #
+  # Raised when a variable font is converted between outline formats
+  # (glyf/gvar ↔ CFF2) and either the source cannot be converted losslessly
+  # or the requested target format cannot represent variation at all.
+  class VariationConversionError < VariationError
+    # @param message [String] Error message
+    # @param context [Hash] Error context
+    # @param suggestion [String, nil] Suggested fix
+    def initialize(message, context: {}, suggestion: nil)
+      super(message, context: context, suggestion: suggestion)
+    end
+  end
+
+  # Specifically: the source uses a construct the outline variation
+  # converter cannot represent in the target format (for example a
+  # point-matched composite component or a non-linear CFF2 CharString).
+  class UnsupportedVariationConversionError < VariationConversionError; end
 end

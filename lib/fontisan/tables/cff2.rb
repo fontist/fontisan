@@ -195,8 +195,10 @@ module Fontisan
       # Get CharString for a specific glyph
       #
       # @param glyph_id [Integer] Glyph ID
+      # @param blend_state [BlendState, nil] Blend state used for vsindex and
+      #   blend operators (defaults to the default location)
       # @return [Cff::CharString, nil] Interpreted CharString or nil
-      def charstring_for_glyph(glyph_id)
+      def charstring_for_glyph(glyph_id, blend_state: nil)
         parse unless @parsed
         return nil unless @charstrings_index
         return nil if glyph_id.negative? || glyph_id >= @charstrings_index.count
@@ -212,7 +214,7 @@ module Fontisan
           @global_subrs,
           subrs,
           cff2: true,
-          blend_state: BlendState.new(@var_store),
+          blend_state: blend_state || BlendState.new(@var_store),
         )
       end
 

@@ -8,6 +8,7 @@ module Fontisan
     autoload :Cache, "fontisan/variation/cache"
     autoload :CacheKeyBuilder, "fontisan/variation/cache_key_builder"
     autoload :Converter, "fontisan/variation/converter"
+    autoload :Conversion, "fontisan/variation/conversion"
     autoload :DataExtractor, "fontisan/variation/data_extractor"
     autoload :DeltaApplier, "fontisan/variation/delta_applier"
     autoload :DeltaParser, "fontisan/variation/delta_parser"

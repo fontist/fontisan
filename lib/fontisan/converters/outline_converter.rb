@@ -86,7 +86,7 @@ module Fontisan
                                         conv_options&.generating_option?(
                                           :hinting_mode, "preserve"
                                         ) || false)
-        @preserve_variations = options.fetch(:preserve_variations, true)
+        @preserve_variations = resolve_preserve_variations(options)
         @generate_instance = options.fetch(:generate_instance, false)
         @instance_coordinates = options.fetch(:instance_coordinates, {})
 
@@ -110,11 +110,9 @@ module Fontisan
         when %i[otf ttf]
           convert_otf_to_ttf(font)
         when %i[cff2 ttf]
-          # CFF2 to TTF - treat CFF2 similar to OTF for now
-          convert_otf_to_ttf(font)
+          convert_cff2_to_ttf(font)
         when %i[ttf cff2]
-          # TTF to CFF2 - for variable fonts
-          convert_ttf_to_otf(font, options)
+          convert_ttf_to_cff2(font)
         else
           raise Fontisan::Error,
                 "Unsupported conversion: #{source_format} → #{target_format}"
@@ -123,10 +121,53 @@ module Fontisan
 
       # Convert TrueType font to OpenType/CFF
       #
+      # Variable sources keep their variation: the output carries a CFF2
+      # table with blend deltas and a shared variation store (the CFF1
+      # format cannot represent variation). With variation preservation
+      # disabled, a static default-outline CFF1 font is produced.
+      #
       # @param font [TrueTypeFont] Source font
       # @param options [Hash] Conversion options (currently unused)
       # @return [Hash<String, String>] Target tables
       def convert_ttf_to_otf(font, _options = {})
+        if variable_font?(font)
+          return convert_ttf_to_cff2(font) if @preserve_variations
+
+          tables = convert_static_ttf_to_otf(font)
+          strip_variation_tables!(tables)
+          return tables
+        end
+
+        convert_static_ttf_to_otf(font)
+      end
+
+      # Convert a variable or static TrueType font to a CFF2 table.
+      #
+      # @param font [TrueTypeFont] Source font
+      # @return [Hash<String, String>] Target tables
+      def convert_ttf_to_cff2(font)
+        Variation::Conversion::TtfToCff2.new(
+          font.table_data,
+          preserve_variation: @preserve_variations,
+        ).convert
+      end
+
+      # Convert a CFF2 font to TrueType (glyf + gvar when variable).
+      #
+      # @param font [OpenTypeFont] Source font
+      # @return [Hash<String, String>] Target tables
+      def convert_cff2_to_ttf(font)
+        Variation::Conversion::Cff2ToTtf.new(
+          font.table_data,
+          preserve_variation: @preserve_variations,
+        ).convert
+      end
+
+      # Convert a static TrueType font to OpenType/CFF1.
+      #
+      # @param font [TrueTypeFont] Source font
+      # @return [Hash<String, String>] Target tables
+      def convert_static_ttf_to_otf(font)
         # Extract all glyphs from glyf table
         outlines = extract_ttf_outlines(font)
 
@@ -194,6 +235,8 @@ module Fontisan
       # @param font [OpenTypeFont] Source font
       # @return [Hash<String, String>] Target tables
       def convert_otf_to_ttf(font)
+        return convert_cff2_to_ttf(font) if font.has_table?("CFF2")
+
         # Extract all glyphs from CFF table
         outlines = extract_cff_outlines(font)
 
@@ -646,6 +689,32 @@ module Fontisan
       rescue StandardError => e
         warn "Failed to extract PostScript hint set: #{e.message}"
         Models::HintSet.new(format: :postscript)
+      end
+
+      # Resolve the variation-preservation option. Both the singular
+      # (:preserve_variation) and legacy plural (:preserve_variations) keys
+      # are accepted; nil means the auto default (true).
+      #
+      # @param options [Hash]
+      # @return [Boolean]
+      def resolve_preserve_variations(options)
+        value = if options.key?(:preserve_variation)
+                  options[:preserve_variation]
+                else
+                  options.fetch(:preserve_variations, true)
+                end
+        value.nil? || value
+      end
+
+      # Remove variation tables from a static conversion output.
+      #
+      # @param tables [Hash<String, String>]
+      # @return [Hash<String, String>]
+      def strip_variation_tables!(tables)
+        %w[fvar avar STAT gvar cvar HVAR VVAR MVAR].each do |tag|
+          tables.delete(tag)
+        end
+        tables
       end
 
       # Check if font is a variable font

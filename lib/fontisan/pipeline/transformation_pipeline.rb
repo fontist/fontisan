@@ -194,11 +194,20 @@ module Fontisan
 
         # Check if preservation is possible
         if can_preserve_variation?(detection)
-          @options.fetch(:preserve_variation, true) ? :preserve : :instance
+          preserve_variation_option ? :preserve : :instance
         else
           # Cannot preserve - must generate instance
           :instance
         end
+      end
+
+      # Resolve the preserve_variation option: nil means the auto default
+      # (preserve when possible).
+      #
+      # @return [Boolean]
+      def preserve_variation_option
+        value = @options[:preserve_variation]
+        value.nil? || value
       end
 
       # Check if variation can be preserved for target format
@@ -213,7 +222,31 @@ module Fontisan
         return true if source_format == target
 
         # Same outline family (packaging change only)
-        same_outline_family?(source_format, target)
+        return true if same_outline_family?(source_format, target)
+
+        # Cross-outline variable conversion (TrueType gvar ↔ CFF2) is
+        # supported by the conversion strategies.
+        variable_outline_conversion?(detection, target)
+      end
+
+      # Whether this is a variable font cross-outline conversion supported
+      # by the outline variation converter.
+      #
+      # @param detection [Hash]
+      # @param target [Symbol]
+      # @return [Boolean]
+      def variable_outline_conversion?(detection, target)
+        return false unless %i[ttf otf].include?(target)
+
+        outline = detection[:capabilities][:outline]
+        tables = detection[:capabilities][:tables] || []
+        return false unless tables.include?("fvar")
+
+        if target == :otf
+          outline == :truetype
+        else
+          outline == :cff && detection[:variation_type] == :cff2
+        end
       end
 
       # Check if formats are in same outline family

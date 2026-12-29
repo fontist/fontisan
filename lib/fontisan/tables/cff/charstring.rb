@@ -115,6 +115,15 @@ module Fontisan
         # @return [Array<Hash>] Blend operator records (CFF2)
         attr_reader :blend_data
 
+        # Operators whose result is not linear in the variation scalars.
+        # Such CharStrings cannot be decomposed into per-region deltas for
+        # gvar conversion.
+        NONLINEAR_OPERATORS = %i[mul div abs sqrt ifelse random and or not
+                                 eq].freeze
+
+        # @return [Array<Symbol>] non-linear operators executed (CFF2)
+        attr_reader :nonlinear_operations
+
         # Initialize and interpret a CharString
         #
         # @param data [String] Binary CharString data
@@ -133,6 +142,7 @@ module Fontisan
           @cff2 = cff2
           @blend_state = blend_state
           @blend_data = []
+          @nonlinear_operations = []
 
           @stack = []
           @path = []
@@ -326,6 +336,9 @@ module Fontisan
         # @param operator [Symbol] Operator name
         # @param width_parsed [Boolean] Whether width has been parsed
         def execute_operator(operator, width_parsed)
+          if NONLINEAR_OPERATORS.include?(operator)
+            @nonlinear_operations << operator
+          end
           case operator
           # Path construction operators
           when :rmoveto
