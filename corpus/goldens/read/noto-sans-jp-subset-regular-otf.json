@@ -218,15 +218,33 @@
               "location": "cmap",
               "message": "Missing separator glyph U+2029",
               "severity": "warning"
+            },
+            {
+              "category": "opentype/GDEF_mark_chars",
+              "location": "GDEF.glyphClassDef",
+              "message": "The following mark characters should be in the GDEF mark glyph class:\n\n* U+0304 (glyph254)\n* U+20DD (glyph496)\n* U+20DE (glyph497)\n* U+302A (glyph1182)\n* U+302B (glyph1183)\n* U+302C (glyph1184)\n* U+302D (glyph1185)\n* U+3099 (glyph1290)\n* U+309A (glyph1291)",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"Noto Sans JP\" contains an abbreviation.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 2,
+            "error_count": 3,
             "fatal_count": 0,
-            "info_count": 5,
+            "info_count": 6,
             "passed": false,
-            "total": 16,
-            "warning_count": 9
+            "total": 19,
+            "warning_count": 10
           },
           "version": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
           "weight_class": 400,

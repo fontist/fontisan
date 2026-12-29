@@ -164,15 +164,63 @@
               "location": "name.nameID.5",
               "message": "Font is lacking ttfautohint params on its version strings on the name table.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "These are the ppm ranges declared on the gasp table:\n\n| PPM <= 8     | - Use grayscale rendering                             |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n|--------------|-------------------------------------------------------|\n| PPM <= 65535 | - Use grid-fitting                                    |\n|              | \t- Use grayscale rendering                            |\n|              | \t- Use gridfitting with ClearType symmetric smoothing |\n|              | \t- Use smoothing along multiple axes with ClearType®  |\n",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "The gasp table has a range of 8 that may be unnecessary",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: ",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vendor_id",
+              "location": "OS/2.achVendID",
+              "message": "OS/2 VendorID value 'NONE' is not yet recognized.\nIf you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx\n",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"\u0001\n~Format \" contains the following characters which are not allowed: \"\u0001\n~\".",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/family_name_compliance",
+              "location": "name.nameID.1",
+              "message": "\"\u0001\n~Format \" doesn't start with an uppercase letter.",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/name/mandatory_entries",
+              "location": "name.nameID.9",
+              "message": "Font lacks entry with nameId=9 (DESIGNER)",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/name/mandatory_entries",
+              "location": "name.nameID.5",
+              "message": "Font lacks entry with nameId=5 (VERSION_STRING)",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 10,
+            "error_count": 14,
             "fatal_count": 1,
-            "info_count": 1,
+            "info_count": 3,
             "passed": false,
-            "total": 19,
-            "warning_count": 7
+            "total": 27,
+            "warning_count": 9
           },
           "weight_class": 400,
           "width_class": 5

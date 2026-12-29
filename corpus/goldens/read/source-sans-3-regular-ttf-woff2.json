@@ -398,15 +398,45 @@
               "location": "OS/2.fsSelection",
               "message": "OS/2.fsSelection bit 7 (USE_TYPO_METRICS) was NOT set.",
               "severity": "error"
+            },
+            {
+              "category": "nested_components",
+              "location": "glyf",
+              "message": "The following glyphs have components which are themselves component glyphs:\n\n* uni1EA0\n* uni1EAC\n* uni1EB6\n* uni1E06\n* uni1E0C\n* uni1E0E\n* uni1EB8\n* uni1EC6\n* uni1E24\n* uni1E2A\n* uni1E96.c\n* uni1ECA\n* uni1E32\n* uni1E34\n* uni1E36\n* uni1E38\n* uni1E3A\n* uni1E42\n* uni1E46\n* uni1E48\n* uni1ECC\n* uni1ED8\n* uni1EE2\n* uni1E5A\n* uni1E5C\n* uni1E5E\n* uni1E62\n* uni1E6C\n* uni1E6E\n* uni1E72\n* uni1EE4\n* uni1EF0\n* uni1E7E\n* uni1EF4\n* uni1E92\n* uni1E94\n* uni004C00B7004C\n* uni1EA1\n* uni1EAD\n* uni1EB7\n* uni1E07\n* uni1E0D\n* uni1E0F\n* uni1EB9\n* uni1EC7\n* uni1E25\n* uni1E2B\n* uni1E96\n* uni1ECB\n* ij\n* uni1E33\n* uni1E35\n* uni1E37\n* uni1E39\n* uni1E3B\n* uni1E43\n* uni1E47\n* uni1E49\n* uni1ECD\n* uni1ED9\n* uni1EE3\n* uni1E5B\n* uni1E5D\n* uni1E5F\n* uni1E63\n* uni1E6D\n* uni1E6F\n* uni1E73\n* uni1EE5\n* uni1EF1\n* uni1E7F\n* uni1EF5\n* uni1E93\n* uni1E95\n* uni006C00B7006C\n* uni01330301\n* f_f_i\n* uni1ECA.a\n* uni1EA1.a\n* uni1EAD.a\n* uni1EB7.a\n* uni1EA1.b\n* uni1EAD.b\n* uni1EB7.b\n* uni01F5.a\n* gcircumflex.a\n* uni1E21.a\n* gbreve.a\n* gdotaccent.a\n* gcaron.a\n* uni0123.a\n* uni00670303.a\n* uni1E37.a\n* uni1E39.a\n* uni1E3B.a\n* uni006C00B7006C.a\n* Alphatonos\n* Epsilontonos\n* Etatonos\n* Iotatonos\n* Iotadieresis\n* Omicrontonos\n* Upsilontonos\n* Upsilondieresis\n* uni1F08\n* uni1F09\n* uni1FBA\n* uni1FBB\n* uni1F0A\n* uni1F0B\n* uni1F0C\n* uni1F0D\n* uni1F0E\n* uni1F0F\n* uni1FB8\n* uni1FB9\n* uni1F18\n* uni1F19\n* uni1FC8\n* uni1FC9\n* uni1F1A\n* uni1F1B\n* uni1F1C\n* uni1F1D\n* uni1F28\n* uni1F29\n* uni1FCA\n* uni1FCB\n* uni1F2A\n* uni1F2B\n* uni1F2C\n* uni1F2D\n* uni1F2E\n* uni1F2F\n* uni1F38\n* uni1F39\n* uni1FDA\n* uni1FDB\n* uni1F3A\n* uni1F3B\n* uni1F3C\n* uni1F3D\n* uni1F3E\n* uni1F3F\n* uni1FD8\n* uni1FD9\n* uni1F48\n* uni1F49\n* uni1FF8\n* uni1FF9\n* uni1F4A\n* uni1F4B\n* uni1F4C\n* uni1F4D\n* uni1FEC\n* uni1F59\n* uni1FEA\n* uni1FEB\n* uni1F5B\n* uni1F5D\n* uni1F5F\n* uni1FE8\n* uni1FE9\n* uni1FFB\n* uni1FBC\n* uni1F88\n* uni1F89\n* uni1F8A\n* uni1F8B\n* uni1F8C\n* uni1F8D\n* uni1F8E\n* uni1F8F\n* uni1FCC\n* uni1F98\n* uni1F99\n* uni1F9A\n* uni1F9B\n* uni1F9C\n* uni1F9D\n* uni1F9E\n* uni1F9F\n* uni1FA8\n* uni1FA9\n* uni1FAA\n* uni1FAB\n* uni1FAC\n* uni1FAD\n* uni1FAE\n* uni1FAF\n* uni1F00\n* uni1F10\n* uni1F20\n* uni1F30\n* uni1F40\n* uni1FE4\n* uni1F50\n* uni1F60\n* uni1F80\n* uni1F81\n* uni1FB2\n* uni1FB4\n* uni1F82\n* uni1F83\n* uni1F84\n* uni1F85\n* uni1F86\n* uni1F87\n* uni1FB7\n* uni1F90\n* uni1F91\n* uni1FC2\n* uni1FC4\n* uni1F92\n* uni1F93\n* uni1F94\n* uni1F95\n* uni1F96\n* uni1F97\n* uni1FC7\n* uni1FA0\n* uni1FA1\n* uni1FF2\n* uni1FF4\n* uni1FA2\n* uni1FA3\n* uni1FA4\n* uni1FA5\n* uni1FA6\n* uni1FA7\n* uni1FF7\n* uni037E\n* uni1FBD\n* uni1FBF\n* uni0400\n* uni0401\n* uni0403\n* uni0407\n* uni04D0\n* uni04D6\n* uni04E6\n* uni0450\n* uni0451\n* uni0456\n* uni0457\n* uni0458\n* uni045E\n* uni04D1\n* uni04D7\n* uni04E7\n* uni04EF\n* uni04F3\n* uni04D1.a\n* uni04D1.b\n* uni0434.c\n* uni0439.a\n* uni045D.a\n* quotedblbase\n* uni2760\n* uni1EA0.s\n* uni1EAC.s\n* uni1EB6.s\n* uni1E06.s\n* uni1E0C.s\n* uni1E0E.s\n* uni1EB8.s\n* uni1EC6.s\n* uni1E24.s\n* uni1E2A.s\n* uni1E96.s\n* uni1ECA.s\n* uni1E32.s\n* uni1E34.s\n* uni1E36.s\n* uni1E38.s\n* uni1E3A.s\n* uni1E42.s\n* uni1E46.s\n* uni1E48.s\n* uni1ECC.s\n* uni1ED8.s\n* uni1EDA.s\n* uni1EDC.s\n* uni1EDE.s\n* uni1EE0.s\n* uni1EE2.s\n* uni1E5A.s\n* uni1E5C.s\n* uni1E5E.s\n* uni1E62.s\n* uni1E6C.s\n* uni1E6E.s\n* uni1E72.s\n* uni1EE4.s\n* uni1EF0.s\n* uni1E7E.s\n* uni1EF4.s\n* uni1E92.s\n* uni1E94.s\n* uni004C00B7004C.s\n* uni1ECA.z\n* Iotadieresis.s\n* Upsilondieresis.s\n* uni0400.s\n* uni0401.s\n* uni0403.s\n* uni0407.s\n* uni04D0.s\n* uni04D6.s\n* uni04E6.s\n* uniA789.sc\n* quotedbl.s\n* quotedblleft.s\n* quotedblright.s\n* equal.u\n* perthousand\n* uni2031\n* uni2236\n* uni2237\n* uniA789\n* uni0343\n* uni035E.a\n* fi",
+              "severity": "error"
+            },
+            {
+              "category": "opentype/GDEF_mark_chars",
+              "location": "GDEF.glyphClassDef",
+              "message": "The following mark characters should be in the GDEF mark glyph class:\n\n* U+0310 (uni0310)\n* U+0337 (uni0337)\n* U+0338 (uni0338)\n* U+034F (uni034F)\n* U+035C (uni035C)\n* U+035E (uni035E)\n* U+035F (uni035F)\n* U+0361 (uni0361)\n* U+1DCD (uni1DCD)",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/gasp",
+              "location": "gasp",
+              "message": "Font is missing the 'gasp' table. Try exporting the font with autohinting enabled.\nIf you are dealing with an unhinted font, it can be fixed by running the fonts through the command 'gftools fix-nonhinting'\nGFTools is available at https://pypi.org/project/gftools/",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/old_ttfautohint",
+              "location": "name.nameID.5",
+              "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/name/license_url",
+              "location": "name.nameID.13",
+              "message": "Please consider using HTTPS URLs in the license description",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 1,
+            "error_count": 3,
             "fatal_count": 2,
-            "info_count": 28,
+            "info_count": 29,
             "passed": false,
-            "total": 37,
-            "warning_count": 6
+            "total": 42,
+            "warning_count": 8
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 400,
