@@ -6,7 +6,7 @@ RSpec.describe Fontisan::Tables::Mvar do
   def build_mvar_table(
     major_version: 1,
     minor_version: 0,
-    value_record_size: 12,
+    value_record_size: 8,
     value_record_count: 2,
     item_variation_store_offset: 40
   )
@@ -16,18 +16,17 @@ RSpec.describe Fontisan::Tables::Mvar do
     data << [0].pack("n") # reserved
     data << [value_record_size].pack("n")
     data << [value_record_count].pack("n")
-    data << [item_variation_store_offset].pack("N")
+    data << [item_variation_store_offset].pack("n")
 
-    # Add value records (2 * 12 bytes = 24 bytes)
+    # Add value records (2 * 8 bytes = 16 bytes)
     value_record_count.times do |i|
       tag = i == 0 ? "hasc" : "hdsc"
       data << tag # Already 4 bytes, no padding needed
-      data << [0].pack("N") # outer index
-      data << [i].pack("N") # inner index
+      data << [0].pack("n") # outer index
+      data << [i].pack("n") # inner index
     end
-    # Total so far: 14 (header) + 24 (records) = 38 bytes
-    # Add padding to reach offset 40
-    data << "\x00\x00"
+    # Pad to the item variation store offset.
+    data << ("\x00".b * (item_variation_store_offset - data.bytesize))
 
     # Add minimal item variation store at offset 40
     data << [1].pack("n") # format
@@ -74,7 +73,7 @@ RSpec.describe Fontisan::Tables::Mvar do
       end
 
       it "parses value record size" do
-        expect(mvar.value_record_size).to eq(12)
+        expect(mvar.value_record_size).to eq(8)
       end
 
       it "parses value record count" do

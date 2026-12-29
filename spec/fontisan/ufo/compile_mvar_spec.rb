@@ -22,7 +22,7 @@ RSpec.describe Fontisan::Ufo::Compile::Mvar do
         master_metrics: [{ hasc: 900 }],
         axis_count: 1,
       )
-      value_record_size = bytes.unpack1("@4 n")
+      value_record_size = bytes.unpack1("@6 n")
       expect(value_record_size).to eq(8)
     end
 
@@ -32,7 +32,7 @@ RSpec.describe Fontisan::Ufo::Compile::Mvar do
         master_metrics: [{ hasc: 900, hdsc: -250, hlgp: 650 }],
         axis_count: 1,
       )
-      record_count = bytes.unpack1("@6 n")
+      record_count = bytes.unpack1("@8 n")
       expect(record_count).to eq(3)
     end
 
@@ -42,8 +42,8 @@ RSpec.describe Fontisan::Ufo::Compile::Mvar do
         master_metrics: [{ hasc: 900 }],
         axis_count: 1,
       )
-      store_offset = bytes.unpack1("@8 n")
-      expect(store_offset).to eq(18) # 10-byte header + 1 × 8-byte record
+      store_offset = bytes.unpack1("@10 n")
+      expect(store_offset).to eq(20) # 12-byte header + 1 × 8-byte record
     end
 
     it "writes a value record per tag with the correct tag bytes" do
@@ -52,8 +52,8 @@ RSpec.describe Fontisan::Ufo::Compile::Mvar do
         master_metrics: [{ hasc: 900 }],
         axis_count: 1,
       )
-      # Records start right after the 10-byte header.
-      tag = bytes[10, 4]
+      # Records start right after the 12-byte header.
+      tag = bytes[12, 4]
       expect(tag).to eq("hasc")
     end
 
@@ -63,7 +63,7 @@ RSpec.describe Fontisan::Ufo::Compile::Mvar do
         master_metrics: [{ hasc: 900 }],
         axis_count: 1,
       )
-      store_offset = bytes.unpack1("@8 n")
+      store_offset = bytes.unpack1("@10 n")
       format = bytes.unpack1("@#{store_offset} n")
       expect(format).to eq(1)
     end
@@ -74,7 +74,7 @@ RSpec.describe Fontisan::Ufo::Compile::Mvar do
         master_metrics: [{ hasc: 900 }],
         axis_count: 1,
       )
-      store_offset = bytes.unpack1("@8 n")
+      store_offset = bytes.unpack1("@10 n")
       data_offset_rel = bytes.unpack1("@#{store_offset + 8} N")
       data_offset = store_offset + data_offset_rel
 

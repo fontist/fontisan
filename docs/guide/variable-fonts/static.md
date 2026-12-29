@@ -74,11 +74,15 @@ When creating a static font, these tables are removed:
 |-------|--------|
 | fvar | Removed |
 | gvar | Removed |
-| CFF2 | Converted to CFF |
+| CFF2 | Blend operators evaluated and written as a static CFF2 table |
 | avar | Removed |
 | HVAR | Applied to hmtx, removed |
-| VVAR | Applied to vmtx, removed |
-| MVAR | Applied to tables, removed |
+| VVAR | Removed (vertical metric variations are not applied) |
+| MVAR | Applied to OS/2, hhea, vhea, and post metrics, removed |
+| cvar | Applied to cvt, removed |
+| GDEF | Variation store and variation-indexed ligature carets resolved, removed if empty |
+| GPOS/GSUB | VariationIndex values and matching FeatureVariations resolved |
+| STAT | Removed |
 
 ## What Gets Generated
 
@@ -87,10 +91,39 @@ The static font contains:
 | Table | Source |
 |-------|--------|
 | glyf | Interpolated from gvar |
-| CFF | Interpolated from CFF2 |
+| CFF2 | Interpolated from CFF2 charstrings and Private DICTs |
 | hmtx | Interpolated from HVAR |
-| vmtx | Interpolated from VVAR |
+| cvt | Updated from cvar deltas |
+| OS/2, hhea, vhea, post | Updated from MVAR deltas and the instance location |
+| GDEF, GPOS, GSUB | Variation data resolved for the instance |
 | Other tables | Copied unchanged |
+
+## Variation Data Resolution
+
+Static instances resolve variation data rather than leaving references to the
+removed variation tables:
+
+- **MVAR** applies standard font-wide metric deltas (OS/2 typographic and
+  Windows metrics, x-height/cap-height, subscript/superscript, strikeout, and
+  underline; hhea and vhea ascender/descender/line gap/caret metrics; post
+  underline metrics). When OS/2 and hhea vertical metrics were originally kept
+  in sync, updated OS/2 values are mirrored into hhea.
+- **cvar** applies tuple deltas to `cvt ` entries.
+- **GDEF** resolves format 3 ligature caret values to static coordinates and
+  drops its ItemVariationStore. GDEF versions are downgraded when the store is
+  removed, and GDEF is dropped if no data remains.
+- **GPOS** resolves VariationIndex device tables in SinglePos (format 1),
+  PairPos (formats 1 and 2), CursivePos, MarkBasePos, MarkLigPos, and
+  MarkMarkPos lookups (including extension lookups) by adding the evaluated
+  delta to the base value/coordinate. Anchor format 3 device references are
+  resolved for the same anchor tables.
+- **FeatureVariations** in GPOS and GSUB apply the first matching
+  ConditionTable format 1 (axis range) substitution to the feature list;
+  ConditionTable formats 2-5 are treated as non-matching. FeatureVariations
+  data is removed after substitution.
+- **CFF2** evaluates `blend` and `vsindex` in charstrings and Private DICTs,
+  dropping variation-only keys (`Subrs`, `vsindex`, blends) and emitting static
+  charstrings.
 
 ## Batch Generation
 

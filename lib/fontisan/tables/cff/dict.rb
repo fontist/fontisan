@@ -58,17 +58,31 @@ module Fontisan
         # @return [String] Raw binary data of the DICT
         attr_reader :data
 
+        # A CFF2 blend result waiting for the operator that consumes it.
+        BlendOperand = Struct.new(:bases, :deltas, :scalars, :regions)
+
+        # CFF2 Private DICT operators whose array operands are delta-encoded.
+        DELTA_OPERATORS = %i[
+          blue_values other_blues family_blues family_other_blues
+          stem_snap_h stem_snap_v
+        ].freeze
+
         # Initialize and parse a DICT from binary data
         #
         # @param data [String, IO, StringIO] Binary DICT data
         # @param cff2 [Boolean] Parse CFF2 DICTs (operators 22/23: vsindex/blend)
         # @param var_store [Cff2::VarStore, nil] Variation store providing
         #   region indexes for DICT blend operands
-        def initialize(data, cff2: false, var_store: nil)
+        # @param coords [Array<Float>, nil] normalized location for blend
+        # @param round_blends [Boolean] round blended values to integers
+        def initialize(data, cff2: false, var_store: nil, coords: nil,
+                       round_blends: false)
           @data = data.is_a?(String) ? data : data.read
           @dict = {}
           @cff2 = cff2
           @var_store = var_store
+          @coords = coords
+          @round_blends = round_blends
           @vsindex = 0
           @io = StringIO.new(@data)
           parse!
@@ -193,13 +207,14 @@ module Fontisan
           end
 
           operands = stack.pop(needed)
-          scalars = @var_store.scalars(@vsindex)
-          values = Array.new(count) do |i|
-            regions.times.reduce(operands[i]) do |acc, r|
-              acc + (operands[count + (i * regions) + r] * scalars[r])
-            end
+          bases = operands[0, count]
+          raw_deltas = operands[count, count * regions] || []
+          deltas = Array.new(count) do |i|
+            raw_deltas[i * regions, regions] || []
           end
-          stack.concat(values)
+          stack << BlendOperand.new(bases, deltas,
+                                    @var_store.scalars(@vsindex, @coords),
+                                    regions)
         end
 
         # Check if a byte is an operator
@@ -237,8 +252,67 @@ module Fontisan
 
           # Store the operand(s) in the dictionary
           # Most operators take a single operand, some take arrays
-          value = operands.size == 1 ? operands.first : operands.dup
+          value = if @cff2
+                    cff2_operator_value(operator_name, operands)
+                  else
+                    operands.size == 1 ? operands.first : operands.dup
+                  end
           @dict[operator_name] = value
+        end
+
+        def cff2_operator_value(name, operands)
+          if operands.any?(BlendOperand)
+            blended_operator_value(name, operands)
+          elsif DELTA_OPERATORS.include?(name)
+            cumulative_deltas(operands)
+          else
+            operands.size == 1 ? operands.first : operands.dup
+          end
+        end
+
+        def blended_operator_value(name, operands)
+          if DELTA_OPERATORS.include?(name)
+            values = []
+            operands.each do |op|
+              if op.is_a?(BlendOperand)
+                accumulate_blended_deltas(op, values)
+              else
+                values << op
+              end
+            end
+            values
+          else
+            values = operands.map do |op|
+              op.is_a?(BlendOperand) ? blended_scalar(op) : op
+            end
+            values.size == 1 ? values.first : values
+          end
+        end
+
+        def accumulate_blended_deltas(operand, values)
+          previous = 0
+          operand.bases.each_with_index do |raw_base, i|
+            base = previous + raw_base
+            previous = base
+            values << blended_base_value(base, operand, i)
+          end
+        end
+
+        def blended_scalar(operand)
+          blended_base_value(operand.bases.first, operand, 0)
+        end
+
+        def blended_base_value(base, operand, index)
+          delta = operand.deltas[index].each_with_index.reduce(0.0) do |acc, (d, r)|
+            acc + (d * (operand.scalars[r] || 0.0))
+          end
+          delta = (delta + 0.5).floor if @round_blends
+          base + delta
+        end
+
+        def cumulative_deltas(values)
+          total = 0
+          values.map { |value| total += value }
         end
 
         # Get the operator name for an operator byte(s)

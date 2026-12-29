@@ -5,13 +5,15 @@ module Fontisan
     module Instancing
       # Produces a static TrueType font from a gvar-based variable font by
       # applying gvar deltas (with IUP for untouched points) to glyf, HVAR or
-      # phantom-point deltas to hmtx, and updating OS/2 and name for the
-      # chosen location. cvar, GPOS/GDEF variations and MVAR are not applied.
+      # phantom-point deltas to hmtx, cvar deltas to cvt, MVAR deltas to
+      # font-wide metrics, resolving GDEF/GPOS/GSUB variation data, and
+      # updating OS/2 and name for the chosen location.
       class TrueTypeInstancer
+        include InstanceNaming
+
         DROPPED = %w[fvar gvar avar HVAR VVAR MVAR STAT cvar DSIG].freeze
         # Tables read by #call besides the variation tables checked below.
         REQUIRED = %w[head hhea hmtx maxp loca].freeze
-        WIDTH_CLASSES = [50, 62.5, 75, 87.5, 100, 112.5, 125, 150, 200].freeze
 
         # @param tables [Hash{String=>String}] raw tables of the variable font
         # @param coordinates [Hash{String=>Numeric}] axis tag => user value
@@ -31,6 +33,9 @@ module Fontisan
           glyphs = Array.new(num_glyphs) { |gid| instance_glyph(gid) }
           resolve_bounds(glyphs)
           out = @tables.except(*DROPPED)
+          apply_cvar(out)
+          apply_mvar(out)
+          LayoutInstancer.new(out, @norm).resolve!
           write_glyf_loca(out, glyphs)
           write_hmtx(out, glyphs)
           update_head_hhea(out, glyphs)
@@ -50,8 +55,7 @@ module Fontisan
           unless @tables["gvar"] && @tables["glyf"]
             raise MissingVariationTableError.new(
               table: "gvar",
-              message: "Static instancing needs TrueType outlines with gvar " \
-                       "(CFF2 variable fonts are not supported yet)",
+              message: "Static instancing needs TrueType outlines with gvar",
             )
           end
 
@@ -115,29 +119,8 @@ module Fontisan
           Glyph.new(outline, pts, [advance, 0].max, nil, nil)
         end
 
-        def round(value)
-          (value + 0.5).floor
-        end
-
         def tuple_scalar(tuple)
-          scalar = 1.0
-          tuple.peak.each_with_index do |peak, i|
-            next if peak.zero?
-
-            v = @norm[i]
-            next if v == peak
-
-            lo, hi = if tuple.intermediate?
-                       [tuple.start[i], tuple.end[i]]
-                     else
-                       [0.0, peak].minmax
-                     end
-            next if lo > peak || peak > hi || (lo.negative? && hi.positive?)
-            return 0.0 if v <= lo || hi <= v
-
-            scalar *= v < peak ? (v - lo) / (peak - lo) : (hi - v) / (hi - peak)
-          end
-          scalar
+          TupleScalar.scalar(tuple.peak, tuple.start, tuple.end, @norm)
         end
 
         # Full per-point delta arrays (length n + 4), IUP applied when only
@@ -282,43 +265,25 @@ module Fontisan
           out["hhea"] = hhea
         end
 
-        def update_os2(out)
-          return unless out["OS/2"]
+        def apply_cvar(out)
+          cvt = out["cvt "]
+          return unless @tables["cvar"] && cvt && !cvt.empty?
 
-          os2 = out["OS/2"].dup
-          if @location.key?("wght")
-            os2[4, 2] = [@location["wght"].round.clamp(1, 1000)].pack("n")
+          count = cvt.bytesize / 2
+          values = cvt.unpack("s>*")
+          deltas = CvarReader.new(@tables["cvar"], @space.axes.size)
+            .deltas(@norm, count)
+          values.each_with_index do |value, i|
+            delta = deltas[i].to_f
+            next if delta.zero?
+
+            values[i] = (value + round(delta)).clamp(-32_768, 32_767)
           end
-          if @location.key?("wdth")
-            nearest = WIDTH_CLASSES.each_index.min_by { |i| (WIDTH_CLASSES[i] - @location["wdth"]).abs }
-            os2[6, 2] = [nearest + 1].pack("n")
-          end
-          out["OS/2"] = os2
+          out["cvt "] = values.pack("s>*")
         end
 
-        def update_name(out)
-          return unless out["name"]
-
-          rewriter = NameRewriter.new(out["name"])
-          out["name"] = rewriter.rename(instance_label(rewriter)).to_binary
-        end
-
-        def instance_label(rewriter)
-          match = AxisSpace.named_instances(@tables["fvar"]).find do |inst|
-            @space.tags.each_with_index.all? do |tag, i|
-              (inst[:values][i] - @location[tag]).abs < 1e-6
-            end
-          end
-          named = match && rewriter.lookup(match[:name_id])
-          return named if named
-
-          parts = @space.axes.reject { |a| @location[a.tag] == a.default }
-            .map { |a| "#{a.tag.capitalize}#{format_value(@location[a.tag])}" }
-          parts.empty? ? "Regular" : parts.join(" ")
-        end
-
-        def format_value(value)
-          value == value.to_i ? value.to_i.to_s : value.to_s
+        def apply_mvar(out)
+          MvarApplier.new(@tables["MVAR"]).apply(out, @norm) if @tables["MVAR"]
         end
       end
     end

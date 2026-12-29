@@ -56,16 +56,16 @@ RSpec.describe Fontisan::Variable::MetricDeltaProcessor do
     data = "".b
     data << [1, 0].pack("n2") # major, minor version (bytes 0-3)
     data << [0].pack("n") # reserved (bytes 4-5)
-    data << [12].pack("n") # value record size (bytes 6-7)
+    data << [8].pack("n") # value record size (bytes 6-7)
     data << [1].pack("n") # value record count (bytes 8-9)
-    data << [26].pack("N") # item variation store offset (bytes 10-13)
+    data << [20].pack("n") # item variation store offset (bytes 10-11)
 
-    # Value record at offset 14 (bytes 14-25, 12 bytes total)
+    # Value record at offset 12 (8 bytes total)
     data << "hasc" # value tag (horizontal ascender) - 4 bytes
-    data << [0].pack("N") # delta set outer index - 4 bytes
-    data << [0].pack("N") # delta set inner index - 4 bytes
+    data << [0].pack("n") # delta set outer index - 2 bytes
+    data << [0].pack("n") # delta set inner index - 2 bytes
 
-    # ItemVariationStore at offset 26
+    # ItemVariationStore at offset 20
     data << item_var_store_data
 
     data

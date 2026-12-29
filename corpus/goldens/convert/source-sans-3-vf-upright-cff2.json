@@ -57,11 +57,15 @@
     },
     "instance:0": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingVariationTableError",
-        "message": "Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "e4c59c570f6ce15c4cf29d3096cad926fac84005fa7df9ac562ff6925cfa65f3",
+        "size": 626008
+      },
       "params": {
         "coords_raw": {
           "wght": 13107200
@@ -71,11 +75,15 @@
     },
     "instance:1": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingVariationTableError",
-        "message": "Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "82a32cc8cb047ce393573054c62df127f87282d79fe37c360c354171f1042192",
+        "size": 625608
+      },
       "params": {
         "coords_raw": {
           "wght": 19660800
@@ -85,11 +93,15 @@
     },
     "instance:2": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingVariationTableError",
-        "message": "Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "9be06280c7ec57ceff479e780fa3ff7a70264b5aca2f7798e4283042c68390fa",
+        "size": 624376
+      },
       "params": {
         "coords_raw": {
           "wght": 26214400
@@ -99,11 +111,15 @@
     },
     "instance:3": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingVariationTableError",
-        "message": "Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "3c3cf6934e015dbae8d6189ea4250a3dd7b93bde5b361dfdbef34711400c584a",
+        "size": 624588
+      },
       "params": {
         "coords_raw": {
           "wght": 32768000
@@ -113,11 +129,15 @@
     },
     "instance:4": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingVariationTableError",
-        "message": "Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "3a47e0615f0142a91fed997889c3052ed6e609f58a90c416747161927cd027ca",
+        "size": 626752
+      },
       "params": {
         "coords_raw": {
           "wght": 39321600
@@ -127,11 +147,15 @@
     },
     "instance:5": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingVariationTableError",
-        "message": "Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "1b6d6365f2f4820e6d2866da71bbab90148ce5d81f224c8d922c30166dc1b02d",
+        "size": 629780
+      },
       "params": {
         "coords_raw": {
           "wght": 45875200
@@ -141,11 +165,15 @@
     },
     "instance:6": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingVariationTableError",
-        "message": "Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "9f5205021a053ed5118825801a2967c9af5f1a34504b5c5b5dc4428c97421b49",
+        "size": 631280
+      },
       "params": {
         "coords_raw": {
           "wght": 58982400
