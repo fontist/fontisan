@@ -7,13 +7,14 @@ module Fontisan
     # Parser for the 'CFF2' (Compact Font Format 2) table
     #
     # CFF2 is used primarily in variable fonts with PostScript outlines.
-    # Key differences from CFF:
-    # - No Name INDEX (font names come from name table)
-    # - No Encoding or Charset (use cmap table instead)
-    # - Support for blend operators in CharStrings for variations
-    # - Different default values in DICTs
+    # Differences from CFF1:
+    # - 5-byte header followed by the Top DICT and Global Subr INDEX
+    # - INDEX counts are uint32
+    # - no Name, String, Encoding or Charset INDEXes
+    # - Font DICT INDEX (FDArray) and FDSelect map glyphs to Private DICTs
+    # - charstrings use vsindex (15) and blend (16) for variations
     #
-    # Reference: Adobe Technical Note #5177
+    # Reference: Adobe Technical Note #5177 (CFF2)
     #
     # @example Reading a CFF2 table
     #   data = font.table_data("CFF2")
@@ -26,6 +27,7 @@ module Fontisan
       # Inner namespace autoloads — declared here so Cff2::* constants
       # resolve on first reference without require_relative.
       autoload :BlendOperator, "fontisan/tables/cff2/blend_operator"
+      autoload :BlendState, "fontisan/tables/cff2/blend_state"
       autoload :CharstringParser, "fontisan/tables/cff2/charstring_parser"
       autoload :FdSelect, "fontisan/tables/cff2/fd_select"
       autoload :Header, "fontisan/tables/cff2/header"
@@ -40,6 +42,17 @@ module Fontisan
       autoload :TableReader, "fontisan/tables/cff2/table_reader"
       autoload :VariationDataExtractor,
                "fontisan/tables/cff2/variation_data_extractor"
+      autoload :VarStore, "fontisan/tables/cff2/var_store"
+
+      HEADER_SIZE = 5
+      CHARSTRINGS_OPERATOR = 17
+      PRIVATE_OPERATOR = 18
+      VSTORE_OPERATOR = 24
+      FDARRAY_OPERATOR = [12, 36].freeze
+      FDSELECT_OPERATOR = [12, 37].freeze
+      # CFF2 Private DICT variation operators (DICT operator space).
+      VSINDEX_OPERATOR = 22
+      BLEND_OPERATOR = 23
 
       # CFF2 header structure
       class Cff2Header < Binary::BaseRecord
@@ -56,37 +69,105 @@ module Fontisan
         end
       end
 
-      # Parse the CFF2 table
+      # @return [Hash] Parsed Top DICT
+      attr_reader :top_dict
+
+      # @return [Cff2::Index, nil] Global Subr INDEX
+      attr_reader :global_subrs
+
+      # @return [Cff2::Index, nil] CharStrings INDEX
+      def charstrings_index(_font_index = 0)
+        parse unless @parsed
+        @charstrings_index
+      end
+
+      # @return [Array<Hash>] Parsed Font DICTs (FDArray)
+      attr_reader :font_dicts
+
+      # @return [Array<Integer>, nil] FD index per glyph (FDSelect)
+      attr_reader :fd_select
+
+      # @return [VarStore, nil] Parsed VariationStore
+      attr_reader :var_store
+
+      # @return [Integer] Number of variation axes (from fvar or the store)
+      def num_axes
+        return @num_axes if @num_axes
+        return @var_store.regions.first&.length || 0 if @parsed && @var_store
+
+        0
+      end
+
+      # Read a CFF2 table from raw bytes or an IO.
       #
+      # @param io [String, IO, nil] binary CFF2 table data
+      # @return [Cff2]
+      def self.read(io)
+        cff2 = new
+        return cff2 if io.nil?
+
+        data = io.is_a?(String) ? io : io.read
+        cff2.parse!(data)
+        cff2
+      end
+
+      # Parse the CFF2 table from +data+ (or the stored raw data).
+      #
+      # @param data [String, nil] binary CFF2 table data
       # @return [self]
-      def parse
-        return self if @parsed
-
-        @header = parse_header
-        @global_subr_index = parse_global_subr_index
-        @top_dict = parse_top_dict
-        @charstrings_index = parse_charstrings_index
-
-        @parsed = true
+      def parse(data = nil)
+        self.raw_data = data.b if data
+        parse!(raw_data) unless @parsed
         self
       end
 
-      # Get the CFF2 header
+      # Parse the CFF2 table structure (header, Top DICT, Global Subr INDEX,
+      # VarStore, CharStrings INDEX, FDArray and FDSelect).
       #
-      # @return [Cff2Header] Header structure
+      # @param data [String] binary CFF2 table data
+      # @return [self]
+      def parse!(data)
+        raise CorruptedTableError, "Failed to parse CFF2 table: empty data" if data.nil? || data.empty?
+
+        self.raw_data = data.b
+        @header = parse_header!
+        @top_dict = parse_top_dict!
+        @global_subrs = Cff2::Index.read(raw_data, @header.header_size + @header.top_dict_length)
+        @var_store = parse_var_store!
+        @charstrings_index = parse_charstrings_index!
+        @font_dicts = parse_font_dicts!
+        @fd_select = parse_fd_select!
+        @parsed = true
+        self
+      rescue CorruptedTableError
+        raise
+      rescue StandardError => e
+        raise CorruptedTableError, "Failed to parse CFF2 table: #{e.message}"
+      end
+
+      # Get the CFF2 header (parsing the table first if needed).
+      #
+      # @return [Cff2::Cff2Header, nil] Header structure
       def header
         parse unless @parsed
         @header
       end
 
-      # Get glyph count from font's maxp table
+      # Number of axes from the variation store when one is present, or the
+      # externally supplied count.
       #
-      # CFF2 doesn't store glyph count internally - it relies on the maxp table
+      # @param count [Integer] Number of axes (from fvar)
+      def num_axes=(count)
+        @num_axes = count
+      end
+
+      # Get glyph count from the parsed CharStrings INDEX (or the
+      # externally-set value when the table was not parsed).
       #
-      # @return [Integer] Number of glyphs (requires access to font's maxp)
+      # @return [Integer] Number of glyphs
       def glyph_count
-        # This needs to be set externally or retrieved from maxp table
-        # For now, return a default that indicates it needs to be set
+        return @charstrings_index.count if @parsed && @charstrings_index
+
         @glyph_count || 0
       end
 
@@ -97,47 +178,49 @@ module Fontisan
         @glyph_count = count
       end
 
-      # Set number of variation axes (from fvar table)
+      # Get the Private DICT of one Font DICT (normally index 0).
       #
-      # @param count [Integer] Number of axes
-      def num_axes=(count)
-        @num_axes = count
-      end
+      # @param index [Integer] Font DICT index
+      # @return [Cff::PrivateDict, nil] Parsed Private DICT
+      def private_dict(index = 0)
+        parse unless @parsed
+        return nil unless @font_dicts[index]
 
-      # Get number of variation axes
-      #
-      # @return [Integer] Number of axes
-      def num_axes
-        @num_axes || 0
+        @private_dicts ||= {}
+        return @private_dicts[index] if @private_dicts.key?(index)
+
+        @private_dicts[index] = parse_private_dict(@font_dicts[index])
       end
 
       # Get CharString for a specific glyph
       #
       # @param glyph_id [Integer] Glyph ID
-      # @return [CharstringParser, nil] CharString object or nil
+      # @return [Cff::CharString, nil] Interpreted CharString or nil
       def charstring_for_glyph(glyph_id)
         parse unless @parsed
-        return nil if @charstrings_index.nil?
-        return nil if glyph_id >= @charstrings_index.count
+        return nil unless @charstrings_index
+        return nil if glyph_id.negative? || glyph_id >= @charstrings_index.count
 
-        # Get CharString data from INDEX
         charstring_data = @charstrings_index[glyph_id]
         return nil if charstring_data.nil?
 
-        # Parse with CFF2 CharString parser
-        CharstringParser.new(
+        fd_index = @fd_select ? @fd_select[glyph_id].to_i : 0
+        _private_dict, subrs = font_sources[fd_index] || [nil, nil]
+        Cff::CharString.new(
           charstring_data,
-          @num_axes,
-          @global_subr_index,
-          nil, # local subrs (CFF2 may not have them)
-          0, # vsindex
-        ).parse
+          private_dict(fd_index),
+          @global_subrs,
+          subrs,
+          cff2: true,
+          blend_state: BlendState.new(@var_store),
+        )
       end
 
       # Get all CharStrings
       #
-      # @return [Array<CharstringParser>] Array of parsed CharStrings
+      # @return [Array<Cff::CharString>] Array of parsed CharStrings
       def charstrings
+        parse unless @parsed
         return [] unless @charstrings_index
 
         Array.new(@charstrings_index.count) do |glyph_id|
@@ -149,204 +232,263 @@ module Fontisan
       #
       # @return [Boolean] True if valid CFF2 table
       def valid?
-        header.valid?
+        header&.valid? || false
       end
 
       private
 
-      # Parse CFF2 header
-      #
-      # @return [Cff2Header] Parsed header
-      def parse_header
+      # Parse the CFF2 header and validate the Top DICT bounds.
+      def parse_header!
         data = raw_data
-        return nil if data.nil? || data.bytesize < 5
-
-        Cff2Header.read(data.byteslice(0, 5))
-      end
-
-      # Parse Global Subr INDEX
-      #
-      # @return [Cff::Index] Global subroutines INDEX
-      def parse_global_subr_index
-        # CFF2 has a Global Subr INDEX after the header
-        data = raw_data
-        return nil unless @header
-
-        offset = @header.header_size
-
-        # Global Subr INDEX follows header
-        io = StringIO.new(data)
-        io.seek(offset)
-
-        Cff::Index.new(io, start_offset: offset)
-      rescue StandardError => e
-        warn "Failed to parse Global Subr INDEX: #{e.message}"
-        nil
-      end
-
-      # Parse Top DICT
-      #
-      # @return [Hash] Top DICT data
-      def parse_top_dict
-        # CFF2 Top DICT follows the header (length specified in header)
-        data = raw_data
-        return {} unless @header
-
-        offset = @header.header_size
-        length = @header.top_dict_length
-
-        return {} if offset + length > data.bytesize
-
-        top_dict_data = data.byteslice(offset, length)
-
-        # Parse Top DICT (simplified for now)
-        # Full implementation would parse DICT operators
-        parse_dict(top_dict_data)
-      rescue StandardError => e
-        warn "Failed to parse Top DICT: #{e.message}"
-        {}
-      end
-
-      # Parse CharStrings INDEX
-      #
-      # @return [Cff::Index, nil] CharStrings INDEX
-      def parse_charstrings_index
-        # CharStrings INDEX location is specified in Top DICT
-        # For now, we'll try to find it after Global Subr INDEX
-        data = raw_data
-        return nil unless @header
-
-        # Calculate offset after header + global subr
-        offset = @header.header_size
-
-        # Skip Global Subr INDEX
-        if @global_subr_index
-          offset += calculate_index_size(@global_subr_index)
+        if data.bytesize < HEADER_SIZE
+          raise CorruptedTableError,
+                "Failed to parse CFF2 header: need #{HEADER_SIZE} bytes, got #{data.bytesize}"
         end
 
-        # Skip Top DICT
-        offset += @header.top_dict_length
+        header = Cff2Header.read(data.byteslice(0, HEADER_SIZE))
+        unless header.major_version == 2 && header.minor_version.zero?
+          raise CorruptedTableError,
+                "Invalid CFF2 version: #{header.major_version}.#{header.minor_version}"
+        end
+        if header.header_size < HEADER_SIZE
+          raise CorruptedTableError,
+                "Invalid CFF2 header size: #{header.header_size}"
+        end
+        if header.header_size + header.top_dict_length > data.bytesize
+          raise CorruptedTableError,
+                "CFF2 Top DICT runs past the table"
+        end
 
-        io = StringIO.new(data)
-        io.seek(offset)
-
-        Cff::Index.new(io, start_offset: offset)
-      rescue StandardError => e
-        warn "Failed to parse CharStrings INDEX: #{e.message}"
-        nil
+        header
       end
 
-      # Parse a DICT structure
+      # Parse the Top DICT.
+      def parse_top_dict!
+        data = raw_data.byteslice(@header.header_size, @header.top_dict_length)
+        parse_dict(data)
+      rescue CorruptedTableError => e
+        raise CorruptedTableError, "Failed to parse CFF2 Top DICT: #{e.message}"
+      end
+
+      # Parse a CFF2 DICT: integers/reals with operators 0..27 (12 escapes).
       #
-      # @param data [String] DICT data
-      # @return [Hash] Parsed operators and values
+      # @param data [String] DICT bytes
+      # @return [Hash] operator => operand(s)
       def parse_dict(data)
         dict = {}
-        io = StringIO.new(data)
-        io.set_encoding(Encoding::BINARY)
+        stack = []
+        vsindex = 0
+        pos = 0
+        len = data.bytesize
 
-        operands = []
+        while pos < len
+          lead = data.getbyte(pos)
+          pos += 1
 
-        until io.eof?
-          byte = io.getbyte
+          if lead <= 27
+            if lead == 12
+              second = data.getbyte(pos)
+              raise CorruptedTableError, "Unexpected end of DICT" if second.nil?
 
-          if byte <= 21 && ![12, 28, 29, 30, 31].include?(byte)
-            # Operator
-            operator = byte
-            if operator == 12
-              operator = [12, io.getbyte]
+              pos += 1
+              operator = [12, second]
+            else
+              operator = lead
             end
 
-            dict[operator] = operands.dup
-            operands.clear
+            case operator
+            when VSINDEX_OPERATOR
+              vsindex = stack.pop.to_i
+            when BLEND_OPERATOR
+              stack = apply_dict_blend(stack, vsindex)
+            else
+              dict[operator] = stack.size == 1 ? stack.first : stack.dup
+              stack.clear
+            end
           else
-            # Operand (number)
-            io.pos -= 1
-            operands << read_dict_number(io)
+            value, pos = read_dict_number(data, pos - 1)
+            stack << value
           end
         end
-
         dict
-      rescue StandardError
-        {}
       end
 
-      # Read a number from DICT data
-      #
-      # @param io [StringIO] Input stream
-      # @return [Integer, Float] Number value
-      def read_dict_number(io)
-        byte = io.getbyte
+      # Apply a CFF2 DICT blend to the operand stack: the last operand is
+      # the number of blended values; the preceding operands are the values
+      # followed by one delta per region for each value.
+      def apply_dict_blend(stack, vsindex)
+        unless @var_store
+          raise CorruptedTableError, "Blend operator used without a variation store"
+        end
+        return stack if stack.empty?
 
-        case byte
+        count = stack.pop.to_i
+        return stack if count <= 0
+
+        regions = @var_store.region_count(vsindex)
+        needed = count * (regions + 1)
+        if stack.size < needed
+          raise CorruptedTableError,
+                "Blend operator requires #{needed} operands, got #{stack.size}"
+        end
+
+        operands = stack.pop(needed)
+        scalars = @var_store.scalars(vsindex)
+        values = Array.new(count) do |i|
+          regions.times.reduce(operands[i]) do |acc, r|
+            acc + (operands[count + (i * regions) + r] * scalars[r])
+          end
+        end
+        stack.concat(values)
+      end
+
+      # Read one DICT number at +pos+ (the lead byte position).
+      def read_dict_number(data, pos)
+        lead = data.getbyte(pos)
+        pos += 1
+        case lead
         when 28
-          # 3-byte signed integer
-          b1 = io.getbyte
-          b2 = io.getbyte
-          value = (b1 << 8) | b2
-          value > 0x7FFF ? value - 0x10000 : value
+          [read_bytes(data, pos, 2).unpack1("s>"), pos + 2]
         when 29
-          # 5-byte signed integer
-          bytes = io.read(4)
-          bytes.unpack1("l>")
+          [read_bytes(data, pos, 4).unpack1("l>"), pos + 4]
         when 30
-          # Real number (nibble-based)
-          read_real_number(io)
+          read_dict_real(data, pos)
         when 32..246
-          byte - 139
+          [lead - 139, pos]
         when 247..250
-          b2 = io.getbyte
-          (byte - 247) * 256 + b2 + 108
+          b = read_byte_at(data, pos)
+          [(lead - 247) * 256 + b + 108, pos + 1]
         when 251..254
-          b2 = io.getbyte
-          -(byte - 251) * 256 - b2 - 108
+          b = read_byte_at(data, pos)
+          [-(lead - 251) * 256 - b - 108, pos + 1]
         else
-          0
+          raise CorruptedTableError, "Invalid DICT operand byte: #{lead}"
         end
       end
 
-      # Read a real number from DICT
-      #
-      # @param io [StringIO] Input stream
-      # @return [Float] Real number
-      def read_real_number(io)
+      def read_dict_real(data, pos)
         nibbles = []
         loop do
-          byte = io.getbyte
-          nibbles << ((byte >> 4) & 0x0F)
-          nibbles << (byte & 0x0F)
-          break if (byte & 0x0F) == 0x0F
+          byte = read_byte_at(data, pos)
+          pos += 1
+          high = byte >> 4
+          low = byte & 0x0F
+          break if high == 0x0F
+
+          nibbles << high
+          break if low == 0x0F
+
+          nibbles << low
         end
 
-        # Convert nibbles to string
-        str = ""
+        text = +""
         nibbles.each do |nibble|
           case nibble
-          when 0..9 then str << nibble.to_s
-          when 0x0A then str << "."
-          when 0x0B then str << "E"
-          when 0x0C then str << "E-"
-          when 0x0E then str << "-"
-          when 0x0F then break
+          when 0..9 then text << nibble.to_s
+          when 0x0A then text << "."
+          when 0x0B then text << "e"
+          when 0x0C then text << "e-"
+          when 0x0E then text << "-"
           end
         end
-
-        str.to_f
+        [text.to_f, pos]
       end
 
-      # Calculate size of an INDEX structure
-      #
-      # @param index [Cff::Index] INDEX structure
-      # @return [Integer] Size in bytes
-      def calculate_index_size(index)
-        return 2 if index.count.zero? # Just count field
+      def read_byte_at(data, pos)
+        byte = data.getbyte(pos)
+        raise CorruptedTableError, "Unexpected end of DICT" if byte.nil?
 
-        # count (2) + offSize (1) + offsets + data
-        count = index.count
-        data_size = index.data&.bytesize || 0
-        off_size = index.off_size || 4
+        byte
+      end
 
-        2 + 1 + ((count + 1) * off_size) + data_size
+      def read_bytes(data, pos, length)
+        if pos.negative? || length.negative? || pos + length > data.bytesize
+          raise CorruptedTableError, "Unexpected end of DICT"
+        end
+
+        data.byteslice(pos, length)
+      end
+
+      def parse_var_store!
+        offset = @top_dict[VSTORE_OPERATOR]
+        return nil unless offset
+
+        VarStore.read(raw_data, offset)
+      rescue CorruptedTableError => e
+        raise CorruptedTableError, "Failed to parse CFF2 variation store: #{e.message}"
+      end
+
+      def parse_charstrings_index!
+        offset = @top_dict[CHARSTRINGS_OPERATOR]
+        return nil unless offset
+
+        Cff2::Index.read(raw_data, offset)
+      rescue CorruptedTableError => e
+        raise CorruptedTableError, "Failed to parse CharStrings INDEX: #{e.message}"
+      end
+
+      def parse_font_dicts!
+        offset = @top_dict[FDARRAY_OPERATOR]
+        return [] unless offset
+
+        index = Cff2::Index.read(raw_data, offset)
+        index.to_a.map { |bytes| parse_dict(bytes) }
+      rescue CorruptedTableError => e
+        raise CorruptedTableError, "Failed to parse FDArray: #{e.message}"
+      end
+
+      def parse_fd_select!
+        offset = @top_dict[FDSELECT_OPERATOR]
+        return nil unless offset
+
+        count = @charstrings_index ? @charstrings_index.count : 0
+        FdSelect.read(raw_data, offset, count)
+      rescue CorruptedTableError => e
+        raise CorruptedTableError, "Failed to parse FDSelect: #{e.message}"
+      end
+
+      # Private DICT and Local Subr INDEX for each Font DICT, parsed once.
+      def font_sources
+        @font_sources ||= @font_dicts.map do |font_dict|
+          info = font_dict[PRIVATE_OPERATOR]
+          next [nil, nil] unless info.is_a?(Array) && info.length == 2
+
+          size, offset = info
+          next [nil, nil] if size <= 0 || offset.negative?
+
+          bytes = raw_data.byteslice(offset, size)
+          next [nil, nil] unless bytes
+
+          priv = Cff::PrivateDict.new(bytes, cff2: true, var_store: @var_store)
+          [priv, parse_local_subrs(priv, offset)]
+        end
+      end
+
+      def parse_local_subrs(priv, private_offset)
+        subrs_offset = priv.subrs
+        return nil unless subrs_offset
+
+        absolute = private_offset + subrs_offset
+        io = StringIO.new(raw_data)
+        io.seek(absolute)
+        Cff2::Index.new(io, absolute)
+      rescue CorruptedTableError => e
+        raise CorruptedTableError, "Failed to parse Local Subr INDEX: #{e.message}"
+      end
+
+      def parse_private_dict(font_dict)
+        info = font_dict[PRIVATE_OPERATOR]
+        return nil unless info.is_a?(Array) && info.length == 2
+
+        size, offset = info
+        return nil if size <= 0 || offset.negative?
+
+        bytes = raw_data.byteslice(offset, size)
+        return nil unless bytes
+
+        Cff::PrivateDict.new(bytes, cff2: true, var_store: @var_store)
+      rescue CorruptedTableError => e
+        raise CorruptedTableError, "Failed to parse Private DICT: #{e.message}"
       end
     end
   end

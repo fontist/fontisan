@@ -144,6 +144,7 @@ module Fontisan
         Constants::POST_TAG => Tables::Post,
         Constants::CMAP_TAG => Tables::Cmap,
         Constants::CFF_TAG => Tables::Cff,
+        "CFF2" => Tables::Cff2,
         Constants::FVAR_TAG => Tables::Fvar,
         Constants::GSUB_TAG => Tables::Gsub,
         Constants::GPOS_TAG => Tables::Gpos,

@@ -69,6 +69,8 @@ module Fontisan
 
       if cff_font?
         extract_cff_outline(glyph_id)
+      elsif cff2_font?
+        extract_cff2_outline(glyph_id)
       elsif truetype_font?
         extract_truetype_outline(glyph_id)
       else
@@ -84,6 +86,13 @@ module Fontisan
     # @return [Boolean] True if font has CFF table
     def cff_font?
       font.table(Constants::CFF_TAG) != nil
+    end
+
+    # Check if this is a CFF2 font
+    #
+    # @return [Boolean] True if font has CFF2 table
+    def cff2_font?
+      font.table("CFF2") != nil
     end
 
     # Check if this is a TrueType font
@@ -146,8 +155,25 @@ module Fontisan
     # @return [Models::GlyphOutline, nil] Outline or nil if empty
     # @raise [Fontisan::MissingTableError] If CFF table is missing
     def extract_cff_outline(glyph_id)
-      cff = font.table(Constants::CFF_TAG)
-      raise_missing_table!(Constants::CFF_TAG) unless cff
+      extract_charstring_outline(glyph_id, Constants::CFF_TAG)
+    end
+
+    # Extract outline from a CFF2 glyph.
+    #
+    # @param glyph_id [Integer] Glyph ID
+    # @return [Models::GlyphOutline, nil] Outline or nil if empty
+    def extract_cff2_outline(glyph_id)
+      extract_charstring_outline(glyph_id, "CFF2")
+    end
+
+    # Extract outline from a CharString-based table (CFF or CFF2).
+    #
+    # @param glyph_id [Integer] Glyph ID
+    # @param table_tag [String] "CFF " or "CFF2"
+    # @return [Models::GlyphOutline, nil] Outline or nil if empty
+    def extract_charstring_outline(glyph_id, table_tag)
+      cff = font.table(table_tag)
+      raise_missing_table!(table_tag) unless cff
 
       # Get CharString for glyph
       charstring = cff.charstring_for_glyph(glyph_id)

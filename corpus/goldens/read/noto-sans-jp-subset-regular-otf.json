@@ -162,8 +162,14 @@
             {
               "category": "mandatory_glyphs",
               "location": "glyph.0.outline",
-              "message": "The '.notdef' glyph should contain a drawing, but it is blank.",
-              "severity": "error"
+              "message": ".notdef has 5 contours. It looks like it is a TOFU with a cross.",
+              "severity": "info"
+            },
+            {
+              "category": "typoascender_exceeds_Agrave",
+              "location": "OS/2.sTypoAscender",
+              "message": "OS/2.sTypoAscender value should be greater than 970, but got 880 instead",
+              "severity": "warning"
             },
             {
               "category": "cjk_chws_feature",
@@ -244,6 +250,12 @@
               "severity": "error"
             },
             {
+              "category": "contour_count",
+              "location": "outlines",
+              "message": "This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are\n     inferred from the typical amounts of contours observed in a\n     large collection of reference font families. The divergences\n     listed below may simply indicate a significantly different\n     design on some of your glyphs. On the other hand, some of these\n     may flag actual bugs in the font such as glyphs mapped to an\n     incorrect codepoint. Please consider reviewing the design and\n     codepoint assignment of these to make sure they are correct.\n\n\n    The following glyphs do not have the recommended number of contours:\n* glyph1025 (U+2603): found 9, expected one of: [7, 15, 196]",
+              "severity": "warning"
+            },
+            {
               "category": "googlefonts/STAT/axis_order",
               "location": "STAT",
               "message": "All of the fonts lack a STAT table.",
@@ -257,12 +269,12 @@
             }
           ],
           "validation_summary": {
-            "error_count": 4,
+            "error_count": 3,
             "fatal_count": 0,
-            "info_count": 7,
+            "info_count": 8,
             "passed": false,
-            "total": 22,
-            "warning_count": 11
+            "total": 24,
+            "warning_count": 13
           },
           "version": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
           "weight_class": 400,

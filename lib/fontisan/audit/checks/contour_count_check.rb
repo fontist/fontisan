@@ -10,8 +10,6 @@ module Fontisan
         MESSAGE = "This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are\n     inferred from the typical amounts of contours observed in a\n     large collection of reference font families. The divergences\n     listed below may simply indicate a significantly different\n     design on some of your glyphs. On the other hand, some of these\n     may flag actual bugs in the font such as glyphs mapped to an\n     incorrect codepoint. Please consider reviewing the design and\n     codepoint assignment of these to make sure they are correct.\n\n\n    The following glyphs do not have the recommended number of contours:\n"
 
         def self.call(font)
-          return [] if FontFacts.unsupported_outlines?(font)
-
           maxp = font.table("maxp")
           glyph_count = maxp.num_glyphs.to_i
           cmap = font.has_table?("cmap") ? font.table("cmap") : nil

@@ -112,17 +112,27 @@ module Fontisan
         # subroutine fan-out. Matches the native tiers' `MAX_OPS` (1 << 20).
         MAX_OPS = 1 << 20
 
+        # @return [Array<Hash>] Blend operator records (CFF2)
+        attr_reader :blend_data
+
         # Initialize and interpret a CharString
         #
         # @param data [String] Binary CharString data
-        # @param private_dict [PrivateDict] Private DICT for width defaults
+        # @param private_dict [PrivateDict, nil] Private DICT for width defaults
         # @param global_subrs [Index] Global subroutines INDEX
         # @param local_subrs [Index, nil] Local subroutines INDEX
-        def initialize(data, private_dict, global_subrs, local_subrs = nil)
+        # @param cff2 [Boolean] Interpret as a CFF2 charstring (no width,
+        #   vsindex/blend operators)
+        # @param blend_state [Cff2::BlendState, nil] Variation state for blend
+        def initialize(data, private_dict, global_subrs, local_subrs = nil,
+                       cff2: false, blend_state: nil)
           @data = data
           @private_dict = private_dict
           @global_subrs = global_subrs
           @local_subrs = local_subrs
+          @cff2 = cff2
+          @blend_state = blend_state
+          @blend_data = []
 
           @stack = []
           @path = []
@@ -136,6 +146,12 @@ module Fontisan
           @ops = 0
 
           parse!
+        end
+
+        # The charstring is interpreted on construction; kept for callers
+        # that expect a parse step.
+        def parse
+          self
         end
 
         # Calculate the bounding box of the glyph
@@ -188,7 +204,7 @@ module Fontisan
         def parse!
           io = StringIO.new(@data)
           @io = io
-          width_parsed = false
+          width_parsed = @cff2
 
           until io.eof?
             count_op
@@ -203,6 +219,7 @@ module Fontisan
                                       vstemhm].include?(operator)
                 width_parsed = true
               end
+              break if @cff2 && operator == :endchar
             else
               # Operand byte
               io.pos -= 1
@@ -237,6 +254,10 @@ module Fontisan
 
             operator_key = [first_byte, second_byte]
             OPERATORS[operator_key] || :unknown
+          elsif @cff2 && first_byte == 15
+            :vsindex
+          elsif @cff2 && first_byte == 16
+            :blend
           else
             # Single-byte operator
             OPERATORS[first_byte] || :unknown
@@ -386,10 +407,62 @@ module Fontisan
           when :hflex, :flex, :hflex1, :flex1
             flex_operator(operator)
 
+          # CFF2 variation operators
+          when :vsindex
+            vsindex_operator
+          when :blend
+            blend_operator
+
           when :unknown
             # Unknown operator - clear stack and continue
             @stack.clear
           end
+        end
+
+        # CFF2 vsindex: select the ItemVariationData subtable for blend.
+        def vsindex_operator
+          index = @stack.pop
+          @blend_state&.set_store_index(index.to_i)
+        end
+
+        # CFF2 blend: replace each base value and its per-region deltas with
+        # the blended value at the current variation location.
+        def blend_operator
+          unless @blend_state
+            raise CorruptedTableError,
+                  "Blend operator used without a variation store"
+          end
+          return if @stack.empty?
+
+          count = @stack.pop.to_i
+          return if count <= 0
+
+          regions = @blend_state.region_count
+          needed = count * (regions + 1)
+          if @stack.size < needed
+            raise CorruptedTableError,
+                  "Blend operator requires #{needed} operands, " \
+                  "got #{@stack.size}"
+          end
+
+          operands = @stack.pop(needed)
+          scalars = @blend_state.scalars
+          bases = operands[0, count]
+          deltas = operands[count..] || []
+          blends = Array.new(count) do |i|
+            {
+              base: bases[i],
+              deltas: deltas[i * regions, regions] || [],
+              num_axes: regions,
+            }
+          end
+          @blend_data << { num_values: count, num_axes: regions,
+                           blends: blends }
+          @stack.concat(blends.map do |blend|
+            blend[:deltas].each_with_index.reduce(blend[:base]) do |acc, (delta, r)|
+              acc + (delta * (scalars[r] || 0.0))
+            end
+          end)
         end
 
         # rmoveto: dx dy rmoveto
@@ -936,7 +1009,7 @@ module Fontisan
         # @param expected_operands [Integer] Number of operands this operator
         #   expects
         def parse_width_for_operator(width_parsed, expected_operands)
-          return if width_parsed || @width
+          return if @cff2 || width_parsed || @width
 
           # Width is present if there's one more operand than expected
           if @stack.size == expected_operands + 1
@@ -949,7 +1022,7 @@ module Fontisan
 
         # Parse width if present (for hint operators)
         def parse_width_if_needed(width_parsed)
-          return if width_parsed || @width
+          return if @cff2 || width_parsed || @width
 
           # For hint operators, width is present if odd number of operands
           if @stack.size.odd?

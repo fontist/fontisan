@@ -250,12 +250,6 @@ Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes 
 
 - OTS exception: `quirk-empty-cmap-table/format:woff`
 
-## glyf: zero-length table (1)
-
-Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
-
-- OTS exception: `noto-sans-jp-subset-regular-otf/format:ttf`
-
 ## head: Unsupported majorVersion: N (4)
 
 Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
