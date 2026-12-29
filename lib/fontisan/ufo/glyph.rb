@@ -110,6 +110,15 @@ module Fontisan
       # @param xml [String] the .glif XML body
       # @return [Glyph] parsed glyph
       def self.from_glif(xml)
+        if xml.is_a?(String)
+          begin
+            return GlifParser.parse(xml)
+          rescue GlifParser::UnsupportedError
+            # Unusual XML (nested note markup, DTD entities, ...) uses
+            # the DOM reader below, which supports the full XML set.
+          end
+        end
+
         doc = Moxml.parse(xml)
         root = doc.root
         new(name: root["name"]).tap { |g| g.read_from(root) }

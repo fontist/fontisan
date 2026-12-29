@@ -23,6 +23,7 @@ module Fontisan
     autoload :Layer,       "fontisan/ufo/layer"
     autoload :LayerSet,    "fontisan/ufo/layer_set"
     autoload :Glyph,       "fontisan/ufo/glyph"
+    autoload :GlifParser,  "fontisan/ufo/glif_parser"
     autoload :Contour,     "fontisan/ufo/contour"
     autoload :Bounds,      "fontisan/ufo/bounds"
     autoload :Point,       "fontisan/ufo/point"
