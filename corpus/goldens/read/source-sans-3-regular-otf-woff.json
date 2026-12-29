@@ -368,15 +368,27 @@
               "location": "name.3/1/1049/278",
               "message": "Name table record 3/1/1049/278 has repeated characters `л`:\n`Кириллические курсивные буквы [ в г д з и й п т ц ш щ ѝ ]`",
               "severity": "info"
+            },
+            {
+              "category": "opentype/fsselection_wws",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
+              "severity": "warning"
+            },
+            {
+              "category": "opentype/xavgcharwidth",
+              "location": "OS/2.xAvgCharWidth",
+              "message": "OS/2 xAvgCharWidth is 519 but it should be 520 which corresponds to the average of the widths of all glyphs in the font. These are similar values, which may be a symptom of the slightly different calculation of the xAvgCharWidth value in font editors. There's further discussion on this at https://github.com/fonttools/fontbakery/issues/1622",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 0,
             "fatal_count": 2,
-            "info_count": 27,
+            "info_count": 28,
             "passed": false,
-            "total": 32,
-            "warning_count": 3
+            "total": 34,
+            "warning_count": 4
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 400,

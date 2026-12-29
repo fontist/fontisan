@@ -152,3 +152,36 @@ requirements:
   - id: opentype/maxp_version
     type: check
     check: opentype/maxp_version
+  - id: opentype/name/empty_records
+    type: check
+    check: opentype/name/empty_records
+  - id: opentype/name/postscript_name_consistency
+    type: check
+    check: opentype/name/postscript_name_consistency
+  - id: opentype/name/match_familyname_fullfont
+    type: check
+    check: opentype/name/match_familyname_fullfont
+  - id: opentype/fsselection_wws
+    type: check
+    check: opentype/fsselection_wws
+  - id: opentype/weight_class_fvar
+    type: check
+    check: opentype/weight_class_fvar
+  - id: opentype/code_pages
+    type: check
+    check: opentype/code_pages
+  - id: opentype/varfont/same_size_instance_records
+    type: check
+    check: opentype/varfont/same_size_instance_records
+  - id: opentype/fvar/valid_range
+    type: check
+    check: opentype/fvar/valid_range
+  - id: opentype/fvar/registered_axis_tags
+    type: check
+    check: opentype/fvar/registered_axis_tags
+  - id: opentype/caret_slope
+    type: check
+    check: opentype/caret_slope
+  - id: opentype/xavgcharwidth
+    type: check
+    check: opentype/xavgcharwidth

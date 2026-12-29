@@ -128,6 +128,28 @@ module Fontisan
                "fontisan/audit/checks/opentype_maxadvancewidth_check"
       autoload :OpentypeMaxpVersionCheck,
                "fontisan/audit/checks/opentype_maxp_version_check"
+      autoload :OpentypeNameEmptyRecordsCheck,
+               "fontisan/audit/checks/opentype_name_empty_records_check"
+      autoload :OpentypeNamePostscriptNameConsistencyCheck,
+               "fontisan/audit/checks/opentype_name_postscript_name_consistency_check"
+      autoload :OpentypeNameMatchFamilynameFullfontCheck,
+               "fontisan/audit/checks/opentype_name_match_familyname_fullfont_check"
+      autoload :OpentypeFsselectionWwsCheck,
+               "fontisan/audit/checks/opentype_fsselection_wws_check"
+      autoload :OpentypeWeightClassFvarCheck,
+               "fontisan/audit/checks/opentype_weight_class_fvar_check"
+      autoload :OpentypeCodePagesCheck,
+               "fontisan/audit/checks/opentype_code_pages_check"
+      autoload :OpentypeVarfontSameSizeInstanceRecordsCheck,
+               "fontisan/audit/checks/opentype_varfont_same_size_instance_records_check"
+      autoload :OpentypeFvarValidRangeCheck,
+               "fontisan/audit/checks/opentype_fvar_valid_range_check"
+      autoload :OpentypeFvarRegisteredAxisTagsCheck,
+               "fontisan/audit/checks/opentype_fvar_registered_axis_tags_check"
+      autoload :OpentypeCaretSlopeCheck,
+               "fontisan/audit/checks/opentype_caret_slope_check"
+      autoload :OpentypeXavgcharwidthCheck,
+               "fontisan/audit/checks/opentype_xavgcharwidth_check"
     end
   end
 end

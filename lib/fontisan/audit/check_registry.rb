@@ -122,6 +122,28 @@ module Fontisan
           Checks::OpentypeMaxadvancewidthCheck
         when :"opentype/maxp_version"
           Checks::OpentypeMaxpVersionCheck
+        when :"opentype/name/empty_records"
+          Checks::OpentypeNameEmptyRecordsCheck
+        when :"opentype/name/postscript_name_consistency"
+          Checks::OpentypeNamePostscriptNameConsistencyCheck
+        when :"opentype/name/match_familyname_fullfont"
+          Checks::OpentypeNameMatchFamilynameFullfontCheck
+        when :"opentype/fsselection_wws"
+          Checks::OpentypeFsselectionWwsCheck
+        when :"opentype/weight_class_fvar"
+          Checks::OpentypeWeightClassFvarCheck
+        when :"opentype/code_pages"
+          Checks::OpentypeCodePagesCheck
+        when :"opentype/varfont/same_size_instance_records"
+          Checks::OpentypeVarfontSameSizeInstanceRecordsCheck
+        when :"opentype/fvar/valid_range"
+          Checks::OpentypeFvarValidRangeCheck
+        when :"opentype/fvar/registered_axis_tags"
+          Checks::OpentypeFvarRegisteredAxisTagsCheck
+        when :"opentype/caret_slope"
+          Checks::OpentypeCaretSlopeCheck
+        when :"opentype/xavgcharwidth"
+          Checks::OpentypeXavgcharwidthCheck
         end
       end
     end

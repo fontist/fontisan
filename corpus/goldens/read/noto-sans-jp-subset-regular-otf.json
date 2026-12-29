@@ -200,6 +200,12 @@
               "location": "name.3/1/1033/14",
               "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`http://scripts.sil.org/OFL`",
               "severity": "info"
+            },
+            {
+              "category": "opentype/fsselection_wws",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -207,8 +213,8 @@
             "fatal_count": 0,
             "info_count": 5,
             "passed": false,
-            "total": 13,
-            "warning_count": 6
+            "total": 14,
+            "warning_count": 7
           },
           "version": "Version 2.004;hotconv 1.0.118;makeotfexe 2.5.65603",
           "weight_class": 400,

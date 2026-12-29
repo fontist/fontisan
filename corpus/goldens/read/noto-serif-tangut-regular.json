@@ -100,15 +100,27 @@
               "location": "name.3/1/1033/14",
               "message": "Name table record 3/1/1033/14 has repeated characters `/`:\n`https://scripts.sil.org/OFL`",
               "severity": "info"
+            },
+            {
+              "category": "opentype/fsselection_wws",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
+              "severity": "warning"
+            },
+            {
+              "category": "opentype/xavgcharwidth",
+              "location": "OS/2.xAvgCharWidth",
+              "message": "OS/2 xAvgCharWidth is 1000 but it should be 999 which corresponds to the average of the widths of all glyphs in the font. These are similar values, which may be a symptom of the slightly different calculation of the xAvgCharWidth value in font editors. There's further discussion on this at https://github.com/fonttools/fontbakery/issues/1622",
+              "severity": "info"
             }
           ],
           "validation_summary": {
             "error_count": 0,
             "fatal_count": 0,
-            "info_count": 6,
+            "info_count": 7,
             "passed": true,
-            "total": 8,
-            "warning_count": 2
+            "total": 10,
+            "warning_count": 3
           },
           "version": "Version 2.170",
           "weight_class": 400,

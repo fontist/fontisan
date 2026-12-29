@@ -1210,10 +1210,251 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  # Wave 12: opentype name/fvar/metrics checks.
+  describe "fontspector parity wave 12" do
+    def font_with(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+      end.new(tables)
+    end
+
+    def name_table(records)
+      recs = records.map do |name_id, string|
+        Struct.new(:platform_id, :encoding_id, :language_id, :name_id, :string)
+          .new(3, 1, 1033, name_id, string)
+      end
+      name = Struct.new(:name_records) do
+        def decode_all_strings; end
+
+        def english_name(_name_id)
+          nil
+        end
+      end
+      name.new(recs)
+    end
+
+    def axis(tag, min, default, max, name_id = 256)
+      Struct.new(:axis_tag, :min_value, :default_value, :max_value, :axis_name_id)
+        .new(tag, min, default, max, name_id)
+    end
+
+    def fvar_table(axes, instances = [])
+      Struct.new(:axes, :instances).new(axes, instances)
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeNameEmptyRecordsCheck do
+      it ".code returns :'opentype/name/empty_records'" do
+        expect(described_class.code).to eq(:"opentype/name/empty_records")
+      end
+
+      it "flags empty supported records and skips unsupported ones" do
+        name = name_table([[1, ""], [3, "OK"]])
+        issues = described_class.call(font_with("name" => name))
+        expect(issues.size).to eq(1)
+        expect(issues.first.message).to include("Empty name record found for name ID=1")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeNamePostscriptNameConsistencyCheck do
+      it ".code returns :'opentype/name/postscript_name_consistency'" do
+        expect(described_class.code).to eq(:"opentype/name/postscript_name_consistency")
+      end
+
+      it "fails on inconsistent name ID 6 values" do
+        name = name_table([[6, "Foo"], [6, "Bar"]])
+        issues = described_class.call(font_with("name" => name))
+        expect(issues.first.message).to include("More than one entry found")
+        expect(described_class.call(font_with("name" => name_table([[6, "Foo"]])))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeNameMatchFamilynameFullfontCheck do
+      it ".code returns :'opentype/name/match_familyname_fullfont'" do
+        expect(described_class.code).to eq(:"opentype/name/match_familyname_fullfont")
+      end
+
+      it "requires the full name to start with the family name" do
+        ok = name_table([[4, "Foo Bold"], [1, "Foo"]])
+        expect(described_class.call(font_with("name" => ok))).to eq([])
+        bad = name_table([[4, "Bar Bold"], [1, "Foo"]])
+        issues = described_class.call(font_with("name" => bad))
+        expect(issues.first.message).to include("does not start with the family name 'Foo'")
+        missing = described_class.call(font_with("name" => name_table([[1, "Foo"]])))
+        expect(missing.first.message).to eq("Font is missing a Full Name entry")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeFsselectionWwsCheck do
+      it ".code returns :'opentype/fsselection_wws'" do
+        expect(described_class.code).to eq(:"opentype/fsselection_wws")
+      end
+
+      it "warns when the WWS bit disagrees with name IDs 21/22" do
+        os2 = Struct.new(:fs_selection).new(0)
+        issues = described_class.call(font_with("OS/2" => os2))
+        expect(issues.first.message).to include("WWS bit is not set")
+        names = name_table([[21, "Foo WWS"]])
+        expect(described_class.call(font_with("OS/2" => os2, "name" => names))).to eq([])
+        set = Struct.new(:fs_selection).new(0x0100)
+        expect(described_class.call(font_with("OS/2" => set))).to eq([])
+        both = described_class.call(font_with("OS/2" => set, "name" => names))
+        expect(both.first.message).to include("WWS bit is set")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeWeightClassFvarCheck do
+      it ".code returns :'opentype/weight_class_fvar'" do
+        expect(described_class.code).to eq(:"opentype/weight_class_fvar")
+      end
+
+      it "flags a usWeightClass that differs from the wght default" do
+        fvar = fvar_table([axis("wght", 100.0, 400.0, 900.0)])
+        os2 = Struct.new(:us_weight_class).new(400)
+        expect(described_class.call(font_with("fvar" => fvar, "OS/2" => os2))).to eq([])
+        bad = Struct.new(:us_weight_class).new(300)
+        issues = described_class.call(font_with("fvar" => fvar, "OS/2" => bad))
+        expect(issues.first.message).to eq("OS/2 usWeightClass is 300, but fvar default is 400")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeCodePagesCheck do
+      it ".code returns :'opentype/code_pages'" do
+        expect(described_class.code).to eq(:"opentype/code_pages")
+      end
+
+      it "fails when no code page bits are set" do
+        os2 = Struct.new(:ul_code_page_range1, :ul_code_page_range2).new(0, 0)
+        issues = described_class.call(font_with("OS/2" => os2))
+        expect(issues.first.message).to include("No code pages defined")
+        ok = Struct.new(:ul_code_page_range1, :ul_code_page_range2).new(1, 0)
+        expect(described_class.call(font_with("OS/2" => ok))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeVarfontSameSizeInstanceRecordsCheck do
+      it ".code returns :'opentype/varfont/same_size_instance_records'" do
+        expect(described_class.code)
+          .to eq(:"opentype/varfont/same_size_instance_records")
+      end
+
+      it "fails when instance records mix with and without a postScriptNameID" do
+        instances = [{ postscript_name_id: 1 }, { postscript_name_id: nil }]
+        fvar = fvar_table([], instances)
+        issues = described_class.call(font_with("fvar" => fvar))
+        expect(issues.first.message).to eq("Instance records don't all have the same size.")
+        same = [{ postscript_name_id: nil }, { postscript_name_id: nil }]
+        expect(described_class.call(font_with("fvar" => fvar_table([], same)))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeFvarValidRangeCheck do
+      it ".code returns :'opentype/fvar/valid_range'" do
+        expect(described_class.code).to eq(:"opentype/fvar/valid_range")
+      end
+
+      it "flags degenerate and out-of-range axes" do
+        ok = fvar_table([axis("wght", 100.0, 400.0, 900.0)])
+        expect(described_class.call(font_with("fvar" => ok))).to eq([])
+        degenerate = fvar_table([axis("wght", 400.0, 400.0, 400.0)])
+        issues = described_class.call(font_with("fvar" => degenerate))
+        expect(issues.first.message).to include("has maxValue (400) <= minValue (400)")
+        outside = fvar_table([axis("wght", 100.0, 900.0, 800.0)])
+        issues = described_class.call(font_with("fvar" => outside))
+        expect(issues.map(&:message).join).to include("outside the range [100, 800]")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeFvarRegisteredAxisTagsCheck do
+      it ".code returns :'opentype/fvar/registered_axis_tags'" do
+        expect(described_class.code).to eq(:"opentype/fvar/registered_axis_tags")
+      end
+
+      it "flags misnamed registered tags and bad unregistered tags" do
+        fvar = fvar_table([axis("wght", 100.0, 400.0, 900.0, 256)])
+        issues = described_class.call(font_with("fvar" => fvar))
+        expect(issues.first.message).to include("missing in the name table")
+        ok_names = name_table([[256, "Weight"]])
+        expect(described_class.call(font_with("fvar" => fvar, "name" => ok_names))).to eq([])
+        lower = fvar_table([axis("wght", 100.0, 400.0, 900.0, 256)])
+        bad = name_table([[256, "weight"]])
+        issues = described_class.call(font_with("fvar" => lower, "name" => bad))
+        expect(issues.first.severity).to eq("warning")
+        unreg = fvar_table([axis("abcd", 0.0, 0.0, 1.0)])
+        issues = described_class.call(font_with("fvar" => unreg))
+        expect(issues.first.message).to include("not in uppercase")
+        info = described_class.call(font_with("fvar" => fvar_table([axis("ABCD", 0.0, 0.0, 1.0)])))
+        expect(info.first.severity).to eq("info")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeCaretSlopeCheck do
+      it ".code returns :'opentype/caret_slope'" do
+        expect(described_class.code).to eq(:"opentype/caret_slope")
+      end
+
+      it "errors on zero rise and warns on a slope mismatch" do
+        post = Struct.new(:italic_angle).new(-12.0)
+        head = Struct.new(:units_per_em).new(1000)
+        zero = Struct.new(:caret_slope_run, :caret_slope_rise).new(0, 0)
+        issues = described_class.call(font_with("post" => post, "head" => head,
+                                                "hhea" => zero))
+        expect(issues.first.message).to include("must not be zero")
+        mismatched = Struct.new(:caret_slope_run, :caret_slope_rise).new(100, 1000)
+        issues = described_class.call(font_with("post" => post, "head" => head,
+                                                "hhea" => mismatched))
+        expect(issues.first.severity).to eq("warning")
+        matching = Struct.new(:caret_slope_run, :caret_slope_rise).new(213, 1000)
+        issues = described_class.call(font_with("post" => post, "head" => head,
+                                                "hhea" => matching))
+        expect(issues).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeXavgcharwidthCheck do
+      def hmtx_with(widths)
+        Struct.new(:h_metrics) do
+          def parsed?
+            true
+          end
+        end.new(widths.map { |w| { advance_width: w, lsb: 0 } })
+      end
+
+      it ".code returns :'opentype/xavgcharwidth'" do
+        expect(described_class.code).to eq(:"opentype/xavgcharwidth")
+      end
+
+      it "compares xAvgCharWidth with the hmtx average for OS/2 v3" do
+        os2 = Struct.new(:version, :x_avg_char_width).new(3, 1000)
+        hhea = Struct.new(:number_of_h_metrics).new(2)
+        maxp = Struct.new(:num_glyphs).new(2)
+        font = font_with("OS/2" => os2, "hmtx" => hmtx_with([1000, 1000]),
+                         "hhea" => hhea, "maxp" => maxp)
+        expect(described_class.call(font)).to eq([])
+        close = Struct.new(:version, :x_avg_char_width).new(3, 995)
+        f2 = font_with("OS/2" => close, "hmtx" => hmtx_with([1000, 1000]),
+                       "hhea" => hhea, "maxp" => maxp)
+        issues = described_class.call(f2)
+        expect(issues.first.severity).to eq("info")
+        far = Struct.new(:version, :x_avg_char_width).new(3, 900)
+        f3 = font_with("OS/2" => far, "hmtx" => hmtx_with([1000, 1000]),
+                       "hhea" => hhea, "maxp" => maxp)
+        issues = described_class.call(f3)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("which corresponds to the average")
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..11 parity checks" do
+    it ".for(:fontspector) returns the wave-1..12 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(50)
+      expect(checks.size).to eq(61)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
