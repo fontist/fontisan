@@ -156,6 +156,15 @@ jobs:
       # Windows 4.1 uses a 64-bit rb_len_t in rake-compiler-dock 1.13.0;
       # magnus 0.9.5 handles that ABI, so every platform builds the stable
       # dock and ships the 4.1.0 binary.
+      #
+      # Rust 1.101.0 enabled native TLS on x86_64-pc-windows-gnu
+      # (has_thread_local). A native extension built by the dock with that
+      # toolchain segfaults at the first std HashMap use (RandomState::new's
+      # thread_local read through _tls_index/TEB) when loaded into Ruby on
+      # Windows: both Windows smoke runs crash in native_scan. Pin the dock
+      # build to 1.100.1, the last stable before native TLS and the version
+      # the previous rbsys/* image shipped, until the dock's mingw toolchain
+      # supports native TLS.
       - name: Build the 1.13.0 dock image
         env:
           PLATFORM: ${{ matrix.ruby-platform }}
@@ -175,6 +184,7 @@ jobs:
           chmod +x "$docker_dir"/setup/*.sh
           sed -i 's/1\.13\.0\.rc1/1.13.0/' "$docker_dir/Dockerfile"
           sed -i 's/install_packages /install_packages file /' "$docker_dir/Dockerfile"
+          sed -i 's/RUSTUP_DEFAULT_TOOLCHAIN="stable"/RUSTUP_DEFAULT_TOOLCHAIN="1.100.1"/' "$docker_dir/Dockerfile"
           docker build -t "fontisan-dock/$PLATFORM" -f "$docker_dir/Dockerfile" "$docker_dir"
           echo "RCD_IMAGE=fontisan-dock/$PLATFORM" >> "$GITHUB_ENV"
 
