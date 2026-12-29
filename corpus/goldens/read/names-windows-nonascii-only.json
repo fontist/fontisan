@@ -188,15 +188,33 @@
               "location": "name.nameID.5",
               "message": "Font lacks entry with nameId=5 (VERSION_STRING)",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vertical_metrics",
+              "location": "OS/2.sTypoLineGap",
+              "message": "OS/2.sTypoLineGap is 200; it should be 0",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 10,
+            "error_count": 11,
             "fatal_count": 1,
-            "info_count": 3,
+            "info_count": 4,
             "passed": false,
-            "total": 23,
-            "warning_count": 9
+            "total": 26,
+            "warning_count": 10
           },
           "weight_class": 400,
           "width_class": 5

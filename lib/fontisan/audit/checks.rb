@@ -260,6 +260,30 @@ module Fontisan
                "fontisan/audit/checks/googlefonts_family_name_compliance_check"
       autoload :GooglefontsNameMandatoryEntriesCheck,
                "fontisan/audit/checks/googlefonts_name_mandatory_entries_check"
+      autoload :ValidGlyphnamesCheck,
+               "fontisan/audit/checks/valid_glyphnames_check"
+      autoload :EmptyLettersCheck,
+               "fontisan/audit/checks/empty_letters_check"
+      autoload :BaseHasWidthCheck,
+               "fontisan/audit/checks/base_has_width_check"
+      autoload :AltCaronCheck,
+               "fontisan/audit/checks/alt_caron_check"
+      autoload :ContourCountCheck,
+               "fontisan/audit/checks/contour_count_check"
+      autoload :OpentypeMonospaceCheck,
+               "fontisan/audit/checks/opentype_monospace_check"
+      autoload :StatStringsCheck,
+               "fontisan/audit/checks/stat_strings_check"
+      autoload :GooglefontsStatAxisOrderCheck,
+               "fontisan/audit/checks/googlefonts_stat_axis_order_check"
+      autoload :GooglefontsStatOpszNotElidedCheck,
+               "fontisan/audit/checks/googlefonts_stat_opsz_not_elided_check"
+      autoload :GooglefontsVerticalMetricsCheck,
+               "fontisan/audit/checks/googlefonts_vertical_metrics_check"
+      autoload :GooglefontsNameLicenseCheck,
+               "fontisan/audit/checks/googlefonts_name_license_check"
+      autoload :GooglefontsMetaScriptLangTagsCheck,
+               "fontisan/audit/checks/googlefonts_meta_script_lang_tags_check"
     end
   end
 end

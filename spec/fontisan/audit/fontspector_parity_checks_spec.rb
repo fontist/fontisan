@@ -2425,10 +2425,269 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  describe "fontspector parity wave 17" do
+    let(:ttf) { Fontisan::FontLoader.load("spec/fixtures/fonttools/TestTTF.ttf") }
+    let(:otf) { Fontisan::FontLoader.load("spec/fixtures/fonttools/TestOTF.otf") }
+
+    def font_with(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+
+        def table_data(tag = nil)
+          tag.nil? ? tables : tables[tag]
+        end
+      end.new(tables)
+    end
+
+    def fake_post(names, version: 2.0, raw: 0x00020000)
+      Struct.new(:version, :version_raw, :num_glyphs_v2, :glyph_names)
+        .new(version, raw, names.length, names)
+    end
+
+    def stat_bytes(axes:, values:)
+      axes_bytes = axes.map { |tag, name_id, ordering| [tag].pack("a4") + [name_id, ordering].pack("nn") }.join
+      values_at = 20 + axes_bytes.bytesize
+      header = [1, 0, 8, axes.length, 20, values.length, values_at].pack("nnnnNnN")
+      offsets_at = values_at
+      records_at = offsets_at + (values.length * 2)
+      offsets = []
+      cursor = records_at
+      values.each do |bytes|
+        offsets << (cursor - values_at)
+        cursor += bytes.bytesize
+      end
+      header + ("\x00" * 2) + axes_bytes + offsets.pack("n*") + values.join
+    end
+
+    def stat_format1(axis_index:, name_id:, value:, flags: 0)
+      [1, axis_index, flags, name_id, (value * 65_536)].pack("nnnnN")
+    end
+
+    describe Fontisan::Audit::Checks::ValidGlyphnamesCheck do
+      it ".code returns :valid_glyphnames" do
+        expect(described_class.code).to eq(:valid_glyphnames)
+      end
+
+      it "passes the test fonts" do
+        expect(described_class.call(ttf)).to eq([])
+        expect(described_class.call(otf)).to eq([])
+      end
+
+      it "flags invalid, long and duplicate names" do
+        names = [".notdef", "bad name", "a" * 40, "dup", "dup"]
+        font = font_with(
+          "post" => fake_post(names),
+          "maxp" => Struct.new(:num_glyphs).new(names.length),
+        )
+        issues = described_class.call(font)
+        messages = issues.map(&:message)
+        expect(messages.join).to include("do not comply with naming conventions")
+        expect(messages.join).to include("bad name")
+        expect(messages.join).to include("too long")
+        expect(messages.join).to include("occur more than once")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::EmptyLettersCheck do
+      it ".code returns :empty_letters" do
+        expect(described_class.code).to eq(:empty_letters)
+      end
+
+      it "passes the test fonts" do
+        expect(described_class.call(ttf)).to eq([])
+        expect(described_class.call(otf)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::BaseHasWidthCheck do
+      it ".code returns :base_has_width" do
+        expect(described_class.code).to eq(:base_has_width)
+      end
+
+      it "passes the test fonts" do
+        expect(described_class.call(ttf)).to eq([])
+        expect(described_class.call(otf)).to eq([])
+      end
+
+      it "flags a zero-width base glyph and a non-zero zero-width character" do
+        hmtx = Struct.new(:h_metrics) do
+          def parsed? = true
+
+          def metric_for(gid)
+            { advance_width: gid.zero? ? 0 : 500 }
+          end
+        end.new([{ advance_width: 0 }])
+        cmap = Struct.new(:unicode_mappings).new({ 0x41 => 0, 0x200B => 1 })
+        font = font_with(
+          "hmtx" => hmtx,
+          "hhea" => Struct.new(:number_of_h_metrics).new(1),
+          "maxp" => Struct.new(:num_glyphs).new(2),
+          "cmap" => cmap,
+        )
+        issues = described_class.call(font)
+        expect(issues.first.message).to include("glyph0 (Some(65))")
+        expect(issues.last.message).to include("U+200B ZERO WIDTH SPACE has non-zero advance width: 500")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::AltCaronCheck do
+      it ".code returns :alt_caron" do
+        expect(described_class.code).to eq(:alt_caron)
+      end
+
+      it "passes the test fonts" do
+        expect(described_class.call(ttf)).to eq([])
+        expect(described_class.call(otf)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::ContourCountCheck do
+      it ".code returns :contour_count" do
+        expect(described_class.code).to eq(:contour_count)
+      end
+
+      it "passes the test fonts" do
+        expect(described_class.call(ttf)).to eq([])
+        expect(described_class.call(otf)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeMonospaceCheck do
+      it ".code returns :opentype/monospace" do
+        expect(described_class.code).to eq(:"opentype/monospace")
+      end
+
+      it "passes the test fonts" do
+        expect(described_class.call(ttf)).to eq([])
+        expect(described_class.call(otf)).to eq([])
+      end
+
+      it "fails when a required table is missing" do
+        issues = described_class.call(font_with({}))
+        expect(issues.first.message).to eq("Font is missing a required table: hhea")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::StatStringsCheck do
+      it ".code returns :STAT_strings" do
+        expect(described_class.code).to eq(:STAT_strings)
+      end
+
+      it "flags AxisValues for non-ital axes whose name contains Italic" do
+        stat = stat_bytes(
+          axes: [["wght", 256, 0]],
+          values: [stat_format1(axis_index: 0, name_id: 257, value: 400)],
+        )
+        record = Struct.new(:platform_id, :encoding_id, :language_id, :name_id, :string)
+          .new(3, 1, 1033, 257, "Regular Italic")
+        name = Struct.new(:name_records) do
+          def decode_all_strings; end
+        end.new([record])
+        font = font_with("STAT" => stat, "name" => name)
+        issues = described_class.call(font)
+        expect(issues.first.message).to include("should not contain \"Italic\": 257")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsStatAxisOrderCheck do
+      it ".code returns :googlefonts/STAT/axis_order" do
+        expect(described_class.code).to eq(:"googlefonts/STAT/axis_order")
+      end
+
+      it "reports a missing STAT table and the ordering summary" do
+        issues = described_class.call(ttf)
+        expect(issues.first.message).to eq("All of the fonts lack a STAT table.")
+        stat = stat_bytes(axes: [["wght", 256, 1], ["ital", 258, 0]], values: [])
+        issues = described_class.call(font_with("STAT" => stat))
+        expect(issues.first.message).to include("\tital-wght: 1")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsStatOpszNotElidedCheck do
+      it ".code returns :googlefonts/STAT/opsz_not_elided" do
+        expect(described_class.code).to eq(:"googlefonts/STAT/opsz_not_elided")
+      end
+
+      it "warns when an opsz AxisValue is elidable" do
+        stat = stat_bytes(
+          axes: [["opsz", 256, 0]],
+          values: [stat_format1(axis_index: 0, name_id: 257, value: 20, flags: 2)],
+        )
+        issues = described_class.call(font_with("STAT" => stat))
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("'20' is marked as elidable")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsVerticalMetricsCheck do
+      it ".code returns :googlefonts/vertical_metrics" do
+        expect(described_class.code).to eq(:"googlefonts/vertical_metrics")
+      end
+
+      it "flags OS/2.sTypoLineGap on the test fonts" do
+        [ttf, otf].each do |font|
+          issues = described_class.call(font)
+          expect(issues.map(&:message).join).to include("OS/2.sTypoLineGap is 200; it should be 0")
+        end
+      end
+
+      it "fails when the font lacks a family name" do
+        expect { described_class.call(font_with({})) }
+          .to raise_error(RuntimeError, "Font lacks a family name")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameLicenseCheck do
+      it ".code returns :googlefonts/name/license" do
+        expect(described_class.code).to eq(:"googlefonts/name/license")
+      end
+
+      it "skips without sibling license files" do
+        expect(described_class.call(ttf)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsMetaScriptLangTagsCheck do
+      it ".code returns :googlefonts/meta/script_lang_tags" do
+        expect(described_class.code).to eq(:"googlefonts/meta/script_lang_tags")
+      end
+
+      it "warns when the meta table is missing" do
+        issues = described_class.call(ttf)
+        expect(issues.first.severity).to eq("warning")
+        expect(issues.first.message).to include("does not have a 'meta' table")
+      end
+
+      it "dumps dlng and slng tags and reports missing ones" do
+        dlng = "Latn,Cyrl,"
+        slng = "Latn,"
+        dlng_offset = 40
+        slng_offset = dlng_offset + dlng.bytesize
+        header = [1, 0, 0, 2].pack("NNNN")
+        records = ["dlng", [dlng_offset, dlng.bytesize].pack("NN"),
+                   "slng", [slng_offset, slng.bytesize].pack("NN")].join
+        meta = header + records + dlng + slng
+        issues = described_class.call(font_with("meta" => meta))
+        expect(issues.map(&:message)).to eq(["\"Latn, Cyrl\"", "\"Latn\""])
+
+        only_dlng = [header.sub("\x00\x00\x00\x02", "\x00\x00\x00\x01"),
+                     "dlng", [28, dlng.bytesize].pack("NN"), dlng].join
+        issues = described_class.call(font_with("meta" => only_dlng))
+        expect(issues.last.message).to include("Please specify which languages and scripts this font supports.")
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..16 parity checks" do
+    it ".for(:fontspector) returns the wave-1..17 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(116)
+      expect(checks.size).to eq(128)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
@@ -2440,6 +2699,9 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
       expect(checks).to include(Fontisan::Audit::Checks::UniqueGlyphnamesCheck)
       expect(checks).to include(Fontisan::Audit::Checks::OpentypeUnitsperemCheck)
       expect(checks).to include(Fontisan::Audit::Checks::OpentypeMaxpVersionCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::ValidGlyphnamesCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::OpentypeMonospaceCheck)
+      expect(checks).to include(Fontisan::Audit::Checks::GooglefontsVerticalMetricsCheck)
     end
   end
 end

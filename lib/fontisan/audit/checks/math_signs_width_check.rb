@@ -41,7 +41,7 @@ module Fontisan
           most_common, _glyphs = widths.max_by { |_w, g| g.size }
           num_glyphs = widths.values.sum(&:size)
           summary = widths.reject { |w, _| w == most_common }.map do |w, gids|
-            names = gids.map { |gid| glyph_name(font, gid) }.join(", ")
+            names = gids.map { |gid| GlyphNames.name(font, gid) }.join(", ")
             "width=#{w}: #{names}"
           end.join("\n")
           [issue(severity: :warning,
@@ -50,17 +50,6 @@ module Fontisan
                           "have a different width, though:\n#{summary}",
                  location: "hmtx.advanceWidth")]
         end
-
-        def self.glyph_name(font, gid)
-          post = font.table("post")
-          return "glyph#{gid}" unless post
-
-          names = post.glyph_names
-          names && names[gid] && !names[gid].empty? ? names[gid] : "glyph#{gid}"
-        rescue StandardError
-          "glyph#{gid}"
-        end
-        private_class_method :glyph_name
 
         def self.code
           :math_signs_width

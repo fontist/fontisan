@@ -779,6 +779,24 @@ RSpec.describe Fontisan::Tables::Cff::CharString do
         described_class.new(data, private_dict, global_subrs, local_subrs)
       end.not_to raise_error
     end
+
+    it "skips hintmask bytes after implicit vstem operands" do
+      # 16 explicit stems + 8 implicit vstem operands = 24 stems -> 3 mask
+      # bytes. The mask bytes would parse as a move_to (0,0) if not skipped.
+      stem_args = Array.new(32, encode_int(0)).flatten
+      implicit = Array.new(16, encode_int(0)).flatten
+      data = build_charstring(
+        stem_args, 1, # hstem (16 stems)
+        implicit, 19, # hintmask with 8 implicit vstem hints
+        139, 139, 21, # mask bytes (two numbers and rmoveto)
+        encode_int(100), encode_int(0), 21, # rmoveto
+        14 # endchar
+      )
+      cs = described_class.new(data, private_dict, global_subrs,
+                               local_subrs)
+      expect(cs.path.size).to eq(1)
+      expect(cs.path.first).to include(type: :move_to, x: 100.0, y: 0.0)
+    end
   end
 
   describe "error handling" do

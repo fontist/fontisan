@@ -938,15 +938,69 @@
               "location": "name.nameID.1",
               "message": "\"Mona Sans VF\" contains an abbreviation.",
               "severity": "error"
+            },
+            {
+              "category": "valid_glyphnames",
+              "location": "post",
+              "message": "The following glyph names are too long: \"periodcentered.loclCAT.case.ss01\"",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "Lcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "dcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "lcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "tcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "contour_count",
+              "location": "outlines",
+              "message": "This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are\n     inferred from the typical amounts of contours observed in a\n     large collection of reference font families. The divergences\n     listed below may simply indicate a significantly different\n     design on some of your glyphs. On the other hand, some of these\n     may flag actual bugs in the font such as glyphs mapped to an\n     incorrect codepoint. Please consider reviewing the design and\n     codepoint assignment of these to make sure they are correct.\n\n\n    The following glyphs do not have the recommended number of contours:\n* uni2109 (U+2109): found 4, expected one of: [3]",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "None of the fonts lack a STAT table.\n\n\tAnd these are the most common STAT axis orderings:\n\twdth-wght-opsz-ital: 1",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/STAT/opsz_not_elided",
+              "location": "STAT.axisValues",
+              "message": "STAT table 'opsz' axis value '20' is marked as elidable. Optical size values should not be elidable.",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
             "error_count": 115,
             "fatal_count": 0,
-            "info_count": 6,
+            "info_count": 7,
             "passed": false,
-            "total": 127,
-            "warning_count": 6
+            "total": 136,
+            "warning_count": 14
           },
           "version": "Version 2.027;Glyphs 3.4.1 (3436)",
           "weight_class": 400,

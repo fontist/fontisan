@@ -28,6 +28,7 @@ module Fontisan
 
       # @param code [Symbol, String]
       # @return [Class, nil] the check class
+      # rubocop:disable-next Metrics/MethodLength -- one branch per registered check
       def self.check_for(code)
         code = code.to_sym if code.is_a?(String)
         case code
@@ -249,6 +250,30 @@ module Fontisan
           Checks::GooglefontsFamilyNameComplianceCheck
         when :"googlefonts/name/mandatory_entries"
           Checks::GooglefontsNameMandatoryEntriesCheck
+        when :valid_glyphnames
+          Checks::ValidGlyphnamesCheck
+        when :empty_letters
+          Checks::EmptyLettersCheck
+        when :base_has_width
+          Checks::BaseHasWidthCheck
+        when :alt_caron
+          Checks::AltCaronCheck
+        when :contour_count
+          Checks::ContourCountCheck
+        when :"opentype/monospace"
+          Checks::OpentypeMonospaceCheck
+        when :STAT_strings
+          Checks::StatStringsCheck
+        when :"googlefonts/STAT/axis_order"
+          Checks::GooglefontsStatAxisOrderCheck
+        when :"googlefonts/STAT/opsz_not_elided"
+          Checks::GooglefontsStatOpszNotElidedCheck
+        when :"googlefonts/vertical_metrics"
+          Checks::GooglefontsVerticalMetricsCheck
+        when :"googlefonts/name/license"
+          Checks::GooglefontsNameLicenseCheck
+        when :"googlefonts/meta/script_lang_tags"
+          Checks::GooglefontsMetaScriptLangTagsCheck
         end
       end
     end

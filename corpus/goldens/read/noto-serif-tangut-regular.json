@@ -136,15 +136,51 @@
               "location": "name.nameID.5",
               "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 2.170",
               "severity": "info"
+            },
+            {
+              "category": "opentype/monospace",
+              "location": "hhea.numberOfHMetrics",
+              "message": "The OpenType spec recommends at https://learn.microsoft.com/en-us/typography/opentype/spec/recom#hhea-table that hhea.numberOfHMetrics be set to 3 but this font has 6923 instead.\nPlease read https://github.com/fonttools/fonttools/issues/3014 to decide whether this makes sense for your font.",
+              "severity": "warning"
+            },
+            {
+              "category": "opentype/monospace",
+              "location": "OS/2.panose",
+              "message": "The PANOSE numbers are incorrect for a monospaced font. Please set PANOSE Proportion to 9 (monospaced)",
+              "severity": "error"
+            },
+            {
+              "category": "opentype/monospace",
+              "location": "hmtx.advanceWidth",
+              "message": "Font is monospaced (common width = 1000) but 4 glyphs (0.06%) have a different width. You should check the widths of:\n\n* space (1), width: 500\n* glyph2 (6919), width: 500\n* uni00A0 (6920), width: 500\n* CR (6921), width: 260",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/vertical_metrics",
+              "location": "hhea.ascender",
+              "message": "The sum of hhea.ascender + abs(hhea.descender) + hhea.lineGap is 1006 when it should be at least 1200",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
-            "error_count": 1,
+            "error_count": 3,
             "fatal_count": 0,
-            "info_count": 8,
+            "info_count": 9,
             "passed": false,
-            "total": 14,
-            "warning_count": 5
+            "total": 20,
+            "warning_count": 8
           },
           "version": "Version 2.170",
           "weight_class": 400,

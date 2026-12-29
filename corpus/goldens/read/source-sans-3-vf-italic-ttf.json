@@ -458,15 +458,27 @@
               "location": "name.nameID.1",
               "message": "\"SourceSans3VF\" contains an abbreviation.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "None of the fonts lack a STAT table.\n\n\tAnd these are the most common STAT axis orderings:\n\twght-ital: 1",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
             "error_count": 6,
             "fatal_count": 0,
-            "info_count": 29,
+            "info_count": 30,
             "passed": false,
-            "total": 45,
-            "warning_count": 10
+            "total": 47,
+            "warning_count": 11
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 200,

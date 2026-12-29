@@ -196,15 +196,69 @@
               "location": "name.nameID.5",
               "message": "Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 2.015; ttfautohint (v1.8.4.7-5d5b)",
               "severity": "info"
+            },
+            {
+              "category": "valid_glyphnames",
+              "location": "post",
+              "message": "The following glyph names are too long: \"kavykawithkavykaaboveinvertedlow\"",
+              "severity": "warning"
+            },
+            {
+              "category": "base_has_width",
+              "location": "cmap",
+              "message": "U+2060 WORD JOINER has non-zero advance width: 600",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "Lcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "dcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "lcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "alt_caron",
+              "location": "glyf",
+              "message": "tcaron is decomposed and therefore could not be checked. Please check manually.",
+              "severity": "warning"
+            },
+            {
+              "category": "contour_count",
+              "location": "outlines",
+              "message": "This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are\n     inferred from the typical amounts of contours observed in a\n     large collection of reference font families. The divergences\n     listed below may simply indicate a significantly different\n     design on some of your glyphs. On the other hand, some of these\n     may flag actual bugs in the font such as glyphs mapped to an\n     incorrect codepoint. Please consider reviewing the design and\n     codepoint assignment of these to make sure they are correct.\n\n\n    The following glyphs do not have the recommended number of contours:\n* uni202D (U+202D): found 1, expected one of: [0, 2, 8]\n* uni202E (U+202E): found 1, expected one of: [0, 2, 8]\n* uni206A (U+206A): found 1, expected one of: [0]\n* uni206B (U+206B): found 2, expected one of: [0]\n* uni206C (U+206C): found 1, expected one of: [0]\n* uni206D (U+206D): found 1, expected one of: [0]\n* uni206E (U+206E): found 2, expected one of: [0]\n* uni206F (U+206F): found 1, expected one of: [0]\n* uniA74C (U+A74C): found 4, expected one of: [3]\n* uniA750 (U+A750): found 2, expected one of: [1, 3]\n* uniA790 (U+A790): found 1, expected one of: [2, 4]\n* uniA7A0 (U+A7A0): found 1, expected one of: [2, 3]\n* uniA7A2 (U+A7A2): found 1, expected one of: [2, 4]\n* uniA7A4 (U+A7A4): found 3, expected one of: [2, 4]\n* uniA743 (U+A743): found 1, expected one of: [2, 3, 4]\n* uniA745 (U+A745): found 1, expected one of: [2, 3, 5]\n* uniA778 (U+A778): found 2, expected one of: [1, 3]\n* uniA7A3 (U+A7A3): found 1, expected one of: [2, 4]\n* uni052B (U+052B): found 2, expected one of: [3, 4, 5]\n* uni212D (U+212D): found 1, expected one of: [2]\n* Fstroke (U+A798): found 1, expected one of: [2, 3]\n* hpalatalhook (U+A795): found 1, expected one of: [2]\n* fstroke (U+A799): found 1, expected one of: [2, 3]\n* uni2E3B (U+2E3B): found 3, expected one of: [1]\n* uni2E3A (U+2E3A): found 2, expected one of: [1]\n* uni20BB (U+20BB): found 3, expected one of: [1, 2]\n* uniA712 (U+A712): found 1, expected one of: [2]\n* uniA713 (U+A713): found 1, expected one of: [2]\n* uniA714 (U+A714): found 1, expected one of: [2]\n* uniA715 (U+A715): found 1, expected one of: [2]\n* uniA716 (U+A716): found 1, expected one of: [2]\n* uni034F (U+034F): found 24, expected one of: [0]\n* uni1DCB (U+1DCB): found 2, expected one of: [1]\n* uni1ABA (U+1ABA): found 1, expected one of: [2]\n* Cpalatalhook (U+A7C4): found 1, expected one of: [2]\n* uniA7C5 (U+A7C5): found 1, expected one of: [2]\n* uni1FB2.sc (unencoded): found 3, expected one of: [2, 4]\n* uni1FB4.sc (unencoded): found 3, expected one of: [2, 4]\n* uni1F80.sc (unencoded): found 3, expected one of: [2, 4]\n* uni1F81.sc (unencoded): found 3, expected one of: [2, 4]\n* uni1F82.sc (unencoded): found 3, expected one of: [2, 5]\n* uni1F83.sc (unencoded): found 3, expected one of: [2, 5]\n* uni1F84.sc (unencoded): found 3, expected one of: [2, 5]\n* uni1F85.sc (unencoded): found 3, expected one of: [2, 5]\n* uni1F86.sc (unencoded): found 3, expected one of: [2, 5]\n* uni1F87.sc (unencoded): found 3, expected one of: [2, 5]\n* uni1FB7.sc (unencoded): found 3, expected one of: [2, 4]\n* uni1FC2.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1FC4.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1F90.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1F91.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1F92.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1F93.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1F94.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1F95.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1F96.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1F97.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1FC7.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1FD2.sc (unencoded): found 3, expected one of: [1, 4]\n* uni1FD3.sc (unencoded): found 3, expected one of: [1, 4]\n* uni1FD7.sc (unencoded): found 3, expected one of: [1, 4]\n* uni1FE2.sc (unencoded): found 3, expected one of: [1, 4, 7]\n* uni1FE3.sc (unencoded): found 3, expected one of: [1, 4, 7]\n* uni1FE7.sc (unencoded): found 3, expected one of: [1, 4, 7]\n* uni1FF2.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1FF4.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1FA0.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1FA1.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1FA2.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1FA3.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1FA4.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1FA5.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1FA6.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1FA7.sc (unencoded): found 2, expected one of: [1, 4]\n* uni1FF7.sc (unencoded): found 2, expected one of: [1, 3]\n* uni1D60 (U+1D60): found 3, expected one of: [1, 2]\n* uni1DF0E (U+1DF0E): found 2, expected one of: [1]\n* uni1DF00 (U+1DF00): found 1, expected one of: [3, 4, 5]\n* uni1DF0A (U+1DF0A): found 2, expected one of: [3]\n* uni1DF12 (U+1DF12): found 2, expected one of: [4, 6]\n* uni1DF14 (U+1DF14): found 1, expected one of: [2, 3]\n* uni1DF15 (U+1DF15): found 1, expected one of: [2, 3]\n* uni1DF16 (U+1DF16): found 1, expected one of: [2, 3]\n* uni1DF18 (U+1DF18): found 1, expected one of: [2, 3, 4]\n* u1DF19 (U+1DF19): found 2, expected one of: [4, 5]\n* uni1DF1A (U+1DF1A): found 2, expected one of: [4]\n* uni1DF1B (U+1DF1B): found 2, expected one of: [3]\n* u1DF1E (U+1DF1E): found 2, expected one of: [1]",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/STAT/axis_order",
+              "location": "STAT",
+              "message": "All of the fonts lack a STAT table.",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/meta/script_lang_tags",
+              "location": "meta",
+              "message": "This font file does not have a 'meta' table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
             "error_count": 1,
             "fatal_count": 0,
-            "info_count": 8,
+            "info_count": 9,
             "passed": false,
-            "total": 12,
-            "warning_count": 3
+            "total": 21,
+            "warning_count": 11
           },
           "version": "Version 2.015; ttfautohint (v1.8.4.7-5d5b)",
           "weight_class": 400,

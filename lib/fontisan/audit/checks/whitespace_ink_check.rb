@@ -21,7 +21,7 @@ module Fontisan
               !BUT_NOT.include?(cp)
           end.filter_map do |cp|
             gid = mappings[cp]
-            next unless has_ink?(font, gid)
+            next unless FontFacts.glyph_has_ink?(font, gid)
 
             [cp, gid, GlyphNames.name(font, gid)]
           end
@@ -33,16 +33,6 @@ module Fontisan
                           "replaced by an empty glyph:\n\n#{bullets}",
                  location: "cmap")]
         end
-
-        def self.has_ink?(font, gid)
-          outline = GlyphAccessor.new(font).outline_for_id(gid)
-          return false unless outline
-
-          outline.contours.any? { |contour| contour.size >= 2 }
-        rescue StandardError
-          false
-        end
-        private_class_method :has_ink?
 
         def self.code
           :whitespace_ink
