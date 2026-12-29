@@ -77,17 +77,11 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "GDEF: invalid table offset",
-      "ots": {
-        "detail": "member 0: ERROR: GDEF: invalid table offset | Failed to sanitize file!",
-        "verdict": "fail"
+      "error": {
+        "class": "Fontisan::SubsettingError",
+        "message": "GSUB: table data is missing or empty"
       },
-      "outcome": "ok",
-      "output": {
-        "format": "ttf",
-        "sha256": "618960aa4202a5bf2a2f5feffb185b09b22422f0db0865471367f4ea08dac569",
-        "size": 1144
-      },
+      "outcome": "error",
       "params": {
         "op": "subset",
         "text": "Hamburgefonstiv 0123"
@@ -95,17 +89,11 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "GDEF: invalid table offset",
-      "ots": {
-        "detail": "member 0: ERROR: GDEF: invalid table offset | Failed to sanitize file!",
-        "verdict": "fail"
+      "error": {
+        "class": "Fontisan::SubsettingError",
+        "message": "GSUB: table data is missing or empty"
       },
-      "outcome": "ok",
-      "output": {
-        "format": "ttf",
-        "sha256": "c57a194045d20e961ca20480d1ea78fcbd9db878a56412f1b2734f2fd0a8f8ab",
-        "size": 1260
-      },
+      "outcome": "error",
       "params": {
         "op": "subset",
         "unicodes": [

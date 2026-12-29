@@ -68,17 +68,11 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "known_reference_bug": "name: zero-length table",
-      "ots": {
-        "detail": "member 0: ERROR: name: zero-length table | Failed to sanitize file!",
-        "verdict": "fail"
+      "error": {
+        "class": "Fontisan::SubsettingError",
+        "message": "name: table too short (N bytes)"
       },
-      "outcome": "ok",
-      "output": {
-        "format": "ttf",
-        "sha256": "8208f83ce42c54de1315ceeb755a80fd74b7cb49e27778eb656e9e07cd39ab8c",
-        "size": 536
-      },
+      "outcome": "error",
       "params": {
         "op": "subset",
         "text": "Hamburgefonstiv 0123"
@@ -86,17 +80,11 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "known_reference_bug": "name: zero-length table",
-      "ots": {
-        "detail": "member 0: ERROR: name: zero-length table | Failed to sanitize file!",
-        "verdict": "fail"
+      "error": {
+        "class": "Fontisan::SubsettingError",
+        "message": "name: table too short (N bytes)"
       },
-      "outcome": "ok",
-      "output": {
-        "format": "ttf",
-        "sha256": "8ce517062b949f726031bdbef5f431f6606bbdfcb68bee5a15306233033b3541",
-        "size": 652
-      },
+      "outcome": "error",
       "params": {
         "op": "subset",
         "unicodes": [

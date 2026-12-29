@@ -18,13 +18,19 @@ module Fontisan
         # @return [String] subset CFF2 table bytes
         def self.call(context:, tag:, table:)
           raw = raw_bytes_from_font(context.font) || raw_bytes_from_table(table)
-          return raw unless raw && !raw.empty?
+          if raw.nil? || raw.empty?
+            raise Fontisan::SubsettingError, "CFF2: table data is missing or empty"
+          end
 
           order = Variation::Subsetting::GlyphOrder.from_mapping(context.mapping)
           Variation::Subsetting::Cff2Table.new(raw).subset(
             glyph_order: order,
             axis_selection: context.state&.axis_selection,
           )
+        rescue Fontisan::SubsettingError
+          raise
+        rescue StandardError => e
+          raise Fontisan::SubsettingError, "CFF2: #{e.message}"
         end
 
         def self.raw_bytes_from_font(font)

@@ -21,9 +21,9 @@ RSpec.describe Fontisan::Subset::TableStrategy do
     end
 
     it "falls back to PassThrough for unknown tags" do
-      expect(described_class.for("kern"))
-        .to eq(described_class::PassThrough)
       expect(described_class.for("DSIG"))
+        .to eq(described_class::PassThrough)
+      expect(described_class.for("ZZZZ"))
         .to eq(described_class::PassThrough)
     end
   end

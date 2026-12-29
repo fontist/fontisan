@@ -25,18 +25,18 @@ module Fontisan
       # All known font table tags
       #
       # Comprehensive list of all standard TrueType/OpenType tables
-      KNOWN_TABLES = %w[
+      KNOWN_TABLES = (%w[
         cmap head hhea hmtx maxp name OS/2 post
         loca glyf cvt fpgm prep gasp
         GSUB GPOS GDEF BASE JSTF
-        CFF CFF2 VORG
+        CFF CFF2 VORG MATH
         EBDT EBLC EBSC
-        CBDT CBLC sbix
+        CBDT CBLC sbix COLR CPAL
         kern vhea vmtx
         LTSH PCLT VDMX hdmx
         fvar gvar avar cvar HVAR VVAR MVAR STAT
         DSIG
-      ].freeze
+      ] + ["SVG ", "CFF "]).freeze
 
       class << self
         # Get table list for a named profile

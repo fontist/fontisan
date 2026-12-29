@@ -1,0 +1,18 @@
+= Subset Table Fixtures
+
+Small synthetic fixtures for subsetting strategies that have dedicated
+glyph-indexed tables:
+
+* `kern-test.ttf` - `TestTTF.ttf` (fonttools, MIT) plus a format 0 `kern`
+  table.
+* `jstf-test.ttf` - `TestTTF.ttf` plus a `JSTF` table with an extender
+  glyph list and one embedded GPOS lookup.
+* `math-test.ttf` - `TestTTF.ttf` plus a `MATH` table with MathConstants,
+  MathGlyphInfo and MathVariants (variants and a glyph assembly).
+* `color-test.ttf` - `TestTTF.ttf` plus COLR v0, CPAL and an SVG table.
+* `sbix-test.ttf` - `TestTTF.ttf` plus an sbix strike with a PNG record and
+  a `dupe` record.
+* `noto-sans-jp-small.otf` - a small CID-keyed CFF OTF derived from Noto
+  Sans JP (SIL OFL 1.1) with `BASE`, `VORG`, `vhea` and `vmtx` tables.
+* `cff2-small.otf` - a small CFF2 variable OTF derived from Source Sans 3
+  (SIL OFL 1.1) with local subroutines.

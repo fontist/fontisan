@@ -31,13 +31,6 @@ Reason: unclassified.
 
 - OTS exception: `fonttools-test-t1-pfb/format:otf`
 
-## GDEF: invalid table offset (2)
-
-Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
-
-- OTS exception: `quirk-empty-optional-tables/subset:text-latin`
-- OTS exception: `quirk-empty-optional-tables/subset:unicodes-sample`
-
 ## GDEF: zero-length table (2)
 
 Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
@@ -259,13 +252,11 @@ Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes 
 - OTS exception: `quirk-head-version-2/subset:text-latin`
 - OTS exception: `quirk-head-version-2/subset:unicodes-sample`
 
-## name: zero-length table (3)
+## name: zero-length table (1)
 
 Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes the quirk through and OTS rejects it.
 
 - OTS exception: `quirk-empty-name-table/format:woff`
-- OTS exception: `quirk-empty-name-table/subset:text-latin`
-- OTS exception: `quirk-empty-name-table/subset:unicodes-sample`
 
 ## overlapping tables (1)
 
@@ -321,4 +312,14 @@ Ruby raises on these inputs today; the golden keeps class and masked message.
 - Reference error: `source-sans-3-vf-upright-cff2/instance:4`
 - Reference error: `source-sans-3-vf-upright-cff2/instance:5`
 - Reference error: `source-sans-3-vf-upright-cff2/instance:6`
+
+## Fontisan::SubsettingError: GSUB: table data is missing or empty (2)
+
+- Reference error: `quirk-empty-optional-tables/subset:text-latin`
+- Reference error: `quirk-empty-optional-tables/subset:unicodes-sample`
+
+## Fontisan::SubsettingError: name: table too short (N bytes) (2)
+
+- Reference error: `quirk-empty-name-table/subset:text-latin`
+- Reference error: `quirk-empty-name-table/subset:unicodes-sample`
 

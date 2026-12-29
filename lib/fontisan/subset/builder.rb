@@ -93,7 +93,9 @@ module Fontisan
       def build
         Fontisan::Engine.record_ruby(:subset)
         tables = build_tables
-        assemble_font(tables)
+        bytes = assemble_font(tables)
+        Validator.new(bytes, mapping: mapping, options: options).validate!
+        bytes
       end
 
       # Build the subset table map without assembling the font binary.
@@ -190,17 +192,37 @@ module Fontisan
         base_gids = glyph_ids.dup
         base_gids.unshift(0) if options.include_notdef && !base_gids.include?(0)
 
-        if Layout.enabled?(options)
-          # GSUB closure runs on the requested glyphs before glyf component
-          # expansion, matching the Rust engine's layout path.
-          glyphs = { 0 => true }
-          glyph_ids.each { |g| glyphs[g] = true }
-          gsub = font.table_data["GSUB"]
-          Layout.gsub_closure(gsub, glyphs) if gsub
-          @closure = accessor.closure_for(glyphs.keys.sort)
-        else
-          # Calculate closure using GlyphAccessor
-          @closure = accessor.closure_for(base_gids)
+        glyphs = if Layout.enabled?(options)
+                   # GSUB closure runs on the requested glyphs before glyf
+                   # component expansion, matching the Rust engine's path.
+                   set = { 0 => true }
+                   glyph_ids.each { |g| set[g] = true }
+                   gsub = font.table_data["GSUB"]
+                   Layout.gsub_closure(gsub, set) if gsub
+                   set
+                 else
+                   base_gids.to_h { |g| [g, true] }
+                 end
+        apply_table_closures(glyphs)
+        @closure = accessor.closure_for(glyphs.keys.sort)
+      end
+
+      # Glyph-indexed tables can reference other glyphs (COLR layers, MATH
+      # variants/assemblies, sbix dupe records). Only tables that will be
+      # written by the active profile participate, so profiles that omit
+      # those tables do not pull in extra glyphs.
+      def apply_table_closures(glyphs)
+        tables = profile_tables
+        num_glyphs = font.table("maxp").num_glyphs
+
+        if tables.include?("COLR") && (raw = font.table_data["COLR"])
+          TableStrategy::Colr.closure_glyphs(raw, glyphs, num_glyphs)
+        end
+        if tables.include?("MATH") && (raw = font.table_data["MATH"])
+          TableStrategy::MathTable.closure_glyphs(raw, glyphs, num_glyphs)
+        end
+        if tables.include?("sbix") && (raw = font.table_data["sbix"])
+          TableStrategy::Sbix.closure_glyphs(raw, glyphs, num_glyphs)
         end
       end
 
@@ -229,11 +251,6 @@ module Fontisan
       # @return [Hash<String, String>] Hash of table tag => binary data
       # @raise [Fontisan::SubsettingError] If table subsetting fails
       def subset_tables
-        profile_tables = if Layout.enabled?(options)
-                           Layout.web_profile_tables
-                         else
-                           Profile.for_name(options.profile)
-                         end
         subset = {}
 
         # Create table subsetter
@@ -243,22 +260,22 @@ module Fontisan
         end
 
         profile_tables.each do |tag|
-          # GDEF has no Ruby parser class; the layout strategy works from the
-          # raw table bytes when layout-aware subsetting is enabled.
-          table = if tag == "GDEF" && Layout.enabled?(options)
-                    font.table_data[tag]
-                  else
-                    font.table(tag)
-                  end
-          table ||= font.table_data(tag)
-          next unless table
-
           begin
-            subset[tag] = subsetter.subset_table(tag, table)
+            table = resolve_table(tag)
+            next unless table
+
+            bytes = subsetter.subset_table(tag, table)
+          rescue Fontisan::SubsettingError
+            raise
           rescue StandardError => e
             raise Fontisan::SubsettingError,
                   "Failed to subset table '#{tag}': #{e.message}"
           end
+          # Strategies return nil when the table has no content left in the
+          # subset (e.g. every kern pair or COLR base glyph was dropped).
+          next if bytes.nil?
+
+          subset[tag] = bytes
         end
 
         subset
@@ -287,6 +304,27 @@ module Fontisan
         end
 
         selection
+      end
+
+      # The profile's table list, memoized so closure calculation and table
+      # subsetting agree on which tables are active.
+      def profile_tables
+        @profile_tables ||= if Layout.enabled?(options)
+                              Layout.web_profile_tables
+                            else
+                              Profile.for_name(options.profile)
+                            end
+      end
+
+      # Resolve a profile tag to the value handed to its strategy. Parsed
+      # tables are used when a parser exists; raw bytes cover tables that
+      # only have a binary strategy (vhea, kern, BASE, JSTF, VORG, MATH...).
+      def resolve_table(tag)
+        if tag == "GDEF" && Layout.enabled?(options)
+          font.table_data[tag]
+        else
+          font.table(tag) || font.table_data[tag]
+        end
       end
 
       # Assemble final font

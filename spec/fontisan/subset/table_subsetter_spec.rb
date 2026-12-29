@@ -178,12 +178,16 @@ RSpec.describe Fontisan::Subset::TableSubsetter do
     end
 
     context "without drop_names option" do
-      it "passes through original post table" do
+      it "rebuilds version 2 names for the subset glyph order" do
         post = font.table("post")
         original_data = font.table_data["post"]
 
         result = subsetter.subset_post(post)
-        expect(result).to eq(original_data)
+        parsed = Fontisan::Tables::Post.read(result)
+        expect(parsed.version).to eq(2.0)
+        expect(parsed.glyph_names.size).to eq(mapping.size)
+        original_names = Fontisan::Tables::Post.read(original_data).glyph_names
+        expect(parsed.glyph_names).to eq(mapping.old_ids.map { |gid| original_names[gid] })
       end
     end
   end

@@ -292,11 +292,11 @@ module Fontisan
       font.table("glyf") != nil
     end
 
-    # Check if font uses CFF outlines (CFF table)
+    # Check if font uses CFF outlines (CFF or CFF2 table)
     #
-    # @return [Boolean] True if font has CFF table
+    # @return [Boolean] True if font has a CFF or CFF2 table
     def cff?
-      font.table("CFF ") != nil
+      !font.table("CFF ").nil? || !font.table("CFF2").nil?
     end
 
     # Check if font uses CFF2 outlines (CFF2 table)
@@ -452,6 +452,14 @@ module Fontisan
     # @param glyph_id [Integer] Glyph ID
     # @return [CFFGlyph, nil] CFF glyph object or nil if empty
     def cff_glyph(glyph_id)
+      cff2 = font.table("CFF2")
+      if cff2
+        charstring = cff2.charstring_for_glyph(glyph_id)
+        return nil unless charstring
+
+        return Tables::Cff::CFFGlyph.new(glyph_id, charstring, nil, nil)
+      end
+
       cff = font.table(Constants::CFF_TAG)
       raise_missing_table!(Constants::CFF_TAG) unless cff
 
