@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 module Fontisan
-  VERSION = "0.4.68"
+  VERSION = "0.4.69"
 end
