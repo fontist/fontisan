@@ -1,0 +1,8 @@
+name: strict
+description: Strict OpenType specification compliance checks independent of reference quirks
+loading_mode: full
+severity_threshold: warning
+requirements:
+  - id: strict_spec
+    type: check
+    check: strict_spec

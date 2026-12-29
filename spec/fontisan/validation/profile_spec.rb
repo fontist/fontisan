@@ -10,7 +10,7 @@ RSpec.describe Fontisan::Validation::Profile do
         "basic", "font_book", "opentype", "web_font", "audit_default",
         "fontspector", "structural", "ots", "layout", "variable", "hinting",
         "spec", "per_table", "indexability", "usability", "production",
-        "spec_compliance", "web", "default"
+        "spec_compliance", "web", "default", "strict"
       )
       names.each do |name|
         profile = Fontisan::Validation::Runner.profile(name)

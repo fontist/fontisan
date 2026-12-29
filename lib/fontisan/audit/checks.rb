@@ -284,6 +284,8 @@ module Fontisan
                "fontisan/audit/checks/googlefonts_name_license_check"
       autoload :GooglefontsMetaScriptLangTagsCheck,
                "fontisan/audit/checks/googlefonts_meta_script_lang_tags_check"
+      autoload :StrictSpecCheck,
+               "fontisan/audit/checks/strict_spec_check"
     end
   end
 end
