@@ -123,6 +123,7 @@ Style/BitwisePredicate:
 Naming/MethodParameterName:
   AllowedNames: ["a", "b", "c", "d", "e", "f", "i", "j", "k", "m", "n",
                  "p", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+                 "x0", "y0", "x1", "y1", "x2", "y2",
                  "cp", "gid", "dx", "dy", "fd", "io", "id"]
 
 # Allow spec-format identifiers that match OpenType spec terminology:
