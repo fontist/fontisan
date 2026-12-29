@@ -144,6 +144,28 @@ module Fontisan
           Checks::OpentypeCaretSlopeCheck
         when :"opentype/xavgcharwidth"
           Checks::OpentypeXavgcharwidthCheck
+        when :"opentype/fvar/axis_ranges_correct"
+          Checks::OpentypeFvarAxisRangesCorrectCheck
+        when :"opentype/fvar/regular_coords_correct"
+          Checks::OpentypeFvarRegularCoordsCorrectCheck
+        when :"opentype/font_version"
+          Checks::OpentypeFontVersionCheck
+        when :"opentype/varfont/foundry_defined_tag_name"
+          Checks::OpentypeVarfontFoundryDefinedTagNameCheck
+        when :"opentype/varfont/distinct_instance_records"
+          Checks::OpentypeVarfontDistinctInstanceRecordsCheck
+        when :"opentype/varfont/valid_nameids"
+          Checks::OpentypeVarfontValidNameidsCheck
+        when :"opentype/varfont/valid_default_instance_nameids"
+          Checks::OpentypeVarfontValidDefaultInstanceNameidsCheck
+        when :"opentype/varfont/STAT_axis_record_for_each_axis"
+          Checks::OpentypeVarfontStatAxisRecordForEachAxisCheck
+        when :"opentype/family_naming_recommendations"
+          Checks::OpentypeFamilyNamingRecommendationsCheck
+        when :"opentype/glyf_unused_data"
+          Checks::OpentypeGlyfUnusedDataCheck
+        when :"opentype/vendor_id"
+          Checks::OpentypeVendorIdCheck
         end
       end
     end

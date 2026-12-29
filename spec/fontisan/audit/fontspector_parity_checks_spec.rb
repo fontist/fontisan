@@ -1451,10 +1451,238 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  # Wave 13: opentype fvar/varfont/font-version/name-length checks.
+  describe "fontspector parity wave 13" do
+    def font_with(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+
+        def table_data(tag = nil)
+          tag.nil? ? tables : tables[tag]
+        end
+      end.new(tables)
+    end
+
+    def fake_name(mapping)
+      recs = mapping.map do |id, value|
+        Struct.new(:platform_id, :encoding_id, :language_id, :name_id, :string)
+          .new(3, 1, 1033, id, value)
+      end
+      name = Struct.new(:name_records) do
+        def decode_all_strings; end
+
+        def english_name(name_id)
+          rec = name_records.find { |r| r.name_id == name_id }
+          rec&.string
+        end
+      end
+      name.new(recs)
+    end
+
+    def axis(tag, min, default, max, name_id = 256)
+      Struct.new(:axis_tag, :min_value, :default_value, :max_value, :axis_name_id)
+        .new(tag, min, default, max, name_id)
+    end
+
+    def fvar_table(axes, instances = [])
+      Struct.new(:axes, :instances).new(axes, instances)
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeFvarAxisRangesCorrectCheck do
+      it ".code returns :'opentype/fvar/axis_ranges_correct'" do
+        expect(described_class.code).to eq(:"opentype/fvar/axis_ranges_correct")
+      end
+
+      it "flags instance coordinates and bad axis ranges" do
+        instances = [{ name_id: 2, coordinates: [100.0, 0.0] }]
+        fvar = fvar_table([axis("wdth", 100.0, 100.0, 100.0),
+                           axis("wght", 400.0, 400.0, 400.0)], instances)
+        font = font_with("fvar" => fvar, "name" => fake_name({ 2 => "Regular" }))
+        issues = described_class.call(font)
+        expect(issues.first.message).to include("wght coordinate of 0, expected between 1 and 1000")
+        ital = [{ name_id: 2, coordinates: [100.0, 400.0, 2.0] }]
+        bad = fvar_table([axis("wdth", 100.0, 100.0, 100.0),
+                          axis("wght", 400.0, 400.0, 400.0),
+                          axis("ital", 0.0, 0.0, 2.0)], ital)
+        issues = described_class.call(font_with("fvar" => bad,
+                                                "name" => fake_name({ 2 => "Regular" })))
+        expect(issues.map(&:message).join).to include("range of values for the \"ital\" axis")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeFvarRegularCoordsCorrectCheck do
+      it ".code returns :'opentype/fvar/regular_coords_correct'" do
+        expect(described_class.code).to eq(:"opentype/fvar/regular_coords_correct")
+      end
+
+      it "flags wrong Regular coordinates and missing Regular" do
+        instances = [{ name_id: 2, coordinates: [500.0, 20.0] }]
+        fvar = fvar_table([axis("wght", 400.0, 400.0, 400.0),
+                           axis("opsz", 0.0, 0.0, 0.0)], instances)
+        font = font_with("fvar" => fvar, "name" => fake_name({ 2 => "Regular" }))
+        issues = described_class.call(font)
+        expect(issues.map(&:message).join).to include("wght coordinate of 500, expected 400")
+        expect(issues.map(&:message).join).to include("opsz coordinate of 20")
+        none = fvar_table([axis("wght", 400.0, 400.0, 400.0)],
+                          [{ name_id: 3, coordinates: [500.0] }])
+        issues = described_class.call(font_with("fvar" => none,
+                                                "name" => fake_name({ 3 => "Medium" })))
+        expect(issues.first.message).to include("\"Regular\" instance not present.")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeFontVersionCheck do
+      it ".code returns :'opentype/font_version'" do
+        expect(described_class.code).to eq(:"opentype/font_version")
+      end
+
+      it "matches head fontRevision against name ID 5" do
+        head = Struct.new(:font_revision).new(1.0)
+        name = fake_name({ 5 => "Version 1.000" })
+        expect(described_class.call(font_with("head" => head, "name" => name))).to eq([])
+        name = fake_name({ 5 => "Version 2.000" })
+        issues = described_class.call(font_with("head" => head, "name" => name))
+        expect(issues.first.severity).to eq("error")
+        expect(issues.first.message).to include("head table: 1, name table: 2")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeVarfontFoundryDefinedTagNameCheck do
+      it ".code returns :'opentype/varfont/foundry_defined_tag_name'" do
+        expect(described_class.code)
+          .to eq(:"opentype/varfont/foundry_defined_tag_name")
+      end
+
+      it "flags lowercase and invalid unregistered axis tags" do
+        lower = fvar_table([axis("abcd", 0.0, 0.0, 1.0)])
+        issues = described_class.call(font_with("fvar" => lower))
+        expect(issues.map(&:message).join).to include("must begin with an uppercase letter")
+        mixed = fvar_table([axis("Abcd", 0.0, 0.0, 1.0)])
+        issues = described_class.call(font_with("fvar" => mixed))
+        expect(issues.map(&:message).join).to include("only uppercase letters or digits")
+        expect(described_class.call(font_with("fvar" => fvar_table([axis("ABCD", 0.0, 0.0, 1.0)])))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeVarfontDistinctInstanceRecordsCheck do
+      it ".code returns :'opentype/varfont/distinct_instance_records'" do
+        expect(described_class.code)
+          .to eq(:"opentype/varfont/distinct_instance_records")
+      end
+
+      it "warns on duplicated instance records" do
+        instances = [{ name_id: 2, coordinates: [400.0], postscript_name_id: 6 },
+                     { name_id: 2, coordinates: [400.0], postscript_name_id: 6 }]
+        fvar = fvar_table([axis("wght", 100.0, 400.0, 900.0)], instances)
+        font = font_with("fvar" => fvar, "name" => fake_name({ 2 => "Regular" }))
+        issues = described_class.call(font)
+        expect(issues.first.message).to eq("Instance Regular with coordinates [400.0] is duplicated")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeVarfontValidNameidsCheck do
+      it ".code returns :'opentype/varfont/valid_nameids'" do
+        expect(described_class.code).to eq(:"opentype/varfont/valid_nameids")
+      end
+
+      it "flags out-of-range and missing name IDs" do
+        fvar = fvar_table([axis("wght", 100.0, 400.0, 900.0, 10)])
+        font = font_with("fvar" => fvar, "name" => fake_name({ 2 => "Regular" }))
+        issues = described_class.call(font)
+        expect(issues.map(&:message).join).to include("Axis name ID 10 is missing in the name table")
+        expect(issues.map(&:message).join).to include("Axis name ID 10 () is out of range")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeVarfontValidDefaultInstanceNameidsCheck do
+      it ".code returns :'opentype/varfont/valid_default_instance_nameids'" do
+        expect(described_class.code)
+          .to eq(:"opentype/varfont/valid_default_instance_nameids")
+      end
+
+      it "flags a default instance with a non-default subfamily name" do
+        instances = [{ name_id: 300, coordinates: [400.0] }]
+        fvar = fvar_table([axis("wght", 100.0, 400.0, 900.0)], instances)
+        name = fake_name({ 2 => "Regular", 6 => "Foo-Regular", 300 => "ExtraLight" })
+        issues = described_class.call(font_with("fvar" => fvar, "name" => name))
+        expect(issues.first.message).to include("ExtraLight instance has the same coordinates")
+        no_default = fvar_table([axis("wght", 100.0, 400.0, 900.0)],
+                                [{ name_id: 2, coordinates: [500.0] }])
+        issues = described_class.call(font_with("fvar" => no_default,
+                                                "name" => fake_name({ 2 => "Regular" })))
+        expect(issues.first.message).to eq("The font does not have a default instance.")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeVarfontStatAxisRecordForEachAxisCheck do
+      it ".code returns :'opentype/varfont/STAT_axis_record_for_each_axis'" do
+        expect(described_class.code)
+          .to eq(:"opentype/varfont/STAT_axis_record_for_each_axis")
+      end
+
+      it "fails when STAT misses an fvar axis" do
+        stat = [1, 0, 8, 1].pack("nnnn") + [18].pack("N") + [0, 0].pack("nN") +
+               ["wght"].pack("a4") + [256, 0].pack("nn")
+        fvar = fvar_table([axis("wght", 100.0, 400.0, 900.0)])
+        expect(described_class.call(font_with("fvar" => fvar,
+                                              "STAT" => stat))).to eq([])
+        fvar2 = fvar_table([axis("wdth", 100.0, 100.0, 100.0)])
+        issues = described_class.call(font_with("fvar" => fvar2, "STAT" => stat))
+        expect(issues.first.message).to include("* wdth")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeFamilyNamingRecommendationsCheck do
+      it ".code returns :'opentype/family_naming_recommendations'" do
+        expect(described_class.code)
+          .to eq(:"opentype/family_naming_recommendations")
+      end
+
+      it "flags too-long name records" do
+        name = fake_name({ 6 => "A" * 64 })
+        issues = described_class.call(font_with("name" => name))
+        expect(issues.first.severity).to eq("info")
+        expect(issues.first.message).to include("POSTSCRIPT_NAME")
+        expect(issues.first.message).to include("(64 > 63)")
+        expect(described_class.call(font_with("name" => fake_name({ 6 => "Short" })))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeGlyfUnusedDataCheck do
+      it ".code returns :'opentype/glyf_unused_data'" do
+        expect(described_class.code).to eq(:"opentype/glyf_unused_data")
+      end
+
+      it "compares the glyf length with the last loca offset" do
+        loca = [0, 4, 8].pack("n3")
+        head = Struct.new(:index_to_loc_format).new(0)
+        good = font_with("glyf" => "x" * 16, "loca" => loca, "head" => head)
+        expect(described_class.call(good)).to eq([])
+        unused = font_with("glyf" => "x" * 20, "loca" => loca, "head" => head)
+        expect(described_class.call(unused).first.message).to include("Unused data")
+        missing = font_with("glyf" => "x" * 4, "loca" => loca, "head" => head)
+        expect(described_class.call(missing).first.message).to include("Missing data")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeVendorIdCheck do
+      it ".code returns :'opentype/vendor_id' and skips without config" do
+        expect(described_class.code).to eq(:"opentype/vendor_id")
+        expect(described_class.call(font_with({}))).to eq([])
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..12 parity checks" do
+    it ".for(:fontspector) returns the wave-1..13 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(61)
+      expect(checks.size).to eq(72)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)

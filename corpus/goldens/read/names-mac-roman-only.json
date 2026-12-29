@@ -153,14 +153,19 @@
               "location": "OS/2.fsSelection",
               "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
               "severity": "warning"
+            },
+            {
+              "category": "opentype/font_version",
+              "message": "Check opentype/font_version failed to execute: RuntimeError: No name ID 5",
+              "severity": "fatal"
             }
           ],
           "validation_summary": {
             "error_count": 11,
-            "fatal_count": 0,
+            "fatal_count": 1,
             "info_count": 1,
             "passed": false,
-            "total": 17,
+            "total": 18,
             "warning_count": 5
           },
           "weight_class": 400,

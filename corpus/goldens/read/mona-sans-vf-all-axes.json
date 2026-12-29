@@ -866,15 +866,27 @@
               "location": "OS/2.xAvgCharWidth",
               "message": "OS/2 xAvgCharWidth is 554 but it should be 553 which corresponds to the average of the widths of all glyphs in the font. These are similar values, which may be a symptom of the slightly different calculation of the xAvgCharWidth value in font editors. There's further discussion on this at https://github.com/fonttools/fontbakery/issues/1622",
               "severity": "info"
+            },
+            {
+              "category": "opentype/fvar/regular_coords_correct",
+              "location": "fvar.instances",
+              "message": "Regular instance has opsz coordinate of 20, expected between 10 and 16",
+              "severity": "warning"
+            },
+            {
+              "category": "opentype/varfont/valid_default_instance_nameids",
+              "location": "fvar.instances",
+              "message": "The font does not have a default instance.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 108,
+            "error_count": 109,
             "fatal_count": 0,
             "info_count": 5,
             "passed": false,
-            "total": 115,
-            "warning_count": 2
+            "total": 117,
+            "warning_count": 3
           },
           "version": "Version 2.027;Glyphs 3.4.1 (3436)",
           "weight_class": 400,

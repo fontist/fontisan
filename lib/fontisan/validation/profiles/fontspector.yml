@@ -185,3 +185,36 @@ requirements:
   - id: opentype/xavgcharwidth
     type: check
     check: opentype/xavgcharwidth
+  - id: opentype/fvar/axis_ranges_correct
+    type: check
+    check: opentype/fvar/axis_ranges_correct
+  - id: opentype/fvar/regular_coords_correct
+    type: check
+    check: opentype/fvar/regular_coords_correct
+  - id: opentype/font_version
+    type: check
+    check: opentype/font_version
+  - id: opentype/varfont/foundry_defined_tag_name
+    type: check
+    check: opentype/varfont/foundry_defined_tag_name
+  - id: opentype/varfont/distinct_instance_records
+    type: check
+    check: opentype/varfont/distinct_instance_records
+  - id: opentype/varfont/valid_nameids
+    type: check
+    check: opentype/varfont/valid_nameids
+  - id: opentype/varfont/valid_default_instance_nameids
+    type: check
+    check: opentype/varfont/valid_default_instance_nameids
+  - id: opentype/varfont/STAT_axis_record_for_each_axis
+    type: check
+    check: opentype/varfont/STAT_axis_record_for_each_axis
+  - id: opentype/family_naming_recommendations
+    type: check
+    check: opentype/family_naming_recommendations
+  - id: opentype/glyf_unused_data
+    type: check
+    check: opentype/glyf_unused_data
+  - id: opentype/vendor_id
+    type: check
+    check: opentype/vendor_id
