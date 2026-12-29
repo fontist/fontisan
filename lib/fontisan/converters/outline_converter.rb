@@ -51,6 +51,12 @@ module Fontisan
       include GlyfTableBuilder
       include OutlineOptimizer
 
+      # Policy when an outline conversion cannot represent source hints.
+      option :hint_loss, type: :string, default: "warn",
+                         values: %w[error warn ignore],
+                         cli: "--hint-loss=POLICY",
+                         desc: "Hint loss policy for outline conversion: error, warn, or ignore"
+
       # Supported outline formats
       SUPPORTED_FORMATS = %i[ttf otf cff2].freeze
 
@@ -89,6 +95,10 @@ module Fontisan
         @preserve_variations = resolve_preserve_variations(options)
         @generate_instance = options.fetch(:generate_instance, false)
         @instance_coordinates = options.fetch(:instance_coordinates, {})
+        @hint_loss = options.fetch(
+          :hint_loss,
+          conv_options&.generating&.fetch(:hint_loss, nil) || "warn",
+        ).to_s
 
         target_format = options[:target_format] || conv_options&.to ||
           detect_target_format(font)
@@ -103,6 +113,8 @@ module Fontisan
         if @generate_instance && variable_font?(font)
           return generate_static_instance(font, source_format, target_format)
         end
+
+        apply_hint_loss_policy(font, source_format, target_format)
 
         case [source_format, target_format]
         when %i[ttf otf]
@@ -604,6 +616,151 @@ module Fontisan
           end
         end
       end
+
+      # Enforce the explicit hint-loss policy for cross-outline conversion.
+      #
+      # TrueType bytecode (fpgm/prep/glyph instructions + CVT) and CFF
+      # hintmask/cntrmask + Private DICT hint parameters cannot be represented
+      # in the other outline format; conversion may approximate them at best.
+      #
+      # @param font [SfntSource]
+      # @param source_format [Symbol]
+      # @param target_format [Symbol]
+      # @raise [Fontisan::HintLossError] when policy is "error" and hints exist
+      def apply_hint_loss_policy(font, source_format, target_format)
+        return if source_format == target_format
+        return unless source_has_hints?(font, source_format)
+        return if @hint_loss == "ignore"
+
+        message =
+          "conversion #{source_format.to_s.upcase} -> " \
+          "#{target_format.to_s.upcase} cannot represent source hinting " \
+          "exactly; hinting information may be lost or approximated"
+        if @hint_loss == "error"
+          raise Fontisan::HintLossError, message
+        end
+
+        Kernel.warn("Warning: #{message}")
+      end
+      private :apply_hint_loss_policy
+
+      def source_has_hints?(font, source_format)
+        case source_format
+        when :ttf then truetype_hints_present?(font)
+        when :otf, :cff2 then cff_hints_present?(font, source_format)
+        else false
+        end
+      rescue StandardError
+        false
+      end
+      private :source_has_hints?
+
+      def truetype_hints_present?(font)
+        return true if %w[fpgm prep cvt\ ].any? do |tag|
+          raw = font.table_data(tag)
+          raw && !raw.empty?
+        end
+
+        maxp = font.table("maxp")
+        glyf = font.table("glyf")
+        loca = font.table("loca")
+        head = font.table("head")
+        return false unless maxp && glyf && loca && head
+
+        loca.parse_with_context(head.index_to_loc_format, maxp.num_glyphs)
+        maxp.num_glyphs.times do |gid|
+          glyph = glyf.glyph_for(gid, loca, head)
+          next unless glyph.is_a?(Fontisan::Tables::SimpleGlyph) ||
+            glyph.is_a?(Fontisan::Tables::CompoundGlyph)
+
+          return true if glyph.instructions && !glyph.instructions.empty?
+        end
+        false
+      end
+      private :truetype_hints_present?
+
+      def cff_hints_present?(font, source_format)
+        tag = source_format == :cff2 ? "CFF2" : "CFF "
+        raw = font.table_data(tag)
+        return false if raw.nil? || raw.empty?
+
+        if source_format == :cff2
+          cff = font.table("CFF2")
+          return false unless cff
+
+          return true if cff_private_hints?(cff.private_dict(0))
+
+          index = cff.charstrings_index(0)
+          return true if index&.to_a&.any? { |cs| type2_hints?(cs) }
+
+          gsubrs = cff.global_subrs
+          return true if gsubrs&.to_a&.any? { |cs| type2_hints?(cs) }
+
+          return false
+        end
+
+        cff = font.table("CFF ")
+        return false unless cff
+
+        return true if cff_private_hints?(cff.private_dict(0))
+
+        index = cff.charstrings_index(0)
+        if index&.to_a&.any? { |cs| type2_hints?(cs) }
+          return true
+        end
+
+        gsubrs = cff.global_subr_index
+        gsubrs&.to_a&.any? { |cs| type2_hints?(cs) }
+      rescue StandardError
+        false
+      end
+      private :cff_hints_present?
+
+      def cff_private_hints?(priv)
+        return false unless priv.is_a?(Fontisan::Tables::Cff::PrivateDict)
+
+        hash = priv.raw_hash
+        keys = %i[blue_values other_blues family_blues family_other_blues
+                  std_hw std_vw stem_snap_h stem_snap_v blue_scale blue_shift
+                  blue_fuzz]
+        keys.any? do |key|
+          val = hash[key]
+          !val.nil? && (val.is_a?(Array) || val.is_a?(String) ? !val.empty? : true)
+        end
+      end
+      private :cff_private_hints?
+
+      # Lightweight Type 2 scan for hint operators (skips operand bytes).
+      def type2_hints?(bytes)
+        return false if bytes.nil? || bytes.empty?
+
+        data = bytes.b
+        i = 0
+        len = data.bytesize
+        while i < len
+          b = data.getbyte(i)
+          if b == 28
+            i += 3
+          elsif b == 255
+            i += 5
+          elsif b >= 32
+            i += 1
+            if b >= 247 && b <= 254
+              i += 1
+            end
+          else
+            return true if [1, 3, 18, 19, 20, 23].include?(b)
+
+            i += if b == 12
+                   2
+                 else
+                   1
+                 end
+          end
+        end
+        false
+      end
+      private :type2_hints?
 
       # Extract hints from TrueType font
       #

@@ -4,6 +4,8 @@
 
 module Fontisan
   module Hints
+    autoload :BytecodeVerifier, "fontisan/hints/bytecode_verifier"
+    autoload :CffHintVerifier, "fontisan/hints/cff_hint_verifier"
     autoload :HintConverter, "fontisan/hints/hint_converter"
     autoload :HintValidator, "fontisan/hints/hint_validator"
     autoload :PostScriptHintApplier, "fontisan/hints/postscript_hint_applier"

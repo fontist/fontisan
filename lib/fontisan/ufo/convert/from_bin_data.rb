@@ -177,8 +177,12 @@ module Fontisan
 
             if simple.is_a?(Fontisan::Tables::SimpleGlyph)
               extract_simple_contours(simple, ufo_glyph)
+              instr = simple.instructions
+              ufo_glyph.tt_instructions = instr if instr && !instr.empty?
             elsif simple.is_a?(Fontisan::Tables::CompoundGlyph) && simple.compound?
               extract_compound_contours(simple, ufo_glyph, glyf, loca, head)
+              instr = simple.instructions
+              ufo_glyph.tt_instructions = instr if instr && !instr.empty?
             end
 
             # Always add the glyph, even if it has no contours. This
@@ -213,17 +217,74 @@ module Fontisan
           cff = font.table("CFF ")
           return extract_cff_glyphs_stub(font, ufo, cmap, widths, num_glyphs) unless cff
 
+          raw_charstrings = cff.charstrings_index(0)
+          preserved = extract_cff_preservation(cff)
+          ufo.cff_data = preserved if preserved
+
           num_glyphs.times do |gid|
             glyph_name = glyph_name_for(font, gid) || "gid#{gid}"
             ufo_glyph = Ufo::Glyph.new(name: glyph_name)
             ufo_glyph.width = widths.fetch(gid, 0).to_f
             cmap.fetch(gid, []).each { |cp| ufo_glyph.add_unicode(cp) }
 
+            raw = raw_charstrings && raw_charstrings[gid]
+            if preserved && raw && !raw.empty?
+              ufo_glyph.cff_charstring = raw.b
+            end
+
             charstring = cff.charstring_for_glyph(gid)
             convert_cff_path_to_ufo(charstring.path, ufo_glyph) if charstring
 
             ufo.layers.default_layer.add(ufo_glyph)
           end
+        end
+
+        # Capture the CFF1 non-CID hinting infrastructure so the compiler can
+        # reuse raw CharStrings, Global/Local Subrs and the Private DICT
+        # (BlueValues, StdHW/VW, StemSnap, ...) verbatim.
+        def self.extract_cff_preservation(cff)
+          return nil if cff.cid_font?
+
+          top = cff.top_dict(0)
+          return nil unless top&.private
+
+          raw = cff.raw_data
+          size, offset = top.private
+          return nil if size <= 0 || offset.negative? || raw.nil?
+
+          priv_bytes = raw.byteslice(offset, size)
+          return nil unless priv_bytes
+
+          priv = Tables::Cff::PrivateDict.new(priv_bytes)
+          entries = priv.raw_hash.except(:subrs)
+          entries = entries.select { |k, _| Tables::Cff::DictBuilder::OPERATORS.key?(k) }
+
+          local_bytes = nil
+          if priv.subrs
+            abs = offset + priv.subrs
+            begin
+              io = StringIO.new(raw)
+              io.seek(abs)
+              index = Tables::Cff::Index.new(io, start_offset: abs)
+              local_bytes = raw.byteslice(abs, index.total_size) if index.count.positive?
+            rescue StandardError
+              local_bytes = nil
+            end
+          end
+
+          {
+            global_subrs_bytes: raw_index_bytes(raw, cff.global_subr_index),
+            private_dict_entries: entries,
+            local_subrs_bytes: local_bytes,
+          }
+        rescue StandardError
+          nil
+        end
+
+        def self.raw_index_bytes(raw, index)
+          return "".b unless index && raw
+
+          raw.byteslice(index.start_offset, index.total_size) || "".b
         end
 
         # Fallback: widths only, no contours (used when CFF table can't
@@ -359,7 +420,8 @@ module Fontisan
                              :build_width_lookup, :extract_truetype_glyphs,
                              :extract_simple_contours, :extract_compound_contours,
                              :flatten_compound, :flatten_simple_component,
-                             :extract_cff_glyphs, :glyph_name_for
+                             :extract_cff_glyphs, :extract_cff_preservation,
+                             :raw_index_bytes, :glyph_name_for
       end
     end
   end

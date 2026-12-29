@@ -112,6 +112,7 @@ module Fontisan
   autoload :MissingTableError, "fontisan/error"
   autoload :ParseError, "fontisan/error"
   autoload :SubsettingError, "fontisan/error"
+  autoload :HintLossError, "fontisan/error"
   autoload :VariationError, "fontisan/error"
   autoload :InvalidCoordinatesError, "fontisan/error"
   autoload :MissingVariationTableError, "fontisan/error"

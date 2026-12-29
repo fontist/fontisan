@@ -28,14 +28,48 @@ module Fontisan
         # @return [String] CFF table bytes
         def self.build(font, glyphs:)
           name = font.info.postscript_font_name || font.info.family_name || "Untitled"
-          charstrings = glyphs.map { |g| charstring_for(g) }
-          private_dict = +""
+          preserved = font.cff_data
+          charstrings = glyphs.map do |g|
+            g.cff_charstring ? g.cff_charstring.b : charstring_for(g)
+          end
+
+          global_subr_index = if preserved
+                                preserved[:global_subrs_bytes].to_s.b
+                              else
+                                index_bytes([])
+                              end
+          private_dict, local_subrs = build_private_data(preserved)
 
           layout = compute_layout(name: name, glyphs: glyphs,
                                   charstrings: charstrings,
-                                  private_dict: private_dict)
+                                  private_dict: private_dict,
+                                  global_subr_index: global_subr_index,
+                                  local_subrs: local_subrs)
 
           assemble(layout: layout)
+        end
+
+        # Rebuild the Private DICT plus the Local Subr INDEX following it.
+        # The Local Subr offset is relative to the start of the Private DICT,
+        # so its integer encoding participates in a small fixed-point loop.
+        def self.build_private_data(preserved)
+          return ["".b, "".b] unless preserved
+
+          entries = (preserved[:private_dict_entries] || {}).dup
+          entries.delete(:subrs)
+          subrs = preserved[:local_subrs_bytes].to_s.b
+          return [Tables::Cff::DictBuilder.build(entries), "".b] if subrs.empty?
+
+          bytes = Tables::Cff::DictBuilder.build(entries.merge(subrs: 0))
+          8.times do
+            rebuilt = Tables::Cff::DictBuilder.build(
+              entries.merge(subrs: bytes.bytesize),
+            )
+            stable = rebuilt.bytesize == bytes.bytesize
+            bytes = rebuilt
+            break if stable
+          end
+          [bytes, subrs]
         end
 
         # ---------- charstring per-glyph ----------
@@ -61,10 +95,11 @@ module Fontisan
 
         # Compute the byte offsets of every CFF structural section.
         # Iterates until the Top DICT's encoded size stabilizes.
-        def self.compute_layout(name:, glyphs:, charstrings:, private_dict:)
+        def self.compute_layout(name:, glyphs:, charstrings:, private_dict:,
+                                global_subr_index: nil, local_subrs: "".b)
           name_index = index_bytes([name.b])
           string_index = index_bytes([])
-          global_subr_index = index_bytes([])
+          global_subr_index ||= index_bytes([])
           charset = charset_bytes(glyphs)
           charstrings_index = index_bytes(charstrings)
 
@@ -115,6 +150,7 @@ module Fontisan
             charset: charset,
             charstrings_index: charstrings_index,
             private_dict: private_dict,
+            local_subrs: local_subrs.to_s.b,
           }
         end
 
@@ -133,6 +169,7 @@ module Fontisan
           io.write(layout[:charset])
           io.write(layout[:charstrings_index])
           io.write(layout[:private_dict])
+          io.write(layout[:local_subrs])
 
           io.string
         end
@@ -220,6 +257,7 @@ module Fontisan
         end
 
         private_class_method :charstring_for, :empty_charstring,
+                             :build_private_data,
                              :compute_layout, :assemble, :top_dict_bytes,
                              :charset_bytes, :index_bytes, :byte_size_for,
                              :pack_offset, :encode_int
