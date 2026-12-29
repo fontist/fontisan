@@ -75,19 +75,23 @@ Collection assembly (dedup pack, after compiling N x 1000-glyph faces):
 (86% smaller).
 
 fontisan vs ufo2ft (fontTools), same on-disk synthetic UFO, full
-read+compile pipeline, 1000 glyphs, single runs:
+read+compile pipeline, 1000 glyphs (5-round medians for the #540
+before/after columns; ufo2ft from single runs):
 
-| op | fontisan | ufo2ft | fontisan output vs ufo2ft |
-|---|---|---|---|
-| TTF | ~0.7-1.3 s | ~0.7-1.0 s | 32,752 B vs 40,532 B (smaller) |
-| OTF | ~1.2-2.9 s | ~0.7-1.1 s | 23,752 B vs 13,616 B (larger) |
+| op | fontisan before | fontisan after | ufo2ft | fontisan output vs ufo2ft |
+|---|---|---|---|---|
+| TTF | ~0.7-1.3 s | ~105-115 ms | ~0.7-1.0 s | 32,752 B vs 40,532 B (smaller) |
+| OTF | ~0.75-2.9 s | ~105-195 ms | ~0.7-1.1 s | 23,752 B vs 13,616 B (larger) |
 
-The gap sits almost entirely in the UFO reader: compiling the SAME font
-from memory costs ~30 ms, so ~95% of fontisan's disk-path time is .glif
-parsing (~1.2 ms/glyph). The TODO's ">2x slower than fontTools triggers
-optimization" threshold is brushed by the OTF row on some runs; if it
-holds under median-of-N measurement, the hot path to optimize is
-Ufo::Reader, not the compilers.
+The disk-path UFO reader is no longer the bottleneck. `Ufo::Font.open`
+for the 1,000-glyph UFO dropped from ~0.66-0.92 s to ~67-76 ms
+(~0.07 ms/glyph, about 10x faster). `.glif` files are now scanned in
+one pass (`Ufo::GlifParser`) instead of building an XML DOM and running
+XPath per element; layers are also read once from their
+`layercontents.plist` directory (a UFO 3 pair entry previously made the
+reader parse every glyph twice). In-memory compilation is unchanged at
+~30-40 ms, and generated font bytes are identical apart from `head`
+timestamps and checksum adjustment.
 
 ## Head-to-head competitor matrix
 

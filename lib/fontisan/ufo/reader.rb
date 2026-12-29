@@ -23,6 +23,7 @@ module Fontisan
 
       def initialize(font)
         @font = font
+        @layer_dirs = {}
       end
 
       # @return [Fontisan::Ufo::Font]
@@ -64,23 +65,27 @@ module Fontisan
         return unless File.exist?(path)
 
         order = Plist.parse(File.read(path))
-        order.each do |layer_name|
-          @font.layers.add(layer_name)
+        order.each do |entry|
+          if entry.is_a?(Array)
+            # UFO 3 spec: [layerName, directoryName], with the
+            # directory relative to the UFO root.
+            layer_name = entry[0]
+            @font.layers.add(layer_name)
+            @layer_dirs[layer_name.to_s] = entry[1].to_s if entry[1]
+          else
+            # Plain list of layer names (older fontisan writer shape).
+            @font.layers.add(entry)
+          end
         end
       end
 
       def read_glyphs_contents
         # Each layer's glyphs may live under `glyphs/<layer_name>/` (UFO 3)
-        # or directly under `glyphs/` (UFO 2, single-layer case).
-        # The latter applies when `glyphs/<layer_name>/` does not exist
-        # but `glyphs/contents.plist` does.
+        # or directly under `glyphs/` (UFO 2, single-layer case), or in a
+        # directory named by layercontents.plist.
         @font.layers.each do |layer|
-          subdir = join(@font.path, "glyphs", layer.name)
-          contents_path = if Dir.exist?(subdir)
-                            join(subdir, "contents.plist")
-                          else
-                            join(@font.path, "glyphs", "contents.plist")
-                          end
+          glyph_dir = layer_directory(layer)
+          contents_path = join(glyph_dir, "contents.plist")
           next unless File.exist?(contents_path)
 
           order = Plist.parse(File.read(contents_path))
@@ -105,16 +110,26 @@ module Fontisan
             end
 
           entries.each_value do |glif_filename|
-            glif_path = if Dir.exist?(subdir)
-                          join(subdir, glif_filename)
-                        else
-                          join(@font.path, "glyphs", glif_filename)
-                        end
+            glif_path = join(glyph_dir, glif_filename)
             next unless File.exist?(glif_path)
 
             layer.add(Glyph.from_glif(File.read(glif_path)))
           end
         end
+      end
+
+      # Resolve the directory holding a layer's contents.plist and .glif
+      # files: the layercontents.plist directory when present, otherwise
+      # the `glyphs/<layer>` subdirectory (if it exists), otherwise the
+      # shared `glyphs` directory.
+      def layer_directory(layer)
+        dir = @layer_dirs[layer.name]
+        return join(@font.path, dir) if dir
+
+        subdir = join(@font.path, "glyphs", layer.name)
+        return subdir if Dir.exist?(subdir)
+
+        join(@font.path, "glyphs")
       end
 
       def read_kerning
