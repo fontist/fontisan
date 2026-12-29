@@ -14,12 +14,15 @@
 module Fontisan
   module Subset
     module TableStrategy
+      autoload :Avar, "fontisan/subset/table_strategy/avar"
+      autoload :Base, "fontisan/subset/table_strategy/base"
       autoload :Cblc, "fontisan/subset/table_strategy/cblc"
       autoload :Cbdt, "fontisan/subset/table_strategy/cbdt"
       autoload :Cff, "fontisan/subset/table_strategy/cff"
       autoload :Cff2, "fontisan/subset/table_strategy/cff2"
       autoload :Cmap, "fontisan/subset/table_strategy/cmap"
-      autoload :Avar, "fontisan/subset/table_strategy/avar"
+      autoload :Colr, "fontisan/subset/table_strategy/colr"
+      autoload :Cpal, "fontisan/subset/table_strategy/cpal"
       autoload :ColorBitmapPlacement,
                "fontisan/subset/table_strategy/color_bitmap_placement"
       autoload :ColorBitmapStrikePlan,
@@ -43,14 +46,23 @@ module Fontisan
       autoload :Hhea, "fontisan/subset/table_strategy/hhea"
       autoload :Hmtx, "fontisan/subset/table_strategy/hmtx"
       autoload :Hvar, "fontisan/subset/table_strategy/hvar"
+      autoload :Jstf, "fontisan/subset/table_strategy/jstf"
+      autoload :Kern, "fontisan/subset/table_strategy/kern"
       autoload :Loca, "fontisan/subset/table_strategy/loca"
+      autoload :MathTable, "fontisan/subset/table_strategy/math_table"
       autoload :Maxp, "fontisan/subset/table_strategy/maxp"
       autoload :Mvar, "fontisan/subset/table_strategy/mvar"
       autoload :Name, "fontisan/subset/table_strategy/name"
       autoload :Os2, "fontisan/subset/table_strategy/os2"
       autoload :PassThrough, "fontisan/subset/table_strategy/pass_through"
       autoload :Post, "fontisan/subset/table_strategy/post"
+      autoload :RawBytes, "fontisan/subset/table_strategy/raw_bytes"
+      autoload :Sbix, "fontisan/subset/table_strategy/sbix"
       autoload :Stat, "fontisan/subset/table_strategy/stat"
+      autoload :Svg, "fontisan/subset/table_strategy/svg"
+      autoload :Vhea, "fontisan/subset/table_strategy/vhea"
+      autoload :Vmtx, "fontisan/subset/table_strategy/vmtx"
+      autoload :Vorg, "fontisan/subset/table_strategy/vorg"
       autoload :Vvar, "fontisan/subset/table_strategy/vvar"
 
       # Tag → strategy class name (resolved lazily via const_get to keep
@@ -75,6 +87,17 @@ module Fontisan
         "GSUB" => :Gsub,
         "GPOS" => :Gpos,
         "GDEF" => :Gdef,
+        "vhea" => :Vhea,
+        "vmtx" => :Vmtx,
+        "kern" => :Kern,
+        "BASE" => :Base,
+        "JSTF" => :Jstf,
+        "VORG" => :Vorg,
+        "MATH" => :MathTable,
+        "COLR" => :Colr,
+        "CPAL" => :Cpal,
+        "SVG " => :Svg,
+        "sbix" => :Sbix,
         "fvar" => :Fvar,
         "avar" => :Avar,
         "STAT" => :Stat,

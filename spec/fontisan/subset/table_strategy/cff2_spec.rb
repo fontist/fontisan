@@ -207,7 +207,7 @@ RSpec.describe Fontisan::Subset::TableStrategy::Cff2 do
       expect(assignments.size).to eq(3)
     end
 
-    it "returns the raw bytes when the source is empty" do
+    it "fails closed when the source table is empty" do
       empty_font = Struct.new(:table_obj).new(nil)
       allow(empty_font).to receive(:respond_to).with(:table).and_return(true)
       allow(empty_font).to receive(:table).with("CFF2").and_return(nil)
@@ -217,8 +217,9 @@ RSpec.describe Fontisan::Subset::TableStrategy::Cff2 do
         font: empty_font, mapping: mapping, options: nil, state: nil,
       )
 
-      result = described_class.call(context: context, tag: "CFF2", table: nil)
-      expect(result).to be_nil
+      expect do
+        described_class.call(context: context, tag: "CFF2", table: nil)
+      end.to raise_error(Fontisan::SubsettingError, /CFF2: table data is missing/)
     end
   end
 end

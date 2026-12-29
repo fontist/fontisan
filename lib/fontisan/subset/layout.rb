@@ -23,7 +23,9 @@ module Fontisan
 
       WEB_LAYOUT_TABLES = [
         "cmap", "head", "hhea", "hmtx", "maxp", "name", "OS/2", "post",
-        "loca", "glyf", "CFF ", "CFF2", "GSUB", "GPOS", "GDEF", "CBDT", "CBLC"
+        "loca", "glyf", "CFF ", "CFF2", "GSUB", "GPOS", "GDEF", "CBDT", "CBLC",
+        "BASE", "JSTF", "VORG", "MATH", "COLR", "CPAL", "SVG ", "sbix",
+        "kern", "vhea", "vmtx"
       ].freeze
 
       FeatureRec = Struct.new(:tag, :lookups)

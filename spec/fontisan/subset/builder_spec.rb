@@ -354,9 +354,13 @@ RSpec.describe Fontisan::Subset::Builder do
 
     it "uses TableSubsetter for table operations" do
       subsetter_instance = Struct.new(:placeholder).new(nil)
+      validator_instance = Struct.new(:placeholder) do
+        def validate! = nil
+      end.new(nil)
 
       allow(Fontisan::Subset::TableSubsetter).to receive(:new).and_return(subsetter_instance)
       allow(subsetter_instance).to receive(:subset_table).and_return("test")
+      allow(Fontisan::Subset::Validator).to receive(:new).and_return(validator_instance)
 
       builder.build
       expect(Fontisan::Subset::TableSubsetter).to have_received(:new)
