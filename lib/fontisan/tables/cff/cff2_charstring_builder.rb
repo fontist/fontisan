@@ -8,13 +8,16 @@ module Fontisan
       # CFF2 CharStringBuilder — extends the CFF1 charstring with
       # variable-font operators (vsindex, blend).
       #
-      # In CFF2, the hmoveto operator (22) is repurposed as vsindex
-      # (selects a VariationStore item), and a new blend operator
-      # (23) applies variation deltas to the current operands.
+      # CFF2 charstrings omit the glyph width operand (widths live in
+      # hmtx) and add two operators:
+      #   - vsindex (15) selects an ItemVariationData subtable
+      #   - blend (16) applies variation deltas to the current operands
       #
       # The blend protocol for a single coordinate:
       #   push base_value, push delta_r0, ..., push delta_r(n-1), push 1, blend
-      # After blend, the stack has one blended value.
+      # After blend, the stack has one blended value. The number of
+      # deltas (n) is implied by the selected ItemVariationData's region
+      # count.
       #
       # For n coordinates batched together:
       #   push base_0 + deltas_0, push base_1 + deltas_1, ..., push n, blend
@@ -22,11 +25,9 @@ module Fontisan
       #
       # @see https://learn.microsoft.com/en-us/typography/opentype/spec/cff2#charstring-operators
       class Cff2CharStringBuilder < CharStringBuilder
-        # CFF2 replaces hmoveto(22) with vsindex(22). The :hmoveto key
-        # is omitted entirely so attempts to emit it raise naturally.
-        OPERATORS_CFF2 = Fontisan::RactorSupport.shareable(OPERATORS.except(:hmoveto).merge(
-                                                             vsindex: 22,
-                                                             blend: 23,
+        OPERATORS_CFF2 = Fontisan::RactorSupport.shareable(OPERATORS.merge(
+                                                             vsindex: 15,
+                                                             blend: 16,
                                                            ))
 
         # Tracks per-master current position during variable encoding.
@@ -37,13 +38,18 @@ module Fontisan
         #
         # @param outline [Models::Outline] default-master outline
         # @param master_outlines [Array<Models::Outline>] one per region
+        #   (in variation model order)
         # @param num_regions [Integer] number of variation regions
-        # @param width [Integer, nil] advance width
+        # @param width [Integer, nil] accepted for compatibility; CFF2
+        #   does not encode glyph width in charstrings
+        # @param delta_weights [Array<Hash>, nil] per-master variation-model
+        #   delta weights (keys index [base, master1, ...]); when present,
+        #   model deltas are emitted instead of raw master-minus-default
         # @return [String] CFF2 charstring bytes with blend sequences
         def self.build_variable(outline, master_outlines:, num_regions:,
-width: nil)
+width: nil, delta_weights: nil)
           new.build_variable_outline(outline, master_outlines, num_regions,
-                                     width)
+                                     width, delta_weights)
         end
 
         # ---------- variable-font encoding ----------
@@ -52,13 +58,15 @@ width: nil)
         # Creates the output buffer internally (same pattern as the
         # parent's build method).
         # @return [String] charstring bytes with blend sequences
-        def build_variable_outline(outline, master_outlines, num_regions, width)
+        def build_variable_outline(outline, master_outlines, num_regions,
+width, delta_weights = nil)
           @output = StringIO.new("".b)
           @first_move = true
           @current_x = 0.0
           @current_y = 0.0
+          @delta_weights = delta_weights
 
-          encode_width(width) if width
+          # CFF2 charstrings carry no width operand; hmtx supplies widths.
           encode_variable_outline(outline, master_outlines, num_regions)
           write_operator(:endchar)
 
@@ -123,36 +131,45 @@ width: nil)
         # ---------- variable curveto ----------
 
         def encode_variable_curveto(cmd, master_cmds)
-          # Compute relative values for the default master
-          dx1 = (cmd[:x1] - @current_x).round
-          dy1 = (cmd[:y1] - @current_y).round
-          dx2 = (cmd[:x2] - @current_x).round
-          dy2 = (cmd[:y2] - @current_y).round
-          dx = (cmd[:x] - @current_x).round
-          dy = (cmd[:y] - @current_y).round
+          # Compute relative values for the default master: three
+          # successive (control1, control2, endpoint) displacement pairs.
+          base_values = curve_operands(cmd, @current_x, @current_y)
 
-          base_values = [dx1, dy1, dx2, dy2, dx, dy]
-          base_keys = %i[x1 y1 x2 y2 x y]
-
-          # Compute deltas for each coordinate against each master
-          all_deltas = base_keys.each_with_index.map do |key, vi|
-            master_cmds.each_with_index.map do |mc, i|
-              ms = @master_states[i]
-              master_relative = if key.to_s.start_with?("x")
-                                  (mc[key] - ms.current_x).round
-                                else
-                                  (mc[key] - ms.current_y).round
-                                end
-              master_relative - base_values[vi]
+          # Compute deltas for each coordinate against each master.
+          all_deltas = master_cmds.each_with_index.map do |mc, i|
+            ms = @master_states[i]
+            master_values = curve_operands(mc, ms.current_x, ms.current_y)
+            master_values.each_with_index.map do |value, vi|
+              value - base_values[vi]
             end
           end
 
+          # all_deltas[master][operand] -> transpose to
+          # [operand][master] for write_variable_number.
           base_values.each_with_index do |val, vi|
-            write_variable_number(val, all_deltas[vi])
+            deltas = all_deltas.map { |master_deltas| master_deltas[vi] }
+            write_variable_number(val, deltas)
           end
           write_operator(:rrcurveto)
 
           advance_state(cmd, master_cmds)
+        end
+
+        # Relative operands for an rrcurveto command (rounded integers).
+        # @return [Array<Integer>] dx1, dy1, dx2, dy2, dx3, dy3
+        def curve_operands(cmd, current_x, current_y)
+          x1 = cmd[:x1]
+          y1 = cmd[:y1]
+          x2 = cmd[:x2]
+          y2 = cmd[:y2]
+          [
+            (x1 - current_x).round,
+            (y1 - current_y).round,
+            (x2 - x1).round,
+            (y2 - y1).round,
+            (cmd[:x] - x2).round,
+            (cmd[:y] - y2).round,
+          ]
         end
 
         # ---------- blend emission ----------
@@ -162,6 +179,7 @@ width: nil)
         # @param base_value [Integer] the default-master coordinate
         # @param deltas [Array<Integer>] one delta per variation region
         def write_variable_number(base_value, deltas)
+          deltas = model_deltas(base_value, deltas)
           return write_number(base_value) if deltas.nil? || deltas.empty?
           return write_number(base_value) if deltas.all?(&:zero?)
 
@@ -170,6 +188,32 @@ width: nil)
           deltas.each { |d| write_number(d) }
           write_number(1) # n = 1 value to blend
           write_operator(:blend)
+        end
+
+        # Convert raw master-minus-default deltas to variation-model
+        # deltas using the model's delta weights, when available.
+        # @param base_value [Integer]
+        # @param raw_deltas [Array<Integer>, nil]
+        # @return [Array<Integer>, nil]
+        def model_deltas(base_value, raw_deltas)
+          return raw_deltas if @delta_weights.nil? || raw_deltas.nil? ||
+            raw_deltas.empty?
+          return raw_deltas if @delta_weights.size != raw_deltas.size
+
+          values = [base_value] + raw_deltas.map { |d| base_value + d }
+          deltas = [base_value]
+          @delta_weights.each_with_index do |weights, idx|
+            delta = values[idx + 1]
+            weights.each do |prev_idx, weight|
+              delta -= if weight == 1
+                         deltas[prev_idx]
+                       else
+                         deltas[prev_idx] * weight
+                       end
+            end
+            deltas << delta.round
+          end
+          deltas[1..]
         end
 
         def write_vsindex(index)

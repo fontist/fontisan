@@ -59,6 +59,7 @@ module Fontisan
       autoload :CbdtCblc,     "fontisan/ufo/compile/cbdt_cblc"
       autoload :Colr,         "fontisan/ufo/compile/colr"
       autoload :Cff2Subrs,    "fontisan/ufo/compile/cff2_subroutines"
+      autoload :Cff2Regions,  "fontisan/ufo/compile/cff2_regions"
       autoload :VariableOtf,  "fontisan/ufo/compile/variable_otf"
       autoload :Avar,         "fontisan/ufo/compile/avar"
       autoload :Hvar,         "fontisan/ufo/compile/hvar"

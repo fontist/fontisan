@@ -14,7 +14,10 @@ module Fontisan
       #
       #   Header (5 bytes)
       #   Top DICT (variable — offsets to CharStrings + Font DICT INDEX)
-      #   Global Subr INDEX (4 bytes — empty)
+      #   Global Subr INDEX (populated when charstring subroutinization
+      #     finds repeated fragments; otherwise empty)
+      #   VariationStore (variable fonts only; uint16 length prefix +
+      #     ItemVariationStore)
       #   CharStrings INDEX (variable)
       #   Font DICT INDEX (variable — wraps one Font DICT)
       #     Font DICT: DICT with Private operator [0, 0] (empty Private)
@@ -22,6 +25,10 @@ module Fontisan
       # The Top DICT offsets depend on the Top DICT's own size — a
       # circular dependency resolved with fixed-point iteration (the
       # same pattern as the CFF1 builder).
+      #
+      # Variation regions are derived from each master's normalized
+      # design-space location via {Cff2Regions}, matching
+      # fontTools.varLib.models.VariationModel support construction.
       #
       # @see https://learn.microsoft.com/en-us/typography/opentype/spec/cff2
       module Cff2
@@ -34,30 +41,43 @@ module Fontisan
         # @param font [Fontisan::Ufo::Font]
         # @param glyphs [Array<Fontisan::Ufo::Glyph>] in gid order
         # @param masters [Array<Hash>, nil] variation masters for variable
-        #   CFF2. Each hash: { font:, axes: }. When present, charstrings
-        #   emit blend operators and a VariationStore is embedded.
+        #   CFF2. Each hash: { font:, location: } (normalized design-space
+        #   location as a Hash of axis tag => value, or an Array of
+        #   normalized values). The legacy { font:, axes: } form is
+        #   accepted too. When present, charstrings emit blend operators
+        #   and a VariationStore is embedded.
         # @param axis_count [Integer, nil] number of variation axes
         # @param variation_store [String, nil] ItemVariationStore bytes
         #   for variable CFF2 fonts. When present, embedded between the
         #   GlobalSubr INDEX and CharStrings INDEX, and referenced from
         #   the Top DICT via operator 24.
+        # @param axes [Array<Hash>, nil] fvar axis definitions (axis order
+        #   for tag-keyed master locations)
+        # @param subroutinize [Boolean] extract repeated charstring
+        #   fragments into the GlobalSubr INDEX and emit callgsubr
+        #   operands (default true)
         # @return [String] CFF2 table bytes
         def self.build(font, glyphs:, masters: nil, axis_count: nil,
-                       variation_store: nil)
+                       variation_store: nil, axes: nil, subroutinize: true)
           if masters&.any?
-            build_variable(font, glyphs, masters, axis_count)
+            build_variable(font, glyphs, masters, axis_count, axes: axes,
+                                                              subroutinize: subroutinize)
           else
-            build_static(font, glyphs, variation_store:)
+            build_static(font, glyphs, variation_store:,
+                                       subroutinize: subroutinize)
           end
         end
 
         # Build a static CFF2 table (no variation data).
-        def self.build_static(font, glyphs, variation_store:)
+        def self.build_static(font, glyphs, variation_store:,
+                              subroutinize: true)
           charstrings = glyphs.map { |g| charstring_for(g) }
-          global_subr_index = empty_global_subr_index
+          charstrings, global_subr_index = subroutinize_charstrings(
+            charstrings, enabled: subroutinize, num_regions: nil
+          )
           font_dict = build_font_dict(private_size: 0, private_offset: 0)
           font_dict_index = Tables::Cff2::IndexBuilder.build([font_dict])
-          vs_bytes = variation_store&.b
+          vs_bytes = embed_variation_store(variation_store)
 
           layout = converge_layout(
             charstrings:, global_subr_index:, font_dict_index:,
@@ -68,19 +88,30 @@ module Fontisan
 
         # Build a variable CFF2 table with blend operators and a VStore.
         #
-        # Each glyph gets a variable charstring with blend operators when
-        # master outlines are available for it. Glyphs without masters fall
-        # back to static charstrings. The VStore contains one region per
-        # master, each peaking at the master's axis location.
-        def self.build_variable(font, glyphs, masters, axis_count)
-          num_regions = masters.size
-          vstore = build_variation_store(masters, axis_count)
-
-          master_glyph_sets = masters.map do |m|
-            { font: m[:font], by_name: m[:font].glyphs }
+        # Regions are derived from each master's normalized location.
+        # Model delta weights are passed to the charstring builder so
+        # overlapping supports interpolate correctly.
+        def self.build_variable(font, glyphs, masters, axis_count,
+                                axes: nil, subroutinize: true)
+          model = Cff2Regions.build(masters, axis_count: axis_count,
+                                             axes: axes)
+          regions = model[:regions]
+          num_regions = regions.size
+          if num_regions.zero?
+            return build_static(font, glyphs, variation_store: nil,
+                                              subroutinize: subroutinize)
           end
 
-          charstrings = glyphs.map.with_index do |glyph, _idx|
+          vstore = serialize_variation_store(regions, model[:axis_count])
+          ordered_masters = model[:masters]
+          delta_weights = model[:delta_weights]
+
+          master_glyph_sets = ordered_masters.map do |master|
+            master_font = master_font_for(master)
+            { font: master_font, by_name: master_font.glyphs }
+          end
+
+          charstrings = glyphs.map do |glyph|
             master_outlines = master_glyph_sets.filter_map do |mg|
               mg[:by_name][glyph.name]&.to_outline
             end
@@ -90,39 +121,53 @@ module Fontisan
                 glyph.to_outline,
                 master_outlines: master_outlines,
                 num_regions: num_regions,
-                width: glyph.width.to_i,
+                delta_weights: delta_weights,
               )
             else
               charstring_for(glyph)
             end
           end
 
-          global_subr_index = empty_global_subr_index
+          charstrings, global_subr_index = subroutinize_charstrings(
+            charstrings, enabled: subroutinize, num_regions: num_regions
+          )
           font_dict = build_font_dict(private_size: 0, private_offset: 0)
           font_dict_index = Tables::Cff2::IndexBuilder.build([font_dict])
 
           layout = converge_layout(
             charstrings:, global_subr_index:, font_dict_index:,
-            variation_store: vstore
+            variation_store: embed_variation_store(vstore)
           )
           assemble(layout:)
         end
 
-        # Build the ItemVariationStore for CFF2: one region per master,
-        # each peaking at the master's axis location.
-        def self.build_variation_store(masters, axis_count)
-          ac = axis_count || masters.first&.dig(:axes)&.size || 1
-          regions = masters.each_with_index.map do |_master, midx|
-            Array.new(ac) do |aidx|
-              if aidx == midx
-                { start: -1.0, peak: 1.0, end: 1.0 }
-              else
-                { start: -1.0, peak: 0.0, end: 1.0 }
-              end
-            end
-          end
+        # Derive variation regions from master locations.
+        #
+        # @param masters [Array<Hash>] master specs
+        # @param axis_count [Integer, nil] number of axes
+        # @param axes [Array<Hash>, nil] fvar axis definitions
+        # @return [Array<Array<Hash>>] one region per unique master, each
+        #   an Array of per-axis { start:, peak:, end: } hashes
+        def self.variation_regions(masters, axis_count = nil, axes: nil)
+          Cff2Regions.build(masters, axis_count: axis_count,
+                                     axes: axes)[:regions]
+        end
 
-          region_list = serialize_region_list(regions, ac)
+        # Build the ItemVariationStore for CFF2 (without the CFF2 length
+        # prefix): one region per unique master, each peaking at the
+        # master's design-space location.
+        def self.build_variation_store(masters, axis_count, axes: nil)
+          model = Cff2Regions.build(masters, axis_count: axis_count,
+                                             axes: axes)
+          serialize_variation_store(model[:regions], model[:axis_count])
+        end
+
+        # Serialize an ItemVariationStore from region definitions.
+        # @param regions [Array<Array<Hash>>] per region, per axis triples
+        # @param axis_count [Integer]
+        # @return [String]
+        def self.serialize_variation_store(regions, axis_count)
+          region_list = serialize_region_list(regions, axis_count)
           # One ItemVariationData with all regions referenced but zero items.
           # The actual deltas live in charstrings (pushed via blend operands).
           var_data = serialize_empty_variation_data(regions.size)
@@ -140,6 +185,18 @@ module Fontisan
           store << region_list
           store << var_data
           store
+        end
+
+        # CFF2 embeds the ItemVariationStore with a leading uint16 length
+        # (0xFFFF means "to the end of the table").
+        # @param store [String, nil] raw ItemVariationStore bytes
+        # @return [String, nil] CFF2-embedded variation store bytes
+        def self.embed_variation_store(store)
+          return nil if store.nil?
+
+          bytes = store.b
+          length = [bytes.bytesize, 0xFFFF].min
+          [length].pack("n") + bytes
         end
 
         def self.serialize_region_list(regions, axis_count)
@@ -173,17 +230,37 @@ module Fontisan
         # ---------- charstring per-glyph ----------
 
         def self.charstring_for(glyph)
-          return empty_charstring(glyph.width.to_i) if glyph.contours.empty?
+          return empty_charstring if glyph.contours.empty?
 
-          builder = Tables::Cff::CharStringBuilder.new
-          builder.build(glyph.to_outline, width: glyph.width.to_i)
+          builder = Tables::Cff::Cff2CharStringBuilder.new
+          builder.build(glyph.to_outline)
         rescue StandardError
-          empty_charstring(glyph.width.to_i)
+          empty_charstring
         end
 
-        def self.empty_charstring(width)
-          builder = Tables::Cff::CharStringBuilder.new
-          builder.build_empty(width: width.zero? ? nil : width)
+        def self.empty_charstring
+          Tables::Cff::Cff2CharStringBuilder.new.build_empty
+        end
+
+        def self.master_font_for(master)
+          if master.is_a?(Hash)
+            master[:font] || master["font"]
+          else
+            master
+          end
+        end
+
+        # Subroutinize charstrings into the GlobalSubr INDEX. Returns the
+        # (possibly rewritten) charstrings and the serialized INDEX.
+        def self.subroutinize_charstrings(charstrings, enabled:, num_regions:)
+          return [charstrings, empty_global_subr_index] unless enabled
+
+          result = Cff2Subrs.subroutinize(
+            charstrings, type: :global, num_regions: num_regions
+          )
+          subrs = result[:subrs]
+          index = subrs.empty? ? empty_global_subr_index : Cff2Subrs.build_index(subrs)
+          [result[:charstrings], index]
         end
 
         # ---------- DICT encoding ----------
@@ -310,12 +387,13 @@ module Fontisan
         end
 
         private_class_method :charstring_for, :empty_charstring,
+                             :master_font_for, :subroutinize_charstrings,
                              :encode_top_dict, :build_font_dict,
                              :compute_layout, :converge_layout,
                              :same_offsets?,
                              :empty_global_subr_index, :assemble,
                              :build_static, :build_variable,
-                             :build_variation_store, :serialize_region_list,
+                             :serialize_region_list,
                              :serialize_empty_variation_data, :f2dot14
       end
     end
