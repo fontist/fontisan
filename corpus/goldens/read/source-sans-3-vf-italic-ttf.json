@@ -386,14 +386,20 @@
               "location": "OS/2.fsSelection",
               "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
               "severity": "warning"
+            },
+            {
+              "category": "opentype/varfont/valid_default_instance_nameids",
+              "location": "fvar.instances",
+              "message": "ExtraLight Italic instance has the same coordinates as the default instance; its subfamily name should be Italic.\n\nNote: If the default instance really is meant to be called ExtraLight Italic, the problem may be that the font lacks NameID 17, which should probably be present and set to ExtraLight Italic.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 0,
+            "error_count": 1,
             "fatal_count": 0,
             "info_count": 28,
-            "passed": true,
-            "total": 33,
+            "passed": false,
+            "total": 34,
             "warning_count": 5
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",

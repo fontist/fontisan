@@ -150,6 +150,28 @@ module Fontisan
                "fontisan/audit/checks/opentype_caret_slope_check"
       autoload :OpentypeXavgcharwidthCheck,
                "fontisan/audit/checks/opentype_xavgcharwidth_check"
+      autoload :OpentypeFvarAxisRangesCorrectCheck,
+               "fontisan/audit/checks/opentype_fvar_axis_ranges_correct_check"
+      autoload :OpentypeFvarRegularCoordsCorrectCheck,
+               "fontisan/audit/checks/opentype_fvar_regular_coords_correct_check"
+      autoload :OpentypeFontVersionCheck,
+               "fontisan/audit/checks/opentype_font_version_check"
+      autoload :OpentypeVarfontFoundryDefinedTagNameCheck,
+               "fontisan/audit/checks/opentype_varfont_foundry_defined_tag_name_check"
+      autoload :OpentypeVarfontDistinctInstanceRecordsCheck,
+               "fontisan/audit/checks/opentype_varfont_distinct_instance_records_check"
+      autoload :OpentypeVarfontValidNameidsCheck,
+               "fontisan/audit/checks/opentype_varfont_valid_nameids_check"
+      autoload :OpentypeVarfontValidDefaultInstanceNameidsCheck,
+               "fontisan/audit/checks/opentype_varfont_valid_default_instance_nameids_check"
+      autoload :OpentypeVarfontStatAxisRecordForEachAxisCheck,
+               "fontisan/audit/checks/opentype_varfont_stat_axis_record_for_each_axis_check"
+      autoload :OpentypeFamilyNamingRecommendationsCheck,
+               "fontisan/audit/checks/opentype_family_naming_recommendations_check"
+      autoload :OpentypeGlyfUnusedDataCheck,
+               "fontisan/audit/checks/opentype_glyf_unused_data_check"
+      autoload :OpentypeVendorIdCheck,
+               "fontisan/audit/checks/opentype_vendor_id_check"
     end
   end
 end
