@@ -274,6 +274,8 @@ module Fontisan
           Checks::GooglefontsNameLicenseCheck
         when :"googlefonts/meta/script_lang_tags"
           Checks::GooglefontsMetaScriptLangTagsCheck
+        when :strict_spec
+          Checks::StrictSpecCheck
         end
       end
     end

@@ -27,7 +27,9 @@ module Fontisan
     # - numColorRecords (uint16): Total number of color records
     # - colorRecordsArrayOffset (uint32): Offset to color records array
     #
-    # Version 1 Header (24 bytes) adds:
+    # In both versions the palette indices array (colorRecordIndices,
+    # uint16[numPalettes]) immediately follows the 12-byte base header.
+    # Version 1 adds three Offset32 fields after that array:
     # - paletteTypesArrayOffset (uint32): Offset to palette types array
     # - paletteLabelsArrayOffset (uint32): Offset to palette labels array
     # - paletteEntryLabelsArrayOffset (uint32): Offset to palette entry labels
@@ -57,6 +59,10 @@ module Fontisan
       # Offset that means "no table present" in CPAL v1.
       NULL_OFFSET = 0
 
+      # Palette index value that means "use the text foreground color" in
+      # COLR (v0 LayerRecord and v1 PaintSolid / ColorStop).
+      FOREGROUND_PALETTE_INDEX = 0xFFFF
+
       # @return [Integer] CPAL version (0 or 1)
       attr_reader :version
 
@@ -71,6 +77,15 @@ module Fontisan
 
       # @return [Integer] Offset to color records array
       attr_reader :color_records_array_offset
+
+      # @return [Integer, nil] Offset to palette types array (CPAL v1)
+      attr_reader :palette_types_array_offset
+
+      # @return [Integer, nil] Offset to palette labels array (CPAL v1)
+      attr_reader :palette_labels_array_offset
+
+      # @return [Integer, nil] Offset to palette entry labels array (CPAL v1)
+      attr_reader :palette_entry_labels_array_offset
 
       # @return [String] Raw binary data for the entire CPAL table
       attr_reader :raw_data
@@ -119,8 +134,12 @@ module Fontisan
         parse_header(io)
         validate_header!
 
-        # Parse palette indices array
+        # Parse palette indices array (immediately follows the 12-byte base
+        # header for both v0 and v1)
         parse_palette_indices(io)
+
+        # Version 1: offset fields follow the palette indices array
+        parse_v1_offsets if version == 1
 
         # Parse color records
         parse_color_records(io)
@@ -173,6 +192,53 @@ module Fontisan
         start_index = palette_indices[palette_index]
         color_record = color_records[start_index + entry_index]
         color_record ? color_to_hex(color_record) : nil
+      end
+
+      # Get the raw color record (RGBA channels) at a palette entry.
+      #
+      # @param palette_index [Integer] Palette index
+      # @param entry_index [Integer] Entry index within palette
+      # @return [Hash, nil] Color hash with :red, :green, :blue, :alpha keys,
+      #   or nil if either index is out of range
+      def color_record_at(palette_index, entry_index)
+        return nil if palette_index.negative? || palette_index >= num_palettes
+        return nil if entry_index.negative? || entry_index >= num_palette_entries
+
+        start_index = palette_indices[palette_index]
+        return nil unless start_index
+
+        color_records[start_index + entry_index]
+      end
+
+      # Get all color records of a palette as RGBA hashes.
+      #
+      # @param palette_index [Integer] Palette index
+      # @return [Array<Hash>, nil] Color hashes, or nil for invalid palette
+      def palette_color_records(palette_index)
+        return nil if palette_index.negative? || palette_index >= num_palettes
+
+        Array.new(num_palette_entries) do |i|
+          color_record_at(palette_index, i)
+        end
+      end
+
+      # Get the raw palette type bit flags for a palette (CPAL v1).
+      #
+      # @param palette_index [Integer]
+      # @return [Integer, nil] Raw bitmask, or nil if v0 / absent / invalid
+      def palette_type(palette_index)
+        return nil unless palette_types
+        return nil if palette_index.negative? || palette_index >= palette_types.length
+
+        palette_types[palette_index]
+      end
+
+      # Whether a palette index refers to the COLR foreground color sentinel.
+      #
+      # @param palette_index [Integer]
+      # @return [Boolean]
+      def foreground_palette_index?(palette_index)
+        palette_index == FOREGROUND_PALETTE_INDEX
       end
 
       # Get the name-record ID for a palette's human-readable label.
@@ -230,7 +296,7 @@ module Fontisan
 
       private
 
-      # Parse CPAL header (12 bytes for v0, 24 bytes for v1)
+      # Parse CPAL base header (12 bytes for v0 and v1)
       #
       # @param io [StringIO] Input stream
       def parse_header(io)
@@ -239,16 +305,24 @@ module Fontisan
         @num_palettes = io.read(2).unpack1("n")
         @num_color_records = io.read(2).unpack1("n")
         @color_records_array_offset = io.read(4).unpack1("N")
+      end
 
-        # Version 1 has three additional uint32 offset fields. Offsets
-        # are read here but the arrays themselves are walked lazily
-        # from parse_v1_metadata so the v0 path (most common) doesn't
-        # pay for the seeks.
-        if @version == 1
-          @palette_types_array_offset = io.read(4).unpack1("N")
-          @palette_labels_array_offset = io.read(4).unpack1("N")
-          @palette_entry_labels_array_offset = io.read(4).unpack1("N")
+      # Parse CPAL v1 offset fields.
+      #
+      # Per the OpenType CPAL v1 layout, the three Offset32 fields follow
+      # the colorRecordIndices array, which itself immediately follows the
+      # 12-byte base header.
+      def parse_v1_offsets
+        offset = 12 + (num_palettes * 2)
+        if offset + 12 > raw_data.bytesize
+          raise CorruptedTableError,
+                "truncated CPAL v1 header offsets at offset #{offset}"
         end
+
+        @palette_types_array_offset,
+          @palette_labels_array_offset,
+          @palette_entry_labels_array_offset =
+          raw_data.byteslice(offset, 12).unpack("N3")
       end
 
       # Validate header values

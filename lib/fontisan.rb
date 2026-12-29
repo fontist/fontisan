@@ -309,6 +309,7 @@ module Fontisan
   #   - :web - Web embedding and optimization
   #   - :spec_compliance - Full OpenType spec compliance
   #   - :fontspector - The Fontspector universal checks
+  #   - :strict - Strict OpenType specification compliance checks
   #   - :default - Basic model requirements + the default audit checks
   # @param options [Hash] Additional validation options
   # @return [Models::ValidationReport] Validation report with issues and status

@@ -23,6 +23,7 @@ module Fontisan
     autoload :ParallelGenerator, "fontisan/variation/parallel_generator"
     autoload :RegionMatcher, "fontisan/variation/region_matcher"
     autoload :Subsetter, "fontisan/variation/subsetter"
+    autoload :Subsetting, "fontisan/variation/subsetting"
     autoload :TableAccessor, "fontisan/variation/table_accessor"
     autoload :ThreadSafeCache, "fontisan/variation/cache"
     autoload :TupleVariationHeader, "fontisan/variation/tuple_variation_header"

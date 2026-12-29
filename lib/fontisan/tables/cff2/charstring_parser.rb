@@ -12,18 +12,17 @@ module Fontisan
       # to base values based on design space coordinates.
       #
       # Blend Operator (operator 16):
-      # - Takes N*K+1 operands where:
-      #   - N = number of design variation axes
-      #   - K = number of values to blend
-      # - Format: [v1, Δv1_axis1, Δv1_axis2, ..., v2, Δv2_axis1, ..., K, N, blend]
+      # - Stack layout: [v1, Δv1_0, ..., Δv1_(R-1), ..., vK, ΔvK_0,
+      #   ..., ΔvK_(R-1), K, blend]
+      # - K = number of values to blend
+      # - R = region count of the ItemVariationData selected by vsindex
       # - Produces K blended values on the stack
       #
-      # Example for 2 axes (wght, wdth) blending 3 values:
-      #   Input: [100, 10, 5, 200, 20, 10, 50, 5, 2, 3, 2, blend]
+      # Example for 2 regions blending 2 values:
+      #   Input: [100, 10, 5, 200, 20, 10, 2, blend]
       #   - v1=100 with deltas [10, 5]
       #   - v2=200 with deltas [20, 10]
-      #   - v3=50 with deltas [5, 2]
-      #   - K=3 (number of values), N=2 (number of axes)
+      #   - K=2 (number of values)
       #
       # Reference: Adobe Technical Note #5177 (CFF2 specification)
       #
@@ -57,6 +56,7 @@ module Fontisan
         attr_reader :width
 
         # CFF2-specific operators
+        VSINDEX_OPERATOR = 15
         BLEND_OPERATOR = 16
 
         # Returned by {execute_operator} when the CharString ends (endchar or
@@ -71,10 +71,14 @@ module Fontisan
         # @param global_subrs [Cff::Index, nil] Global subroutines INDEX
         # @param local_subrs [Cff::Index, nil] Local subroutines INDEX
         # @param vsindex [Integer] Variation store index (default 0)
+        # @param num_regions [Integer, nil] variation region count used to
+        #   decode blend operands; defaults to +num_axes+ (useful when the
+        #   second argument already carries the region count)
         def initialize(data, num_axes = 0, global_subrs = nil,
-local_subrs = nil, vsindex = 0)
+local_subrs = nil, vsindex = 0, num_regions: nil)
           @data = data
           @num_axes = num_axes
+          @num_regions = num_regions || num_axes
           @global_subrs = global_subrs
           @local_subrs = local_subrs
           @vsindex = vsindex
@@ -224,6 +228,8 @@ local_subrs = nil, vsindex = 0)
         # @param operator [Integer, Array<Integer>] Operator code
         def execute_operator(operator)
           case operator
+          when VSINDEX_OPERATOR
+            vsindex
           when BLEND_OPERATOR
             execute_blend
           when 21 # rmoveto
@@ -267,48 +273,54 @@ local_subrs = nil, vsindex = 0)
           end
         end
 
-        # Execute blend operator
-        #
-        # Stack: v1 Δv1_1 ... Δv1_N v2 Δv2_1 ... Δv2_N ... K N blend
-        # Result: blended_v1 blended_v2 ... blended_vK
+        # Execute vsindex operator (selects an ItemVariationData subtable)
+        def vsindex
+          return if @stack.empty?
+
+          @vsindex = @stack.pop.to_i
+          @stack.clear
+        end
+
+        # Execute blend operator.
+        # Stack: v1 Δv1_0 ... Δv1_(R-1) ... vK ΔvK_0 ... ΔvK_(R-1) K blend
+        # Result: blended_v1 ... blended_vK (base values stored for later
+        # coordinate application via blend_data).
         def execute_blend
-          return if @stack.size < 2
+          return if @stack.empty?
 
-          # Pop N (number of axes) and K (number of values to blend)
-          n = @stack.pop.to_i
-          k = @stack.pop.to_i
-
-          # Validate we have enough operands: K * (N + 1)
-          required_operands = k * (n + 1)
-          if @stack.size < required_operands
-            warn "Blend operator requires #{required_operands} operands, got #{@stack.size}"
+          num_values = @stack.pop.to_i
+          region_count = @num_regions.to_i
+          if num_values <= 0
             @stack.clear
             return
           end
 
-          # Extract base values and deltas
+          required_operands = num_values * (region_count + 1)
+          if @stack.size < required_operands
+            warn "Blend operator requires #{required_operands} operands, " \
+                 "got #{@stack.size}"
+            @stack.clear
+            return
+          end
+
           blend_operands = @stack.pop(required_operands)
           blends = []
-
-          k.times do |i|
-            offset = i * (n + 1)
+          num_values.times do |i|
+            offset = i * (region_count + 1)
             base_value = blend_operands[offset]
-            deltas = blend_operands[offset + 1, n] || []
-
+            deltas = blend_operands[offset + 1, region_count] || []
             blends << {
               base: base_value,
               deltas: deltas,
-              num_axes: n,
+              num_axes: region_count,
             }
-
-            # For now, push base value back (will be blended later with coordinates)
             @stack << base_value
           end
 
-          # Store blend data for later application
           @blend_data << {
-            num_values: k,
-            num_axes: n,
+            num_values: num_values,
+            num_regions: region_count,
+            num_axes: region_count,
             blends: blends,
           }
         end
@@ -578,6 +590,7 @@ local_subrs = nil, vsindex = 0)
         end
 
         def hintmask_operator
+          @stems += @stack.size / 2
           hint_bytes = (@stems + 7) / 8
           @io.read(hint_bytes)
           @stack.clear
@@ -608,7 +621,7 @@ local_subrs = nil, vsindex = 0)
         # CFF/CFF2 subroutine bias per spec: depends on INDEX count.
         def calc_subr_bias(count)
           return 107 if count < 1240
-          return 1131 if count < 33800
+          return 1131 if count < 33_900
 
           32768
         end

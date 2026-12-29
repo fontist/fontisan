@@ -19,14 +19,28 @@ module Fontisan
       # @see https://learn.microsoft.com/en-us/typography/opentype/spec/cff2
       class VariableOtf
         # @param default_font [Fontisan::Ufo::Font] the default master
-        # @param master_fonts [Array<Fontisan::Ufo::Font>] variation masters
+        # @param master_fonts [Array<Fontisan::Ufo::Font, Hash>] variation
+        #   masters. Entries may be Fonts (with optional master_locations)
+        #   or hashes { font:, location: } where location is a normalized
+        #   design-space Hash (axis tag => value) or Array in axis order.
         # @param axes [Array<Hash>] fvar axes (tag, min, default, max, name_id)
         # @param instances [Array<Hash>] named instances
-        def initialize(default_font, master_fonts: [], axes: [], instances: [])
+        # @param master_locations [Array<Hash, Array>, nil] normalized
+        #   locations parallel to master_fonts when masters are Fonts
+        # @param subroutinize [Boolean] extract repeated charstring fragments
+        #   into the CFF2 GlobalSubr INDEX (default true)
+        def initialize(default_font, master_fonts: [], axes: [], instances: [],
+                       master_locations: nil, subroutinize: true)
           @default = default_font
           @masters = master_fonts
           @axes = axes
           @instances = instances
+          @master_locations = master_locations
+          @subroutinize = subroutinize
+          if master_locations && master_locations.size != master_fonts.size
+            raise ArgumentError,
+                  "master_locations must match master_fonts in size"
+          end
         end
 
         # Compile the variable OTF directly to the output path.
@@ -73,10 +87,43 @@ module Fontisan
         # charstrings with blend operators are emitted; otherwise a static
         # CFF2 table is produced.
         def build_cff2(glyphs)
-          masters = @masters.map { |mf| { font: mf, axes: @axes } }
+          masters = resolved_master_specs
           Cff2.build(@default, glyphs: glyphs,
-                     masters: masters.any? ? masters : nil,
-                     axis_count: @axes.size)
+                                masters: masters.any? ? masters : nil,
+                                axis_count: @axes.size,
+                                axes: @axes,
+                                subroutinize: @subroutinize)
+        end
+
+        # Normalize master_fonts entries into Cff2 master specs.
+        def resolved_master_specs
+          @masters.each_with_index.map do |entry, idx|
+            resolve_master_spec(entry, idx)
+          end
+        end
+
+        def resolve_master_spec(entry, idx)
+          if entry.is_a?(Hash)
+            font = entry[:font] || entry["font"]
+            location = if entry.key?(:location)
+                         entry[:location]
+                       elsif entry.key?("location")
+                         entry["location"]
+                       end
+            axes_value = entry[:axes] || entry["axes"]
+            if location.nil? && location_hash?(axes_value)
+              location = axes_value
+            end
+            { font: font, location: location }.compact
+          else
+            spec = { font: entry }
+            spec[:location] = @master_locations[idx] if @master_locations
+            spec
+          end
+        end
+
+        def location_hash?(value)
+          value.is_a?(Hash) && value.values.all?(Numeric)
         end
       end
     end

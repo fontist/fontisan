@@ -85,8 +85,7 @@ RSpec.describe Fontisan::Subset::TableSubsetter do
 
       # Parse numberOfHMetrics from result (offset 34, uint16)
       num_h_metrics = result[34, 2].unpack1("n")
-      expected_size = hmtx.h_metrics ? hmtx.h_metrics.size : mapping.size
-      expect(num_h_metrics).to eq(expected_size)
+      expect(num_h_metrics).to eq(mapping.size)
     end
 
     it "preserves other hhea fields" do

@@ -322,13 +322,20 @@ module Fontisan
       # @param profile [String] subset profile (default "web")
       # @param timestamp [Integer, Time, nil] ignored: Subset::Builder keeps
       #   the source head.modified
+      # @param layout_subset [Boolean] use the layout-aware web subsetter
+      # @param axes [Array<String>, nil] variation axis tags to retain
       # @return [String] binary font bytes
-      def subset(path, unicodes: nil, text: nil, profile: "web", timestamp: nil, layout_subset: true)
+      def subset(path, unicodes: nil, text: nil, profile: "web",
+                 timestamp: nil, layout_subset: true, axes: nil)
         _ = timestamp
         path = path_arg(path)
         font = malformed_font { FontLoader.load(path, mode: :full, lazy: false) }
         codepoints = Array(unicodes).map(&:to_i) + text.to_s.codepoints
-        options = Subset::Options.new(profile: profile, layout_subset: layout_subset)
+        options = Subset::Options.new(
+          profile: profile,
+          layout_subset: layout_subset,
+          axes: Array(axes).map(&:to_s),
+        )
         malformed_font do
           gids = gids_for(font, codepoints, File.basename(path))
           Subset::Builder.new(font, gids, options).build

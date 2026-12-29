@@ -23,14 +23,14 @@ module Fontisan
           data = String.new(encoding: Encoding::BINARY)
           max_advance = 0
 
-          context.mapping.old_ids.each do |old_id|
-            metric = table.metric_for(old_id)
-            next unless metric
-
-            advance = metric[:advance_width]
-            max_advance = advance if advance && advance > max_advance
+          context.mapping.new_ids.each do |new_id|
+            old_id = context.mapping.old_id(new_id)
+            metric = old_id.nil? ? nil : table.metric_for(old_id)
+            advance = metric ? metric[:advance_width].to_i : 0
+            lsb = metric ? metric[:lsb].to_i : 0
+            max_advance = advance if advance > max_advance
             data << [advance].pack("n")
-            data << [metric[:lsb]].pack("n")
+            data << [lsb].pack("n")
           end
 
           context.state.subset_max_advance = max_advance

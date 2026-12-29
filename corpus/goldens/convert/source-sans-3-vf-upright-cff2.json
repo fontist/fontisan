@@ -155,11 +155,15 @@
     },
     "subset:text-latin": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingTableError",
-        "message": "Font has neither glyf nor CFF table"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "9034ff5e82ee7aeb5a08380d07e6dc16c8a724a652bf215690b6e2ecd8f100af",
+        "size": 48768
+      },
       "params": {
         "op": "subset",
         "text": "Hamburgefonstiv 0123"
@@ -167,11 +171,15 @@
     },
     "subset:unicodes-sample": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::MissingTableError",
-        "message": "Font has neither glyf nor CFF table"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "otf",
+        "sha256": "304df6e53e464ada04924bb9e662f176aafdd5879ea03f0d3a2e7dde55e70083",
+        "size": 46704
+      },
       "params": {
         "op": "subset",
         "unicodes": [

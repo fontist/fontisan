@@ -34,6 +34,10 @@ module Fontisan
       #   CBDT+CBLC subsetter so both strategies reuse the same pass
       attr_accessor :color_bitmap_subsetter
 
+      # @return [Variation::Subsetting::AxisSelection, nil] selected design
+      #   axes for this run; nil means keep every axis
+      attr_accessor :axis_selection
+
       def initialize
         @subset_max_advance = 0
       end

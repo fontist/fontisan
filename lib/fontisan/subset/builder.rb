@@ -92,11 +92,23 @@ module Fontisan
       #   File.binwrite('subset.ttf', subset_binary)
       def build
         Fontisan::Engine.record_ruby(:subset)
+        tables = build_tables
+        assemble_font(tables)
+      end
+
+      # Build the subset table map without assembling the font binary.
+      #
+      # Performs closure, glyph mapping and table subsetting and returns
+      # the resulting tag => binary data hash. Used by callers (such as
+      # [Variation::Subsetter]) that rewrite the table set further before
+      # writing a font.
+      #
+      # @return [Hash{String => String}] subset tables
+      def build_tables
         validate_input!
         calculate_closure
         build_mapping
-        tables = subset_tables
-        assemble_font(tables)
+        subset_tables
       end
 
       private
@@ -226,6 +238,9 @@ module Fontisan
 
         # Create table subsetter
         subsetter = TableSubsetter.new(font, mapping, options)
+        if subsetter.respond_to?(:state)
+          subsetter.state.axis_selection = axis_selection
+        end
 
         profile_tables.each do |tag|
           # GDEF has no Ruby parser class; the layout strategy works from the
@@ -235,6 +250,7 @@ module Fontisan
                   else
                     font.table(tag)
                   end
+          table ||= font.table_data(tag)
           next unless table
 
           begin
@@ -246,6 +262,31 @@ module Fontisan
         end
 
         subset
+      end
+
+      # Resolve the requested variation axis selection.
+      #
+      # @return [Variation::Subsetting::AxisSelection, nil] nil when all
+      #   axes are retained (or no axes were requested)
+      def axis_selection
+        requested = Array(options.axes).map(&:to_s).reject(&:empty?)
+        return nil if requested.empty?
+
+        fvar_raw = font.table_data("fvar")
+        unless fvar_raw
+          raise ArgumentError,
+                "Cannot subset axes: font has no fvar table"
+        end
+
+        selection = Variation::Subsetting::AxisSelection.from_fvar(
+          fvar_raw, requested
+        )
+        if selection.keep_indices.empty?
+          raise ArgumentError,
+                "None of the requested axes (#{requested.join(', ')}) exist in the font"
+        end
+
+        selection
       end
 
       # Assemble final font

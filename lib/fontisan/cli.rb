@@ -47,7 +47,7 @@ module Fontisan
     option :validate, type: :string, default: nil,
                       desc: "Run validation checks. Use 'true' for all, or a " \
                             "profile name: default, structural, ots, layout, " \
-                            "variable, hinting, web, spec, per_table"
+                            "variable, hinting, web, spec, per_table, strict"
     option :list_profiles, type: :boolean, default: false,
                            desc: "List available validation profiles and exit"
     option :fail_on_error, type: :boolean, default: true,
@@ -224,6 +224,8 @@ module Fontisan
                         desc: "Drop glyph names from post table"
     option :unicode_ranges, type: :boolean, default: true,
                             desc: "Prune OS/2 Unicode ranges"
+    option :axes, type: :string,
+                  desc: "Variation axes to retain, comma-separated (e.g., 'wght,wdth')"
     # Subset a font to specific glyphs.
     #
     # You must specify one of --text, --glyphs, or --unicode to define
@@ -507,7 +509,7 @@ module Fontisan
       For collections, validates each font and provides a summary report.
 
       Validation is profile-driven: profiles are YAML data under
-      lib/fontisan/validation/profiles/ (19 profiles; run --list for all).
+      lib/fontisan/validation/profiles/ (20 profiles; run --list for all).
 
       Profiles (-p/--profile):
         default          - Basic model requirements + the 21 default audit checks (default)
@@ -517,6 +519,7 @@ module Fontisan
         web              - Web font readiness (web-font requirements + OTS/WOFF2 checks)
         spec_compliance  - OpenType spec compliance (42 requirements)
         fontspector      - Fontspector universal checks (41 checks)
+        strict           - Strict OpenType specification compliance independent of reference quirks
 
       Collection validation with profiles:
         When validating TTC/OTC/dfont collections, the selected profile

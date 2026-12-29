@@ -80,13 +80,12 @@ RSpec.describe Fontisan::Tables::Cpal do
     end
 
     it "supports CPAL version 1" do
-      # Version 1 adds 12 more bytes to header (3 uint32 offsets)
+      # Version 1: 12-byte base header, palette indices, then 3 uint32 offsets
       header = [1, 1, 1, 1, 26].pack("nnnnN")
-      # Version 1 extra fields (all zeros/null for this test)
-      v1_extra = [0, 0, 0].pack("NNN")
       palette_indices = [0].pack("n")
+      v1_offsets = [0, 0, 0].pack("NNN")
       colors = [255, 0, 0, 255].pack("C*")
-      data = header + v1_extra + palette_indices + colors
+      data = header + palette_indices + v1_offsets + colors
 
       cpal = described_class.read(data)
 
@@ -344,16 +343,17 @@ RSpec.describe Fontisan::Tables::Cpal do
       num_entries = 2
       num_records = num_palettes * num_entries
 
-      # Section layout:
-      #   +0   v1 header (24 bytes)
-      #   +24  palette indices (num_palettes × uint16)
-      #   +26  color records (num_records × 4 bytes)
-      #   +N   optional metadata arrays (each preceded by section
-      #        boundary; offsets recorded in header)
-      header_size = 24
+      # Section layout (OpenType CPAL v1):
+      #   +0   12-byte base header
+      #   +12  palette indices (num_palettes × uint16)
+      #   +N   three v1 Offset32 fields (types, labels, entry labels)
+      #   +N   color records (num_records × 4 bytes)
+      #   +N   optional metadata arrays
+      base_header_size = 12
       indices_size = num_palettes * 2
+      v1_offsets_size = 12
       colors_size = num_records * 4
-      colors_offset = header_size + indices_size
+      colors_offset = base_header_size + indices_size + v1_offsets_size
 
       cursor = colors_offset + colors_size
 
@@ -386,15 +386,14 @@ RSpec.describe Fontisan::Tables::Cpal do
         num_palettes,
         num_records,
         colors_offset,
-        types_offset,
-        labels_offset,
-        entry_labels_offset,
-      ].pack("nnnnNNNN")
+      ].pack("nnnnN")
+      v1_offsets = [types_offset, labels_offset, entry_labels_offset].pack("N3")
 
       indices = [0].pack("n*") # palette 0 starts at color record 0
       colors = ([255, 0, 0, 255] * num_records).pack("C*")
 
-      header + indices + colors + types_bytes + labels_bytes + entry_labels_bytes
+      header + indices + v1_offsets + colors + types_bytes +
+        labels_bytes + entry_labels_bytes
     end
 
     it "parses v1 header fields (offsets to metadata arrays)" do
@@ -404,9 +403,30 @@ RSpec.describe Fontisan::Tables::Cpal do
       cpal = described_class.read(data)
 
       expect(cpal.version).to eq(1)
+      expect(cpal.color_records_array_offset).to eq(26)
+      expect(cpal.palette_types_array_offset).to eq(34)
+      expect(cpal.palette_labels_array_offset).to eq(38)
+      expect(cpal.palette_entry_labels_array_offset).to eq(40)
       expect(cpal.palette_types).to eq([0x01])
       expect(cpal.palette_labels).to eq([256])
       expect(cpal.palette_entry_labels).to eq([257, 258])
+    end
+
+    it "reads palette indices immediately after the base header in v1" do
+      # OpenType CPAL v1 layout: 12-byte base header, colorRecordIndices
+      # (numPalettes uint16), then the three v1 Offset32 fields.
+      header = [1, 1, 2, 2, 28].pack("nnnnN")
+      indices = [0, 1].pack("n2")
+      v1_offsets = [0, 0, 0].pack("N3")
+      colors = [255, 0, 0, 255, 0, 255, 0, 255].pack("C*")
+      cpal = described_class.read(header + indices + v1_offsets + colors)
+
+      expect(cpal.version).to eq(1)
+      expect(cpal.palette_indices).to eq([0, 1])
+      expect(cpal.palette(0)).to eq(["#0000FFFF"])
+      expect(cpal.palette(1)).to eq(["#00FF00FF"])
+      expect(cpal.palette_types).to be_nil
+      expect(cpal.palette_labels).to be_nil
     end
 
     it "returns nil for metadata arrays when offsets are zero (absent)" do
@@ -465,6 +485,100 @@ RSpec.describe Fontisan::Tables::Cpal do
       data = build_v1_cpal(palette_types: [0x01])
       cpal = described_class.read(data)
       expect(cpal).to be_valid
+    end
+
+    it "exposes raw palette type bits via palette_type" do
+      data = build_v1_cpal(palette_types: [0x03])
+      cpal = described_class.read(data)
+
+      expect(cpal.palette_type(0)).to eq(0x03)
+      expect(cpal.palette_type(99)).to be_nil
+      expect(cpal.palette_type(-1)).to be_nil
+    end
+
+    it "returns nil from palette_type when no palette_types array" do
+      data = build_v1_cpal
+      cpal = described_class.read(data)
+
+      expect(cpal.palette_type(0)).to be_nil
+    end
+
+    it "exposes color_record_at for a palette entry" do
+      cpal = described_class.read(build_v1_cpal)
+
+      expect(cpal.color_record_at(0, 0)).to eq(
+        { red: 0, green: 0, blue: 255, alpha: 255 },
+      )
+      expect(cpal.color_record_at(0, 1)).to eq(
+        { red: 0, green: 0, blue: 255, alpha: 255 },
+      )
+      expect(cpal.color_record_at(0, 99)).to be_nil
+      expect(cpal.color_record_at(1, 0)).to be_nil
+      expect(cpal.color_record_at(-1, 0)).to be_nil
+      expect(cpal.color_record_at(0, -1)).to be_nil
+    end
+
+    it "exposes palette_color_records for a palette" do
+      cpal = described_class.read(build_v1_cpal)
+      records = cpal.palette_color_records(0)
+
+      expect(records).to be_an(Array)
+      expect(records.length).to eq(2)
+      expect(records[0]).to eq({ red: 0, green: 0, blue: 255, alpha: 255 })
+      expect(cpal.palette_color_records(1)).to be_nil
+      expect(cpal.palette_color_records(-1)).to be_nil
+    end
+
+    it "identifies the COLR foreground palette index sentinel" do
+      cpal = described_class.read(build_v1_cpal)
+
+      expect(described_class::FOREGROUND_PALETTE_INDEX).to eq(0xFFFF)
+      expect(cpal.foreground_palette_index?(0xFFFF)).to be true
+      expect(cpal.foreground_palette_index?(0)).to be false
+    end
+  end
+
+  describe "palette and entry lookup helpers (v0)" do
+    let(:cpal) do
+      header = [0, 2, 2, 4, 16].pack("nnnnN")
+      palette_indices = [0, 2].pack("n*")
+      colors = [
+        255, 0, 0, 255,      # Palette 0, entry 0: blue, opaque
+        0, 255, 0, 128,      # Palette 0, entry 1: green, semi-transparent
+        0, 0, 255, 255,      # Palette 1, entry 0: red, opaque
+        128, 128, 128, 0     # Palette 1, entry 1: gray, transparent
+      ].pack("C*")
+      described_class.read(header + palette_indices + colors)
+    end
+
+    it "returns per-palette color record hashes" do
+      expect(cpal.palette_color_records(0)).to eq(
+        [
+          { red: 0, green: 0, blue: 255, alpha: 255 },
+          { red: 0, green: 255, blue: 0, alpha: 128 },
+        ],
+      )
+      expect(cpal.palette_color_records(1)).to eq(
+        [
+          { red: 255, green: 0, blue: 0, alpha: 255 },
+          { red: 128, green: 128, blue: 128, alpha: 0 },
+        ],
+      )
+    end
+
+    it "returns a color record hash at a palette and entry index" do
+      expect(cpal.color_record_at(0, 1)).to eq(
+        { red: 0, green: 255, blue: 0, alpha: 128 },
+      )
+      expect(cpal.color_record_at(1, 1)).to eq(
+        { red: 128, green: 128, blue: 128, alpha: 0 },
+      )
+      expect(cpal.color_record_at(2, 0)).to be_nil
+      expect(cpal.color_record_at(0, 2)).to be_nil
+    end
+
+    it "returns nil palette_type for v0 tables" do
+      expect(cpal.palette_type(0)).to be_nil
     end
   end
 end
