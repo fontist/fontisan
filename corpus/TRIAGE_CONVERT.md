@@ -45,7 +45,7 @@ Reason: input is a deliberate quirk font (corpus/derive/quirks.rb); Ruby passes 
 - OTS exception: `quirk-empty-optional-tables/format:otf`
 - OTS exception: `quirk-empty-optional-tables/format:woff`
 
-## Variations: Required fvar table is missing (195)
+## Variations: Required fvar table is missing (187)
 
 Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore references (measured: instance and VF->static convert outputs).
 
@@ -210,8 +210,6 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `mona-sans-vf-all-axes/instance:97`
 - OTS exception: `mona-sans-vf-all-axes/instance:98`
 - OTS exception: `mona-sans-vf-all-axes/instance:99`
-- OTS exception: `mona-sans-vf-all-axes/subset:text-latin`
-- OTS exception: `mona-sans-vf-all-axes/subset:unicodes-sample`
 - OTS exception: `noto-sans-vf-wdth-wght/format:woff`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:0`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:1`
@@ -222,8 +220,6 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `noto-sans-vf-wdth-wght/instance:6`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:7`
 - OTS exception: `noto-sans-vf-wdth-wght/instance:8`
-- OTS exception: `noto-sans-vf-wdth-wght/subset:text-latin`
-- OTS exception: `noto-sans-vf-wdth-wght/subset:unicodes-sample`
 - OTS exception: `source-sans-3-vf-italic-ttf/format:woff`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:0`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:1`
@@ -232,8 +228,6 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:4`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:5`
 - OTS exception: `source-sans-3-vf-italic-ttf/instance:6`
-- OTS exception: `source-sans-3-vf-italic-ttf/subset:text-latin`
-- OTS exception: `source-sans-3-vf-italic-ttf/subset:unicodes-sample`
 - OTS exception: `source-sans-3-vf-upright-ttf/format:woff`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:0`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:1`
@@ -242,8 +236,6 @@ Reason: static output drops fvar/gvar but GDEF/GPOS keep ItemVariationStore refe
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:4`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:5`
 - OTS exception: `source-sans-3-vf-upright-ttf/instance:6`
-- OTS exception: `source-sans-3-vf-upright-ttf/subset:text-latin`
-- OTS exception: `source-sans-3-vf-upright-ttf/subset:unicodes-sample`
 
 ## cmap: bad glyph id offset (N > N) (2)
 

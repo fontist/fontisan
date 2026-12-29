@@ -594,6 +594,136 @@ module Fontisan
           subset_layout(data, mapping, true)
         end
 
+        def subset_condition_set(data, abs)
+          count = need16(data, abs)
+          conds = []
+          count.times do |i|
+            off = need32(data, abs + 2 + (i * 4))
+            b = read_bytes(data, abs + off, 8)
+            return nil if b.nil?
+
+            conds << b
+          end
+          pos = 2 + (count * 4)
+          offs = []
+          conds.each do |c|
+            offs << pos
+            pos += c.bytesize
+          end
+          out = bin
+          p16(out, count)
+          offs.each { |o| p32(out, o) }
+          conds.each { |c| out << c }
+          out
+        rescue Abort
+          nil
+        end
+
+        def subset_alternate_feature(data, abs, lookup_map)
+          lookup_count = need16(data, abs + 2)
+          lookups = []
+          lookup_count.times do |i|
+            old = need16(data, abs + 4 + (i * 2))
+            new_lookup = lookup_map[old]
+            lookups << new_lookup unless new_lookup.nil?
+          end
+          return nil if lookups.empty?
+
+          out = bin
+          p16(out, 0)
+          p16(out, lookups.length)
+          lookups.each { |l| p16(out, l) }
+          out
+        rescue Abort
+          nil
+        end
+
+        def subset_feature_table_substitution(data, abs, feat_map, lookup_map)
+          count = need16(data, abs + 4)
+          recs = []
+          count.times do |i|
+            rec = abs + 6 + (i * 6)
+            old_fi = need16(data, rec)
+            new_fi = feat_map[old_fi]
+            next if new_fi.nil?
+
+            feat_off = need32(data, rec + 2)
+            bytes = subset_alternate_feature(data, abs + feat_off, lookup_map)
+            next if bytes.nil?
+
+            recs << [new_fi, bytes]
+          end
+          return nil if recs.empty?
+
+          pos = 6 + (recs.length * 6)
+          offs = []
+          recs.map(&:last).each do |b|
+            offs << pos
+            pos += b.bytesize
+          end
+          out = bin
+          p16(out, 1)
+          p16(out, 0)
+          p16(out, recs.length)
+          recs.each_with_index do |(fi, _), idx|
+            p16(out, fi)
+            p32(out, offs[idx])
+          end
+          recs.map(&:last).each { |b| out << b }
+          out
+        rescue Abort
+          nil
+        end
+
+        def subset_feature_variations(data, fv_off, feat_map, lookup_map)
+          count = need32(data, fv_off + 4)
+          records = []
+          count.times do |i|
+            rec = fv_off + 8 + (i * 8)
+            cond_off = need32(data, rec)
+            fts_off = need32(data, rec + 4)
+            fts = subset_feature_table_substitution(data, fv_off + fts_off, feat_map, lookup_map)
+            next if fts.nil?
+
+            cond = if cond_off != 0
+                     c = subset_condition_set(data, fv_off + cond_off)
+                     return nil if c.nil?
+
+                     c
+                   end
+            records << [cond, fts]
+          end
+          return nil if records.empty?
+
+          pos = 8 + (records.length * 8)
+          entries = []
+          bodies = bin
+          records.each do |cond, fts|
+            coff = 0
+            if cond
+              coff = pos
+              bodies << cond
+              pos += cond.bytesize
+            end
+            foff = pos
+            bodies << fts
+            pos += fts.bytesize
+            entries << [coff, foff]
+          end
+          out = bin
+          p16(out, 1)
+          p16(out, 0)
+          p32(out, entries.length)
+          entries.each do |c, f|
+            p32(out, c)
+            p32(out, f)
+          end
+          out << bodies
+          out
+        rescue Abort
+          nil
+        end
+
         def subset_layout(data, mapping, is_gpos)
           return nil if data.bytesize < 10
 
@@ -602,6 +732,7 @@ module Fontisan
           script_off = need16(data, 4)
           feature_off = need16(data, 6)
           lookup_off = need16(data, 8)
+          feature_var_off = minor >= 1 ? (opt32(data, 10) || 0) : 0
           features = read_feature_records(data, feature_off)
           return nil if features.nil?
 
@@ -676,20 +807,27 @@ module Fontisan
           feature_list = build_feature_list(kept_feats)
           return nil if script_list.nil? || feature_list.nil?
 
+          fv_bytes = if minor >= 1 && feature_var_off != 0
+                       subset_feature_variations(data, feature_var_off, feat_map, lookup_map)
+                     end
           header_len = minor >= 1 ? 14 : 10
           script_pos = header_len
           feature_pos = script_pos + script_list.bytesize
           lookup_pos = feature_pos + feature_list.bytesize
+          fv_pos = lookup_pos + lookup_list.bytesize
           out = bin
           p16(out, major)
           p16(out, minor)
           p16(out, script_pos)
           p16(out, feature_pos)
           p16(out, lookup_pos)
-          p32(out, 0) if minor >= 1
+          if minor >= 1
+            p32(out, fv_bytes ? fv_pos : 0)
+          end
           out << script_list
           out << feature_list
           out << lookup_list
+          out << fv_bytes if fv_bytes
           out
         rescue Abort
           nil
@@ -1668,6 +1806,10 @@ module Fontisan
           (format & 0x00ff).to_s(2).count("1") * 2
         end
 
+        def variation_index?(data, abs)
+          opt16(data, abs + 4) == 0x8000
+        end
+
         def read_device(data, abs)
           start = need16(data, abs)
           end_v = need16(data, abs + 2)
@@ -1712,6 +1854,8 @@ module Fontisan
               v = b.unpack1("n")
               if v.zero?
                 out << "\0\0".b
+              elsif variation_index?(data, src_sub + v)
+                out << "\0\0".b
               else
                 bytes = read_device(data, src_sub + v)
                 abort! if bytes.nil?
@@ -1753,10 +1897,14 @@ module Fontisan
               off = need16(data, abs + field)
               next if off.zero?
 
-              bytes = read_device(data, abs + off)
-              abort! if bytes.nil?
-              out[field, 2] = [out.bytesize].pack("n")
-              out << bytes
+              if variation_index?(data, abs + off)
+                out[field, 2] = "\0\0".b
+              else
+                bytes = read_device(data, abs + off)
+                abort! if bytes.nil?
+                out[field, 2] = [out.bytesize].pack("n")
+                out << bytes
+              end
             end
             out
           end
@@ -2449,7 +2597,12 @@ module Fontisan
                 return nil if b.nil?
 
                 dv_off = need16(data, cv + 4)
-                if dv_off != 0
+                if dv_off.zero? || variation_index?(data, cv + dv_off)
+                  fmt1 = bin
+                  p16(fmt1, 1)
+                  fmt1 << b.byteslice(2, 2)
+                  caret_blobs << fmt1
+                else
                   bytes = read_device(data, cv + dv_off)
                   return nil if bytes.nil?
 
@@ -2458,8 +2611,8 @@ module Fontisan
 
                   b[4, 2] = [new_off].pack("n")
                   b << bytes
+                  caret_blobs << b
                 end
-                caret_blobs << b
               else
                 return nil
               end
@@ -2542,15 +2695,9 @@ module Fontisan
                         end
                         sets
                       end
-          item_store = if version >= 0x0001_0003
-                         item_off = need32(data, 14)
-                         if item_off != 0
-                           store = slice(data, item_off)
-                           return nil if store.nil?
-
-                           store
-                         end
-                       end
+          # The layout subsetter is web-only and the web profile has no fvar;
+          # drop the ItemVariationStore along with the VariationIndex devices.
+          item_store = nil
           attach_list = attach_list_off.zero? ? nil : subset_attach_list(data, attach_list_off, mapping)
           lig_caret = lig_caret_off.zero? ? nil : subset_lig_caret_list(data, lig_caret_off, mapping)
           build_gdef(classes, mark_attach, mark_sets, item_store, attach_list, lig_caret)

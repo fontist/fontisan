@@ -55,6 +55,7 @@ module Fontisan
     FLAG_FONTSPECTOR = 2
     FLAG_PROFILE = 4
     SUBSET_FLAG_LAYOUT = 1
+    SUBSET_FLAG_LEGACY = 2
 
     CONVERT_FAILED = 8
     SUBSET_PROFILE_CODES = { "pdf" => 0, "web" => 1, "minimal" => 2 }.freeze
@@ -192,7 +193,7 @@ module Fontisan
         path = File.path(path)
         gids = subset_glyph_ids(path, unicodes, text)
         head = [SUBSET_PROFILE_CODES.fetch(profile.to_s), gids.size, 0, 0].pack("NNNN")
-        flags = layout_subset ? SUBSET_FLAG_LAYOUT : 0
+        flags = layout_subset ? SUBSET_FLAG_LAYOUT : SUBSET_FLAG_LEGACY
         byte_op(OP_SUBSET, head + gids.pack("N*") + File.binread(path), flags)
       end
 
