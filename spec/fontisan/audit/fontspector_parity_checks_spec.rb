@@ -1679,10 +1679,159 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  # Wave 14: universal GDEF/colour checks and the config-gated skips.
+  describe "fontspector parity wave 14" do
+    def font_with(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+
+        def table_data(tag = nil)
+          tag.nil? ? tables : tables[tag]
+        end
+      end.new(tables)
+    end
+
+    def gdef_with(class_gid:, class_value:, lig_caret: nil)
+      header = [1, 0, 12, 0, lig_caret ? 20 : 0, 0].pack("n6")
+      classdef = [1, class_gid, 1, class_value].pack("n4")
+      header + classdef + (lig_caret || "")
+    end
+
+    def cmap_for(mapping)
+      Struct.new(:unicode_mappings).new(mapping)
+    end
+
+    def hmtx_with(widths)
+      Struct.new(:metrics) do
+        def parsed?
+          true
+        end
+
+        def metric_for(gid)
+          metrics.key?(gid) ? { advance_width: metrics[gid], lsb: 0 } : nil
+        end
+      end.new(widths)
+    end
+
+    describe Fontisan::Audit::Checks::OpentypeGdefSpacingMarksCheck do
+      it ".code returns :'opentype/GDEF_spacing_marks'" do
+        expect(described_class.code).to eq(:"opentype/GDEF_spacing_marks")
+      end
+
+      it "warns about mark-class glyphs with positive advance width" do
+        tables = {
+          "GDEF" => gdef_with(class_gid: 5, class_value: 3),
+          "hmtx" => hmtx_with(5 => 500),
+          "hhea" => Struct.new(:number_of_h_metrics).new(1),
+          "maxp" => Struct.new(:num_glyphs).new(10),
+        }
+        issues = described_class.call(font_with(tables))
+        expect(issues.first.message).to include("* glyph5")
+        tables["hmtx"] = hmtx_with(5 => 0)
+        expect(described_class.call(font_with(tables))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::UniversalArabicSpacingSymbolsCheck do
+      it ".code returns :arabic_spacing_symbols" do
+        expect(described_class.code).to eq(:arabic_spacing_symbols)
+      end
+
+      it "flags spacing symbols in the GDEF mark class" do
+        font = font_with("cmap" => cmap_for(0xFBB2 => 7),
+                         "GDEF" => gdef_with(class_gid: 7, class_value: 3))
+        issues = described_class.call(font)
+        expect(issues.first.message).to eq("U+FBB2 is defined in GDEF as a mark (class 3).")
+        clean = font_with("cmap" => cmap_for(0xFBB2 => 7),
+                          "GDEF" => gdef_with(class_gid: 7, class_value: 1))
+        expect(described_class.call(clean)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::UniversalLegacyAccentsCheck do
+      it ".code returns :legacy_accents" do
+        expect(described_class.code).to eq(:legacy_accents)
+      end
+
+      it "flags zero-width and mark-class legacy accents" do
+        tables = {
+          "cmap" => cmap_for(0x0060 => 3),
+          "GDEF" => gdef_with(class_gid: 3, class_value: 3),
+          "hmtx" => hmtx_with(3 => 0),
+          "hhea" => Struct.new(:number_of_h_metrics).new(1),
+          "maxp" => Struct.new(:num_glyphs).new(10),
+        }
+        issues = described_class.call(font_with(tables))
+        expect(issues.map(&:message).join).to include("Width of legacy accent \"glyph3\" is zero")
+        expect(issues.map(&:message).join).to include("defined in GDEF as a mark")
+        tables["hmtx"] = hmtx_with(3 => 400)
+        tables["GDEF"] = gdef_with(class_gid: 3, class_value: 1)
+        expect(described_class.call(font_with(tables))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::UniversalLigatureCaretsCheck do
+      it ".code returns :ligature_carets" do
+        expect(described_class.code).to eq(:ligature_carets)
+      end
+
+      it "warns when ligature carets are missing or incomplete" do
+        no_carets = gdef_with(class_gid: 5, class_value: 4)
+        issues = described_class.call(font_with("GDEF" => no_carets))
+        expect(issues.first.message).to include("lacks caret position values")
+        empty_carets = [4, 0].pack("nn") + [1, 0].pack("nn")
+        gdef = gdef_with(class_gid: 5, class_value: 4, lig_caret: empty_carets)
+        issues = described_class.call(font_with("GDEF" => gdef))
+        expect(issues.first.message).to include("lacks caret position values")
+        with_carets = [6, 1, 4].pack("nnn") + [1, 1, 5].pack("nnn")
+        gdef = gdef_with(class_gid: 5, class_value: 4, lig_caret: with_carets)
+        expect(described_class.call(font_with("GDEF" => gdef))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::UniversalColorCpalBrightnessCheck do
+      it ".code returns :color_cpal_brightness" do
+        expect(described_class.code).to eq(:color_cpal_brightness)
+      end
+
+      it "warns about COLRv0 layers with very dark or bright colours" do
+        cpal = Struct.new(:color_records).new([{ red: 0, green: 0, blue: 0, alpha: 255 }])
+        layer = Struct.new(:glyph_id, :palette_index).new(9, 0)
+        colr = Struct.new(:version, :layer_records).new(0, [layer])
+        issues = described_class.call(font_with("CPAL" => cpal, "COLR" => colr))
+        expect(issues.first.message).to include("* glyph9")
+        bright = Struct.new(:color_records).new([{ red: 128, green: 128, blue: 128, alpha: 255 }])
+        expect(described_class.call(font_with("CPAL" => bright, "COLR" => colr))).to eq([])
+      end
+    end
+
+    describe "config-gated universal checks" do
+      [
+        Fontisan::Audit::Checks::UniversalRequiredNameIdsCheck,
+        Fontisan::Audit::Checks::UniversalHasGlyphsCheck,
+        Fontisan::Audit::Checks::UniversalHasUnicodesCheck,
+        Fontisan::Audit::Checks::UniversalHasFeaturesCheck,
+        Fontisan::Audit::Checks::UniversalFileSizeCheck,
+        Fontisan::Audit::Checks::UniversalFieldValuesCheck,
+        Fontisan::Audit::Checks::UniversalFontdataNamecheckCheck
+      ].each do |klass|
+        it "#{klass.name.split('::').last} reports no issues without configuration" do
+          expect(klass.call(font_with({}))).to eq([])
+        end
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..13 parity checks" do
+    it ".for(:fontspector) returns the wave-1..14 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(72)
+      expect(checks.size).to eq(84)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)

@@ -166,6 +166,25 @@ module Fontisan
           Checks::OpentypeGlyfUnusedDataCheck
         when :"opentype/vendor_id"
           Checks::OpentypeVendorIdCheck
+        when :"opentype/GDEF_spacing_marks"
+          Checks::OpentypeGdefSpacingMarksCheck
+        when :arabic_spacing_symbols
+          Checks::UniversalArabicSpacingSymbolsCheck
+        when :legacy_accents
+          Checks::UniversalLegacyAccentsCheck
+        when :ligature_carets
+          Checks::UniversalLigatureCaretsCheck
+        when :color_cpal_brightness
+          Checks::UniversalColorCpalBrightnessCheck
+        when :"universal/required_name_ids"
+          Checks::UniversalRequiredNameIdsCheck
+        when :has_glyphs then Checks::UniversalHasGlyphsCheck
+        when :has_unicodes then Checks::UniversalHasUnicodesCheck
+        when :has_features then Checks::UniversalHasFeaturesCheck
+        when :file_size then Checks::UniversalFileSizeCheck
+        when :field_values then Checks::UniversalFieldValuesCheck
+        when :fontdata_namecheck
+          Checks::UniversalFontdataNamecheckCheck
         end
       end
     end
