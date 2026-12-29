@@ -29,7 +29,7 @@ module Fontisan
       uint16 :reserved
       uint16 :value_record_size
       uint16 :value_record_count
-      uint32 :item_variation_store_offset
+      uint16 :item_variation_store_offset
 
       # Value tags for standard metrics
       METRIC_TAGS = {
@@ -38,10 +38,14 @@ module Fontisan
         "hlgp" => :horizontal_line_gap,
         "hcla" => :horizontal_caret_ascender,
         "hcld" => :horizontal_caret_descender,
+        "hcrs" => :horizontal_caret_rise,
+        "hcrn" => :horizontal_caret_run,
         "hcof" => :horizontal_caret_offset,
         "vasc" => :vertical_ascender,
         "vdsc" => :vertical_descender,
         "vlgp" => :vertical_line_gap,
+        "vcrs" => :vertical_caret_rise,
+        "vcrn" => :vertical_caret_run,
         "vcof" => :vertical_caret_offset,
         "xhgt" => :x_height,
         "cpht" => :cap_height,
@@ -62,8 +66,8 @@ module Fontisan
       # Value record structure
       class ValueRecord < Binary::BaseRecord
         string :value_tag, length: 4
-        uint32 :delta_set_outer_index
-        uint32 :delta_set_inner_index
+        uint16 :delta_set_outer_index
+        uint16 :delta_set_inner_index
 
         # Get the metric name for this value tag
         #
@@ -107,8 +111,9 @@ module Fontisan
         return @value_records = [] if value_record_count.zero?
 
         data = raw_data
-        # Value records start after the header (14 bytes: 2+2+2+2+2+4)
-        offset = 14
+        # Value records start after the 12-byte header
+        # (major, minor, reserved, valueRecordSize, valueRecordCount, offset16)
+        offset = 12
 
         @value_records = Array.new(value_record_count) do |i|
           record_offset = offset + (i * value_record_size)

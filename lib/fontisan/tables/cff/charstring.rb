@@ -133,14 +133,16 @@ module Fontisan
         # @param cff2 [Boolean] Interpret as a CFF2 charstring (no width,
         #   vsindex/blend operators)
         # @param blend_state [Cff2::BlendState, nil] Variation state for blend
+        # @param blend_round [Boolean] round blended values to integers
         def initialize(data, private_dict, global_subrs, local_subrs = nil,
-                       cff2: false, blend_state: nil)
+                       cff2: false, blend_state: nil, blend_round: false)
           @data = data
           @private_dict = private_dict
           @global_subrs = global_subrs
           @local_subrs = local_subrs
           @cff2 = cff2
           @blend_state = blend_state
+          @blend_round = blend_round
           @blend_data = []
           @nonlinear_operations = []
 
@@ -472,9 +474,11 @@ module Fontisan
           @blend_data << { num_values: count, num_axes: regions,
                            blends: blends }
           @stack.concat(blends.map do |blend|
-            blend[:deltas].each_with_index.reduce(blend[:base]) do |acc, (delta, r)|
-              acc + (delta * (scalars[r] || 0.0))
+            delta = blend[:deltas].each_with_index.reduce(0.0) do |acc, (d, r)|
+              acc + (d * (scalars[r] || 0.0))
             end
+            delta = (delta + 0.5).floor if @blend_round
+            blend[:base] + delta
           end)
         end
 

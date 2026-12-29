@@ -181,15 +181,20 @@ module Fontisan
       # Get the Private DICT of one Font DICT (normally index 0).
       #
       # @param index [Integer] Font DICT index
+      # @param coords [Array<Float>, nil] normalized location for CFF2 blends
+      # @param round_blends [Boolean] round blended values to integers
       # @return [Cff::PrivateDict, nil] Parsed Private DICT
-      def private_dict(index = 0)
+      def private_dict(index = 0, coords: nil, round_blends: false)
         parse unless @parsed
         return nil unless @font_dicts[index]
 
         @private_dicts ||= {}
-        return @private_dicts[index] if @private_dicts.key?(index)
+        key = [index, coords, round_blends]
+        return @private_dicts[key] if @private_dicts.key?(key)
 
-        @private_dicts[index] = parse_private_dict(@font_dicts[index])
+        @private_dicts[key] = parse_private_dict(
+          @font_dicts[index], coords: coords, round_blends: round_blends
+        )
       end
 
       # Get CharString for a specific glyph
@@ -197,8 +202,11 @@ module Fontisan
       # @param glyph_id [Integer] Glyph ID
       # @param blend_state [BlendState, nil] Blend state used for vsindex and
       #   blend operators (defaults to the default location)
+      # @param coords [Array<Float>, nil] normalized location for CFF2 blends
+      # @param blend_round [Boolean] round blended values to integers
       # @return [Cff::CharString, nil] Interpreted CharString or nil
-      def charstring_for_glyph(glyph_id, blend_state: nil)
+      def charstring_for_glyph(glyph_id, blend_state: nil, coords: nil,
+                               blend_round: false)
         parse unless @parsed
         return nil unless @charstrings_index
         return nil if glyph_id.negative? || glyph_id >= @charstrings_index.count
@@ -207,14 +215,16 @@ module Fontisan
         return nil if charstring_data.nil?
 
         fd_index = @fd_select ? @fd_select[glyph_id].to_i : 0
-        _private_dict, subrs = font_sources[fd_index] || [nil, nil]
+        sources = font_sources(coords: coords, round_blends: blend_round)
+        private_dict, subrs = sources[fd_index] || [nil, nil]
         Cff::CharString.new(
           charstring_data,
-          private_dict(fd_index),
+          private_dict,
           @global_subrs,
           subrs,
           cff2: true,
-          blend_state: blend_state || BlendState.new(@var_store),
+          blend_state: blend_state || BlendState.new(@var_store, coords),
+          blend_round: blend_round,
         )
       end
 
@@ -449,9 +459,14 @@ module Fontisan
         raise CorruptedTableError, "Failed to parse FDSelect: #{e.message}"
       end
 
-      # Private DICT and Local Subr INDEX for each Font DICT, parsed once.
-      def font_sources
-        @font_sources ||= @font_dicts.map do |font_dict|
+      # Private DICT and Local Subr INDEX for each Font DICT, cached per
+      # blend evaluation context.
+      def font_sources(coords: nil, round_blends: false)
+        @font_sources ||= {}
+        key = [coords, round_blends]
+        return @font_sources[key] if @font_sources.key?(key)
+
+        @font_sources[key] = @font_dicts.map do |font_dict|
           info = font_dict[PRIVATE_OPERATOR]
           next [nil, nil] unless info.is_a?(Array) && info.length == 2
 
@@ -461,7 +476,10 @@ module Fontisan
           bytes = raw_data.byteslice(offset, size)
           next [nil, nil] unless bytes
 
-          priv = Cff::PrivateDict.new(bytes, cff2: true, var_store: @var_store)
+          priv = Cff::PrivateDict.new(bytes, cff2: true,
+                                             var_store: @var_store,
+                                             coords: coords,
+                                             round_blends: round_blends)
           [priv, parse_local_subrs(priv, offset)]
         end
       end
@@ -478,7 +496,7 @@ module Fontisan
         raise CorruptedTableError, "Failed to parse Local Subr INDEX: #{e.message}"
       end
 
-      def parse_private_dict(font_dict)
+      def parse_private_dict(font_dict, coords: nil, round_blends: false)
         info = font_dict[PRIVATE_OPERATOR]
         return nil unless info.is_a?(Array) && info.length == 2
 
@@ -488,7 +506,9 @@ module Fontisan
         bytes = raw_data.byteslice(offset, size)
         return nil unless bytes
 
-        Cff::PrivateDict.new(bytes, cff2: true, var_store: @var_store)
+        Cff::PrivateDict.new(bytes, cff2: true, var_store: @var_store,
+                                    coords: coords,
+                                    round_blends: round_blends)
       rescue CorruptedTableError => e
         raise CorruptedTableError, "Failed to parse Private DICT: #{e.message}"
       end

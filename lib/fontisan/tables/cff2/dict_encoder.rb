@@ -27,7 +27,7 @@ module Fontisan
             [(v >> 8) + 247, v & 0xFF].pack("CC")
           when -1131..-108
             v = -value - 108
-            [(-(v >> 8)) + 251, -(v & 0xFF) & 0xFF].pack("CC")
+            [251 + (v >> 8), v & 0xFF].pack("CC")
           when -32768..32767
             [28, value].pack("Cn")
           else

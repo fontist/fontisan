@@ -59,7 +59,7 @@ module Fontisan
       #
       # @return [Hash<String, String>] Map of table tags to binary data
       def generate
-        Instancing::TrueTypeInstancer.new(@font.table_data, @coordinates).call
+        Instancing.for(@font.table_data, @coordinates).call
       end
 
       # Generate a named instance

@@ -10,8 +10,9 @@ module Fontisan
       #
       # @see https://learn.microsoft.com/en-us/typography/opentype/spec/MVAR
       module Mvar
-        HEADER_SIZE = 10 # majorVersion(2) + minorVersion(2) + valueRecordSize(2) +
-        #                valueRecordCount(2) + itemVariationStoreOffset(2)
+        HEADER_SIZE = 12 # majorVersion(2) + minorVersion(2) + reserved(2) +
+        #                valueRecordSize(2) + valueRecordCount(2) +
+        #                itemVariationStoreOffset(2)
         VALUE_RECORD_SIZE = 8 # tag(4) + outerIndex(2) + innerIndex(2)
 
         # @param default_metrics [Hash<Symbol, Integer>] e.g. { hasc: 800, hdsc: -200 }
@@ -46,6 +47,7 @@ module Fontisan
           io = +""
           io << [1].pack("n")                # majorVersion
           io << [0].pack("n")                # minorVersion
+          io << [0].pack("n")                # reserved
           io << [VALUE_RECORD_SIZE].pack("n")
           io << [tags.size].pack("n")        # valueRecordCount
           io << [store_offset].pack("n")     # itemVariationStoreOffset (Offset16)
