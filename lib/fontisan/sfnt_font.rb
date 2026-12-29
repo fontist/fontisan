@@ -98,6 +98,14 @@ module Fontisan
     # Whether lazy loading is enabled
     attr_accessor :lazy_load_enabled
 
+    # Path the font was loaded from (nil for in-memory sources). Checks that
+    # need the original file bytes (strict spec directory and checksum
+    # verification) read it from here.
+    attr_accessor :source_path
+
+    # Offset of this font within +source_path+ (non-zero for collection faces).
+    attr_accessor :source_offset
+
     # Map table tag to parser class (cached as constant for performance)
     #
     # @return [Hash<String, Class>] Mapping of table tags to parser classes
@@ -163,6 +171,7 @@ module Fontisan
       font.initialize_storage
       font.loading_mode = mode
       font.lazy_load_enabled = lazy
+      font.source_path = path.to_s.dup.freeze
 
       lazy ? load_lazy(path, font) : load_eager(path, font)
     end
@@ -216,6 +225,8 @@ module Fontisan
       font = read(io)
       font.initialize_storage
       font.loading_mode = mode
+      font.source_path = io.path.to_s.dup.freeze if io.is_a?(File)
+      font.source_offset = offset
       font.read_table_data(io)
       font
     end
@@ -233,6 +244,8 @@ module Fontisan
       @loading_mode = LoadingModes::FULL
       @lazy_load_enabled = false
       @io_source = nil
+      @source_path = nil
+      @source_offset = 0
     end
 
     # Read table data for all tables in the font
