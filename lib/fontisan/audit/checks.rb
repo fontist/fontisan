@@ -196,6 +196,38 @@ module Fontisan
                "fontisan/audit/checks/universal_field_values_check"
       autoload :UniversalFontdataNamecheckCheck,
                "fontisan/audit/checks/universal_fontdata_namecheck_check"
+      autoload :GooglefontsNameFamilynameFirstCharCheck,
+               "fontisan/audit/checks/googlefonts_name_familyname_first_char_check"
+      autoload :GooglefontsNameDescriptionMaxLengthCheck,
+               "fontisan/audit/checks/googlefonts_name_description_max_length_check"
+      autoload :GooglefontsNameVersionFormatCheck,
+               "fontisan/audit/checks/googlefonts_name_version_format_check"
+      autoload :GooglefontsNameLineBreaksCheck,
+               "fontisan/audit/checks/googlefonts_name_line_breaks_check"
+      autoload :GooglefontsNameRfnCheck,
+               "fontisan/audit/checks/googlefonts_name_rfn_check"
+      autoload :GooglefontsNameIllegalParticlesCheck,
+               "fontisan/audit/checks/googlefonts_name_illegal_particles_check"
+      autoload :GooglefontsSeparatorGlyphsCheck,
+               "fontisan/audit/checks/googlefonts_separator_glyphs_check"
+      autoload :GooglefontsVarfontHasHvarCheck,
+               "fontisan/audit/checks/googlefonts_varfont_has_hvar_check"
+      autoload :GooglefontsVarfontSlntNeedsItalicCheck,
+               "fontisan/audit/checks/googlefonts_varfont_slnt_needs_italic_check"
+      autoload :GooglefontsFstypeCheck,
+               "fontisan/audit/checks/googlefonts_fstype_check"
+      autoload :GooglefontsUnitsperemCheck,
+               "fontisan/audit/checks/googlefonts_unitsperem_check"
+      autoload :GooglefontsUseTypoMetricsCheck,
+               "fontisan/audit/checks/googlefonts_use_typo_metrics_check"
+      autoload :GooglefontsNoObliqueBitCheck,
+               "fontisan/audit/checks/googlefonts_no_oblique_bit_check"
+      autoload :GooglefontsColorFontsCheck,
+               "fontisan/audit/checks/googlefonts_color_fonts_check"
+      autoload :GooglefontsHasTtfautohintParamsCheck,
+               "fontisan/audit/checks/googlefonts_has_ttfautohint_params_check"
+      autoload :GooglefontsParametricAxesHiddenCheck,
+               "fontisan/audit/checks/googlefonts_parametric_axes_hidden_check"
     end
   end
 end

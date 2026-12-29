@@ -158,15 +158,33 @@
               "category": "opentype/font_version",
               "message": "Check opentype/font_version failed to execute: RuntimeError: No name ID 5",
               "severity": "fatal"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/has_ttfautohint_params",
+              "location": "name.nameID.5",
+              "message": "Font is lacking ttfautohint params on its version strings on the name table.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 11,
+            "error_count": 12,
             "fatal_count": 1,
             "info_count": 1,
             "passed": false,
-            "total": 18,
-            "warning_count": 5
+            "total": 21,
+            "warning_count": 7
           },
           "weight_class": 400,
           "width_class": 5

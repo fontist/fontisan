@@ -878,15 +878,45 @@
               "location": "fvar.instances",
               "message": "The font does not have a default instance.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/name/illegal_particles",
+              "location": "name",
+              "message": "Family name 'Mona Sans VF' (nameID FAMILY_NAME) contains illegal particle(s): VF. Should be 'Mona Sans'.",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/name/illegal_particles",
+              "location": "name",
+              "message": "Family name 'Mona Sans VF' (nameID TYPOGRAPHIC_FAMILY_NAME) contains illegal particle(s): VF. Should be 'Mona Sans'.",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/varfont/has_HVAR",
+              "location": "HVAR",
+              "message": "All variable fonts on the Google Fonts collection must have a properly set HVAR table in order to avoid costly text-layout operations on certain platforms.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 109,
+            "error_count": 112,
             "fatal_count": 0,
             "info_count": 5,
             "passed": false,
-            "total": 117,
-            "warning_count": 3
+            "total": 122,
+            "warning_count": 5
           },
           "version": "Version 2.027;Glyphs 3.4.1 (3436)",
           "weight_class": 400,

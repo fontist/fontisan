@@ -390,15 +390,33 @@
               "location": "fvar.instances",
               "message": "ExtraLight instance has the same coordinates as the default instance; its subfamily name should be Regular.\n\nNote: If the default instance really is meant to be called ExtraLight, the problem may be that the font lacks NameID 17, which should probably be present and set to ExtraLight.",
               "severity": "error"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/use_typo_metrics",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2.fsSelection bit 7 (USE_TYPO_METRICS) was NOT set.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 2,
+            "error_count": 3,
             "fatal_count": 0,
             "info_count": 27,
             "passed": false,
-            "total": 33,
-            "warning_count": 4
+            "total": 36,
+            "warning_count": 6
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 200,

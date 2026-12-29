@@ -316,6 +316,18 @@
               "location": "OS/2.fsSelection",
               "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -323,8 +335,8 @@
             "fatal_count": 0,
             "info_count": 7,
             "passed": false,
-            "total": 31,
-            "warning_count": 4
+            "total": 33,
+            "warning_count": 6
           },
           "version": "Version 1.000",
           "weight_class": 400,
@@ -423,15 +435,33 @@
               "category": "opentype/font_version",
               "message": "Check opentype/font_version failed to execute: RuntimeError: No name ID 5",
               "severity": "fatal"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/has_ttfautohint_params",
+              "location": "name.nameID.5",
+              "message": "Font is lacking ttfautohint params on its version strings on the name table.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 6,
+            "error_count": 7,
             "fatal_count": 1,
             "info_count": 1,
             "passed": false,
-            "total": 12,
-            "warning_count": 4
+            "total": 15,
+            "warning_count": 6
           },
           "weight_class": 400,
           "width_class": 5
@@ -529,15 +559,33 @@
               "category": "opentype/font_version",
               "message": "Check opentype/font_version failed to execute: RuntimeError: No name ID 5",
               "severity": "fatal"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/has_ttfautohint_params",
+              "location": "name.nameID.5",
+              "message": "Font is lacking ttfautohint params on its version strings on the name table.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 6,
+            "error_count": 7,
             "fatal_count": 1,
             "info_count": 1,
             "passed": false,
-            "total": 12,
-            "warning_count": 4
+            "total": 15,
+            "warning_count": 6
           },
           "weight_class": 400,
           "width_class": 5
@@ -732,6 +780,18 @@
               "location": "OS/2.fsSelection",
               "message": "OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -739,8 +799,8 @@
             "fatal_count": 0,
             "info_count": 6,
             "passed": false,
-            "total": 28,
-            "warning_count": 4
+            "total": 30,
+            "warning_count": 6
           },
           "version": "Version 1.000",
           "weight_class": 400,

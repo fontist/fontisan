@@ -185,6 +185,38 @@ module Fontisan
         when :field_values then Checks::UniversalFieldValuesCheck
         when :fontdata_namecheck
           Checks::UniversalFontdataNamecheckCheck
+        when :"googlefonts/name/familyname_first_char"
+          Checks::GooglefontsNameFamilynameFirstCharCheck
+        when :"googlefonts/name/description_max_length"
+          Checks::GooglefontsNameDescriptionMaxLengthCheck
+        when :"googlefonts/name/version_format"
+          Checks::GooglefontsNameVersionFormatCheck
+        when :"googlefonts/name/line_breaks"
+          Checks::GooglefontsNameLineBreaksCheck
+        when :"googlefonts/name/rfn"
+          Checks::GooglefontsNameRfnCheck
+        when :"googlefonts/name/illegal_particles"
+          Checks::GooglefontsNameIllegalParticlesCheck
+        when :"googlefonts/separator_glyphs"
+          Checks::GooglefontsSeparatorGlyphsCheck
+        when :"googlefonts/varfont/has_HVAR"
+          Checks::GooglefontsVarfontHasHvarCheck
+        when :"googlefonts/varfont/slnt_needs_italic"
+          Checks::GooglefontsVarfontSlntNeedsItalicCheck
+        when :"googlefonts/fstype"
+          Checks::GooglefontsFstypeCheck
+        when :"googlefonts/unitsperem"
+          Checks::GooglefontsUnitsperemCheck
+        when :"googlefonts/use_typo_metrics"
+          Checks::GooglefontsUseTypoMetricsCheck
+        when :"googlefonts/no_oblique_bit"
+          Checks::GooglefontsNoObliqueBitCheck
+        when :"googlefonts/color_fonts"
+          Checks::GooglefontsColorFontsCheck
+        when :"googlefonts/has_ttfautohint_params"
+          Checks::GooglefontsHasTtfautohintParamsCheck
+        when :"googlefonts/parametric_axes_hidden"
+          Checks::GooglefontsParametricAxesHiddenCheck
         end
       end
     end
