@@ -398,15 +398,33 @@
               "location": "GDEF.glyphClassDef",
               "message": "The following glyphs seem to be spacing (because they have width > 0 on the hmtx table) so they may be in the GDEF mark glyph class by mistake, or they should have zero width instead:\n\n* uni0315",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/use_typo_metrics",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2.fsSelection bit 7 (USE_TYPO_METRICS) was NOT set.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 1,
+            "error_count": 2,
             "fatal_count": 0,
             "info_count": 28,
             "passed": false,
-            "total": 35,
-            "warning_count": 6
+            "total": 38,
+            "warning_count": 8
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 200,

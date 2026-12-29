@@ -386,15 +386,33 @@
               "location": "GDEF.ligCaretList",
               "message": "This font lacks caret position values for ligature glyphs on its GDEF table.",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/use_typo_metrics",
+              "location": "OS/2.fsSelection",
+              "message": "OS/2.fsSelection bit 7 (USE_TYPO_METRICS) was NOT set.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 0,
+            "error_count": 1,
             "fatal_count": 2,
             "info_count": 28,
             "passed": false,
-            "total": 35,
-            "warning_count": 5
+            "total": 38,
+            "warning_count": 7
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 400,

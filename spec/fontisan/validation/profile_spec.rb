@@ -36,9 +36,9 @@ RSpec.describe Fontisan::Validation::Profile do
                                                     "ots_compatibility")
     end
 
-    it "keeps the Fontspector profile at the 84 universal checks" do
+    it "keeps the Fontspector profile at the 100 universal checks" do
       profile = Fontisan::Validation::Runner.profile(:fontspector)
-      expect(profile.requirements.size).to eq(84)
+      expect(profile.requirements.size).to eq(100)
       expect(profile.requirements).to all(
         be_a(Fontisan::Validation::Requirements::CheckRequirement),
       )

@@ -1828,10 +1828,228 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
     end
   end
 
+  # Wave 15: Google Fonts profile checks (name-table, OS/2, colour tables).
+  describe "fontspector parity wave 15" do
+    def font_with(tables)
+      Struct.new(:tables) do
+        def has_table?(tag)
+          tables.key?(tag)
+        end
+
+        def table(tag)
+          tables[tag]
+        end
+
+        def table_data(tag = nil)
+          tag.nil? ? tables : tables[tag]
+        end
+      end.new(tables)
+    end
+
+    def fake_name(records)
+      recs = records.map do |name_id, value|
+        Struct.new(:platform_id, :encoding_id, :language_id, :name_id, :string)
+          .new(3, 1, 1033, name_id, value)
+      end
+      name = Struct.new(:name_records) do
+        def decode_all_strings; end
+
+        def english_name(name_id)
+          rec = name_records.find { |r| r.name_id == name_id }
+          rec&.string
+        end
+      end
+      name.new(recs)
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameFamilynameFirstCharCheck do
+      it "flags family names starting with a digit" do
+        bad = font_with("name" => fake_name([[1, "1badname"]]))
+        expect(described_class.call(bad).first.message)
+          .to eq("Font family name '1badname' begins with a digit!")
+        ok = font_with("name" => fake_name([[1, "Mada"]]))
+        expect(described_class.call(ok)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameDescriptionMaxLengthCheck do
+      it "warns on descriptions over 200 characters" do
+        long = fake_name([[10, "a" * 201]])
+        expect(described_class.call(font_with("name" => long)).first.severity).to eq("warning")
+        ok = fake_name([[10, "a" * 200]])
+        expect(described_class.call(font_with("name" => ok))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameVersionFormatCheck do
+      it "requires Version X.Y format strings" do
+        ok = font_with("name" => fake_name([[5, "Version 1.000; extra"]]))
+        expect(described_class.call(ok)).to eq([])
+        bad = font_with("name" => fake_name([[5, "invalid-version"]]))
+        issues = described_class.call(bad)
+        expect(issues.first.message).to include("Current version string is: \"invalid-version\"")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameLineBreaksCheck do
+      it "flags line breaks in name entries" do
+        bad = font_with("name" => fake_name([[1, "bad\nstring"]]))
+        expect(described_class.call(bad).first.message).to eq("Name entry 1 on platform 3 contains a line-break.")
+        ok = font_with("name" => fake_name([[1, "fine"]]))
+        expect(described_class.call(ok)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameRfnCheck do
+      it "fails on Reserved Font Name matching the family and warns otherwise" do
+        bad = fake_name([[1, "Nunito"],
+                         [0, "Copyright 2022 with Reserved Font Name Nunito."]])
+        expect(described_class.call(font_with("name" => bad)).first.severity).to eq("error")
+        warn = fake_name([[1, "Nunito"],
+                          [0, "Copyright 2022 with Reserved Font Name OldName."]])
+        expect(described_class.call(font_with("name" => warn)).first.severity).to eq("warning")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNameIllegalParticlesCheck do
+      it "flags VF and version-number particles" do
+        vf = fake_name([[1, "Foo VF"]])
+        expect(described_class.call(font_with("name" => vf)).first.message)
+          .to include("Should be 'Foo'.")
+        ver = fake_name([[16, "Foo v1.2 Bar"]])
+        issues = described_class.call(font_with("name" => ver))
+        expect(issues.first.message).to include("nameID TYPOGRAPHIC_FAMILY_NAME")
+        expect(described_class.call(font_with("name" => fake_name([[1, "Foo Bar"]])))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsSeparatorGlyphsCheck do
+      it "warns about missing separator glyph codepoints" do
+        cmap = Struct.new(:unicode_mappings).new({ 0x2028 => 5 })
+        issues = described_class.call(font_with("cmap" => cmap))
+        expect(issues.first.message).to eq("Missing separator glyph U+2029")
+        both = Struct.new(:unicode_mappings).new({ 0x2028 => 5, 0x2029 => 6 })
+        expect(described_class.call(font_with("cmap" => both))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsVarfontHasHvarCheck do
+      it "requires HVAR for variable fonts" do
+        bad = font_with("fvar" => Object.new)
+        expect(described_class.call(bad).first.message).to include("HVAR table")
+        ok = font_with("fvar" => Object.new, "HVAR" => true)
+        expect(described_class.call(ok)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsVarfontSlntNeedsItalicCheck do
+      def fvar_with_tags(*tags)
+        axes = tags.map { |t| Struct.new(:axis_tag).new(t) }
+        Struct.new(:axes).new(axes)
+      end
+
+      it "warns when slnt has no ital axis" do
+        issues = described_class.call(font_with("fvar" => fvar_with_tags("slnt")))
+        expect(issues.first.message).to include("has a 'slnt' (Slant) axis but no 'ital' axis")
+        ok = font_with("fvar" => fvar_with_tags("slnt", "ital"))
+        expect(described_class.call(ok)).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsFstypeCheck do
+      it "flags non-zero fsType values with restriction texts" do
+        os2 = Struct.new(:fs_type).new(0x0002)
+        issues = described_class.call(font_with("OS/2" => os2))
+        expect(issues.first.message).to include("must not be modified")
+        expect(issues.first.message).to include("No such DRM restrictions")
+        ok = Struct.new(:fs_type).new(0)
+        expect(described_class.call(font_with("OS/2" => ok))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsUnitsperemCheck do
+      it "flags huge and tiny em sizes" do
+        large = Struct.new(:units_per_em).new(5000)
+        expect(described_class.call(font_with("head" => large)).first.message)
+          .to include("may be too large")
+        tiny = Struct.new(:units_per_em).new(8)
+        expect(described_class.call(font_with("head" => tiny)).first.message)
+          .to include("typically these: [16, 32, 64")
+        ok = Struct.new(:units_per_em).new(1000)
+        expect(described_class.call(font_with("head" => ok))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsUseTypoMetricsCheck do
+      it "requires fsSelection bit 7 and skips CJK fonts" do
+        os2 = Struct.new(:fs_selection).new(0)
+        issues = described_class.call(font_with("OS/2" => os2))
+        expect(issues.first.message).to include("USE_TYPO_METRICS")
+        ok = Struct.new(:fs_selection).new(0x0080)
+        expect(described_class.call(font_with("OS/2" => ok))).to eq([])
+        cjk_cmap = Struct.new(:unicode_mappings).new(
+          (0x4E00...(0x4E00 + 151)).to_h { |cp| [cp, cp] },
+        )
+        expect(described_class.call(font_with("OS/2" => os2, "cmap" => cjk_cmap))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsNoObliqueBitCheck do
+      it "flags the OBLIQUE fsSelection bit" do
+        os2 = Struct.new(:fs_selection).new(0x0200)
+        issues = described_class.call(font_with("OS/2" => os2))
+        expect(issues.first.message).to include("OBLIQUE bit (bit 9) is set")
+        ok = Struct.new(:fs_selection).new(0)
+        expect(described_class.call(font_with("OS/2" => ok))).to eq([])
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsColorFontsCheck do
+      it "flags the COLR/SVG mismatches" do
+        v0_svg = font_with("COLR" => [0].pack("n"), "SVG " => true)
+        expect(described_class.call(v0_svg).first.message).to include("COLR v0 table")
+        v1 = font_with("COLR" => [1].pack("n"))
+        expect(described_class.call(v1).first.message).to include("COLRv1 but no SVG")
+        var_svg = font_with("SVG " => true, "fvar" => true)
+        msgs = described_class.call(var_svg).map(&:message)
+        expect(msgs.join).to include("variable font and SVG does not support")
+        expect(msgs.join).to include("Font only has an SVG table")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsHasTtfautohintParamsCheck do
+      it "reports the params, or fails when they are missing" do
+        hinted = fake_name([[5, "Version 1.000; ttfautohint (v1.8.4) -l 8 -r 50"]])
+        issues = described_class.call(font_with("name" => hinted))
+        expect(issues.first.severity).to eq("info")
+        expect(issues.first.message).to eq("Font has ttfautohint params (-l 8 -r 50)")
+        plain = fake_name([[5, "Version 1.000"]])
+        expect(described_class.call(font_with("name" => plain))).to eq([])
+        empty = fake_name([[5, "Version 1.000; ttfautohint (v1.8.4) "]])
+        issues = described_class.call(font_with("name" => empty))
+        expect(issues.first.severity).to eq("error")
+      end
+    end
+
+    describe Fontisan::Audit::Checks::GooglefontsParametricAxesHiddenCheck do
+      def fvar_axis(tag, flags)
+        Struct.new(:axis_tag, :flags).new(tag, flags)
+      end
+
+      it "requires the HIDDEN_AXIS flag on parametric axes" do
+        bad = Struct.new(:axes).new([fvar_axis("XOPQ", 0)])
+        issues = described_class.call(font_with("fvar" => bad))
+        expect(issues.first.message).to include("Parametric axis 'XOPQ' (Thick Stroke)")
+        ok = Struct.new(:axes).new([fvar_axis("XOPQ", 1)])
+        expect(described_class.call(font_with("fvar" => ok))).to eq([])
+      end
+    end
+  end
+
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..14 parity checks" do
+    it ".for(:fontspector) returns the wave-1..15 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(84)
+      expect(checks.size).to eq(100)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)

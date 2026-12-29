@@ -112,6 +112,18 @@
               "location": "OS/2.xAvgCharWidth",
               "message": "OS/2 xAvgCharWidth is 1000 but it should be 999 which corresponds to the average of the widths of all glyphs in the font. These are similar values, which may be a symptom of the slightly different calculation of the xAvgCharWidth value in font editors. There's further discussion on this at https://github.com/fonttools/fontbakery/issues/1622",
               "severity": "info"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2028",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/separator_glyphs",
+              "location": "cmap",
+              "message": "Missing separator glyph U+2029",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -119,8 +131,8 @@
             "fatal_count": 0,
             "info_count": 7,
             "passed": true,
-            "total": 10,
-            "warning_count": 3
+            "total": 12,
+            "warning_count": 5
           },
           "version": "Version 2.170",
           "weight_class": 400,

@@ -254,3 +254,51 @@ requirements:
   - id: fontdata_namecheck
     type: check
     check: fontdata_namecheck
+  - id: googlefonts/name/familyname_first_char
+    type: check
+    check: googlefonts/name/familyname_first_char
+  - id: googlefonts/name/description_max_length
+    type: check
+    check: googlefonts/name/description_max_length
+  - id: googlefonts/name/version_format
+    type: check
+    check: googlefonts/name/version_format
+  - id: googlefonts/name/line_breaks
+    type: check
+    check: googlefonts/name/line_breaks
+  - id: googlefonts/name/rfn
+    type: check
+    check: googlefonts/name/rfn
+  - id: googlefonts/name/illegal_particles
+    type: check
+    check: googlefonts/name/illegal_particles
+  - id: googlefonts/separator_glyphs
+    type: check
+    check: googlefonts/separator_glyphs
+  - id: googlefonts/varfont/has_HVAR
+    type: check
+    check: googlefonts/varfont/has_HVAR
+  - id: googlefonts/varfont/slnt_needs_italic
+    type: check
+    check: googlefonts/varfont/slnt_needs_italic
+  - id: googlefonts/fstype
+    type: check
+    check: googlefonts/fstype
+  - id: googlefonts/unitsperem
+    type: check
+    check: googlefonts/unitsperem
+  - id: googlefonts/use_typo_metrics
+    type: check
+    check: googlefonts/use_typo_metrics
+  - id: googlefonts/no_oblique_bit
+    type: check
+    check: googlefonts/no_oblique_bit
+  - id: googlefonts/color_fonts
+    type: check
+    check: googlefonts/color_fonts
+  - id: googlefonts/has_ttfautohint_params
+    type: check
+    check: googlefonts/has_ttfautohint_params
+  - id: googlefonts/parametric_axes_hidden
+    type: check
+    check: googlefonts/parametric_axes_hidden
