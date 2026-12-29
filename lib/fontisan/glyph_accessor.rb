@@ -299,6 +299,13 @@ module Fontisan
       font.table("CFF ") != nil
     end
 
+    # Check if font uses CFF2 outlines (CFF2 table)
+    #
+    # @return [Boolean] True if font has CFF2 table
+    def cff2?
+      font.has_table?("CFF2")
+    end
+
     # Calculate glyph closure for subsetting
     #
     # This method recursively tracks all glyphs needed for a given set of
@@ -335,7 +342,7 @@ module Fontisan
       glyph_ids.each { |id| result.add(id) if glyph_exists?(id) }
 
       # CFF fonts have no composite glyphs, so return early
-      return result if cff?
+      return result if cff? || cff2?
 
       # Recursively collect composite dependencies (TrueType only)
       to_process = result.to_a.dup

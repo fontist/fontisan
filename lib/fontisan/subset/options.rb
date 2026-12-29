@@ -92,6 +92,16 @@ module Fontisan
       # @return [Array<String>] array of feature tags to retain
       attribute :features, :string, collection: true, default: -> { [] }
 
+      # Variation axes to retain in the subset
+      #
+      # An empty array keeps every axis of the source variable font.
+      # Otherwise the listed axis tags (e.g. ['wght']) are retained and
+      # all others are pruned from fvar, avar, STAT, gvar, cvar, HVAR,
+      # VVAR, MVAR and CFF2.
+      #
+      # @return [Array<String>] array of axis tags to retain
+      attribute :axes, :string, collection: true, default: -> { [] }
+
       # Script tags to retain in the subset
       #
       # An array containing "*" means all scripts are retained. Specify
@@ -112,6 +122,7 @@ module Fontisan
       # @option attributes [Boolean] :include_null (false) include .null
       # @option attributes [Array<String>] :features ([]) features to keep
       # @option attributes [Array<String>] :scripts (["*"]) scripts to keep
+      # @option attributes [Array<String>] :axes ([]) variation axes to keep
       def initialize(attributes = {})
         super
       end
@@ -135,7 +146,7 @@ module Fontisan
       # @raise [ArgumentError] if profile is invalid
       # @return [Boolean] true if valid
       def validate!
-        valid_profiles = %w[pdf web minimal custom]
+        valid_profiles = %w[pdf web minimal full custom]
         unless valid_profiles.include?(profile)
           raise ArgumentError,
                 "Invalid profile '#{profile}'. Must be one of: #{valid_profiles.join(', ')}"

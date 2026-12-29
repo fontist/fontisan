@@ -312,11 +312,6 @@ Ruby raises on these inputs today; the golden keeps class and masked message.
 - Reference error: `quirk-empty-cmap-table/subset:text-latin`
 - Reference error: `quirk-empty-cmap-table/subset:unicodes-sample`
 
-## Fontisan::MissingTableError: Font has neither glyf nor CFF table (2)
-
-- Reference error: `source-sans-3-vf-upright-cff2/subset:text-latin`
-- Reference error: `source-sans-3-vf-upright-cff2/subset:unicodes-sample`
-
 ## Fontisan::MissingVariationTableError: Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet) (7)
 
 - Reference error: `source-sans-3-vf-upright-cff2/instance:0`

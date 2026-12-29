@@ -219,8 +219,8 @@
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "f12293a6226fecb522859be46acf17f4587a8913ee36a5068d024c5d2f63393a",
-        "size": 6780
+        "sha256": "fb78a02cd13a49681570da6ab36bbb736fe2c96b40046a51fd302dcf1d0bb847",
+        "size": 11792
       },
       "params": {
         "op": "subset",
@@ -235,8 +235,8 @@
       "outcome": "ok",
       "output": {
         "format": "ttf",
-        "sha256": "1a272181ac1e2bb57bc8e721536b8a242522d0af3817d334e0c7db40a16dd850",
-        "size": 3800
+        "sha256": "900bfb2deeb9e975fc736ef74f967cdf0e0ef686401d4885b4b42fb750e5cabd",
+        "size": 6552
       },
       "params": {
         "op": "subset",

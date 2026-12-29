@@ -48,6 +48,7 @@ module Fontisan
       # @option options [Boolean] :drop_hints Drop hinting instructions
       # @option options [Boolean] :drop_names Drop glyph names
       # @option options [Boolean] :unicode_ranges Prune OS/2 Unicode ranges
+      # @option options [String, Array<String>] :axes Variation axis tags to retain
       def initialize(font_path, options = {})
         super(font_path, options)
         @output_path = options[:output]
@@ -112,7 +113,8 @@ module Fontisan
       def routed_gate
         profile = options[:profile] || "pdf"
         return nil if options[:glyphs] || options[:retain_gids] || options[:drop_hints] ||
-          options[:drop_names] || options[:unicode_ranges] == false || options[:verbose]
+          options[:drop_names] || options[:unicode_ranges] == false || options[:verbose] ||
+          !parse_axes_option.empty?
         return nil unless ROUTED_PROFILES.include?(profile)
 
         input = options[:text] ? { text: options[:text] } : { unicodes: parse_unicode(options[:unicode]) }
@@ -278,7 +280,16 @@ module Fontisan
           unicode_ranges: options[:unicode_ranges].nil? || options[:unicode_ranges],
           include_notdef: true,
           include_null: false,
+          axes: parse_axes_option,
         )
+      end
+
+      # Parse the comma/space separated axis tag list.
+      #
+      # @return [Array<String>]
+      def parse_axes_option
+        Array(options[:axes]).flat_map { |value| value.to_s.split(/[,\s]+/) }
+          .reject(&:empty?)
       end
     end
   end

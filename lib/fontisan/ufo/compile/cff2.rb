@@ -139,7 +139,9 @@ module Fontisan
           store << [var_data_offset].pack("N")
           store << region_list
           store << var_data
-          store
+          # CFF2 embeds the ItemVariationStore with a uint16 byte-length
+          # prefix (TN 5177); Top DICT operator 24 points at the prefix.
+          [store.bytesize].pack("n") + store
         end
 
         def self.serialize_region_list(regions, axis_count)

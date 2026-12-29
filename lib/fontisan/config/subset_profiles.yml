@@ -40,6 +40,14 @@ pdf:
     - glyf
     - "CFF "
     - CFF2
+    - fvar
+    - avar
+    - gvar
+    - cvar
+    - HVAR
+    - VVAR
+    - MVAR
+    - STAT
 
 # Web Profile: Tables required for web font usage
 web:
@@ -61,6 +69,14 @@ web:
     - GPOS
     - CBDT
     - CBLC
+    - fvar
+    - avar
+    - gvar
+    - cvar
+    - HVAR
+    - VVAR
+    - MVAR
+    - STAT
 
 # Minimal Profile: Absolute minimum tables for font rendering
 minimal:
@@ -104,3 +120,11 @@ full:
     - kern
     - vhea
     - vmtx
+    - fvar
+    - avar
+    - gvar
+    - cvar
+    - HVAR
+    - VVAR
+    - MVAR
+    - STAT
