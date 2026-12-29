@@ -153,14 +153,10 @@ jobs:
       # Dockerfiles at 89f7dd9 with the base tag moved from 1.13.0.rc1 to
       # 1.13.0.
       #
-      # Windows 4.1 is withheld: rake-compiler-dock 1.13.0 builds Windows
-      # rubies with a 64-bit rb_len_t and magnus 0.9.4 casts lengths as
-      # c_long, which fails to compile (kaleidl/kaleidl-ruby#95). The mingw
-      # gems keep the stock image and drop 4.1.0, so a Ruby 4.1 Windows
-      # install takes the source gem and degrades to the ffi/Ruby tiers if
-      # the extension cannot build.
+      # Windows 4.1 uses a 64-bit rb_len_t in rake-compiler-dock 1.13.0;
+      # magnus 0.9.5 handles that ABI, so every platform builds the stable
+      # dock and ships the 4.1.0 binary.
       - name: Build the 1.13.0 dock image
-        if: ${{ !contains(matrix.ruby-platform, 'mingw') }}
         env:
           PLATFORM: ${{ matrix.ruby-platform }}
         run: |
@@ -182,24 +178,18 @@ jobs:
           docker build -t "fontisan-dock/$PLATFORM" -f "$docker_dir/Dockerfile" "$docker_dir"
           echo "RCD_IMAGE=fontisan-dock/$PLATFORM" >> "$GITHUB_ENV"
 
-      - name: Use the stock image for Windows platforms
-        if: ${{ contains(matrix.ruby-platform, 'mingw') }}
-        run: |
-          echo "RCD_IMAGE=rbsys/${{ matrix.ruby-platform }}:docker-rake-compiler-dock-1.13" >> "$GITHUB_ENV"
-
       - uses: oxidize-rb/actions/cross-gem@v1.5.0
         id: cross-gem
         env:
           RUSTFLAGS: ${{ contains(matrix.ruby-platform, 'musl') && '-C target-feature=-crt-static' || '' }}
-          RUBY_CC_VERSION: ${{ contains(matrix.ruby-platform, 'mingw') && '4.0.7:3.4.11:3.3.12:3.2.11' || '4.1.0:4.0.7:3.4.11:3.3.12:3.2.11' }}
+          RUBY_CC_VERSION: "4.1.0:4.0.7:3.4.11:3.3.12:3.2.11"
         with:
           platform: ${{ matrix.ruby-platform }}
           tag: "1.13.0"
 
-      - name: Assert the Ruby 4.1 native binary is present where supported
+      - name: Assert the Ruby 4.1 native binary is present
         env:
           GEM_FILE: ${{ steps.cross-gem.outputs.gem-path }}
-          WITHHELD: ${{ contains(matrix.ruby-platform, 'mingw') }}
         run: |
           set -euo pipefail
           has_41=0
@@ -207,11 +197,7 @@ jobs:
           if printf '%s\n' "$listing" | grep -Eq '(^|/)lib/.*/4\.1/[^/]+\.(so|bundle|dll)$'; then
             has_41=1
           fi
-          if [ "$WITHHELD" = "true" ] && [ "$has_41" = "1" ]; then
-            echo "::error::The Windows gem carries a Ruby 4.1 native binary, which is withheld until magnus handles the 64-bit rb_len_t ABI."
-            exit 1
-          fi
-          if [ "$WITHHELD" != "true" ] && [ "$has_41" != "1" ]; then
+          if [ "$has_41" != "1" ]; then
             echo "::error::The gem has no Ruby 4.1 native binary; the dock build did not include it."
             exit 1
           fi
@@ -267,9 +253,15 @@ jobs:
   # Ruby 4.1's ABI is 8 (unchanged from 4.1.0-preview2): install the built
   # gem on a 4.1 interpreter and prove the native tier serves the corpus there.
   smoke-ruby-41:
-    name: Smoke Ruby 4.1
+    name: Smoke Ruby 4.1 (${{ matrix.platform }})
     needs: native
-    runs-on: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: x86_64-linux-gnu, os: ubuntu-22.04 }
+          - { platform: x64-mingw-ucrt, os: windows-2025 }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -283,7 +275,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: cross-gem-x86_64-linux-gnu
+          name: cross-gem-${{ matrix.platform }}
           path: pkg/
 
       - name: Fetch ci-tier corpus (sha256 verified)
