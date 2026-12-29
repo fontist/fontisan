@@ -376,6 +376,12 @@
               "location": "OS/2.xAvgCharWidth",
               "message": "OS/2 xAvgCharWidth is 519 but it should be 520 which corresponds to the average of the widths of all glyphs in the font. These are similar values, which may be a symptom of the slightly different calculation of the xAvgCharWidth value in font editors. There's further discussion on this at https://github.com/fonttools/fontbakery/issues/1622",
               "severity": "info"
+            },
+            {
+              "category": "ligature_carets",
+              "location": "GDEF.ligCaretList",
+              "message": "This font lacks caret position values for ligature glyphs on its GDEF table.",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -383,8 +389,8 @@
             "fatal_count": 0,
             "info_count": 29,
             "passed": true,
-            "total": 33,
-            "warning_count": 4
+            "total": 34,
+            "warning_count": 5
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 400,

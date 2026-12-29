@@ -17,5 +17,7 @@ module Fontisan
     autoload :Check, "fontisan/audit/check"
     autoload :CheckRegistry, "fontisan/audit/check_registry"
     autoload :Checks, "fontisan/audit/checks"
+    autoload :GdefClasses, "fontisan/audit/gdef_classes"
+    autoload :GlyphNames, "fontisan/audit/glyph_names"
   end
 end

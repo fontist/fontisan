@@ -172,6 +172,30 @@ module Fontisan
                "fontisan/audit/checks/opentype_glyf_unused_data_check"
       autoload :OpentypeVendorIdCheck,
                "fontisan/audit/checks/opentype_vendor_id_check"
+      autoload :OpentypeGdefSpacingMarksCheck,
+               "fontisan/audit/checks/opentype_gdef_spacing_marks_check"
+      autoload :UniversalArabicSpacingSymbolsCheck,
+               "fontisan/audit/checks/universal_arabic_spacing_symbols_check"
+      autoload :UniversalLegacyAccentsCheck,
+               "fontisan/audit/checks/universal_legacy_accents_check"
+      autoload :UniversalLigatureCaretsCheck,
+               "fontisan/audit/checks/universal_ligature_carets_check"
+      autoload :UniversalColorCpalBrightnessCheck,
+               "fontisan/audit/checks/universal_color_cpal_brightness_check"
+      autoload :UniversalRequiredNameIdsCheck,
+               "fontisan/audit/checks/universal_required_name_ids_check"
+      autoload :UniversalHasGlyphsCheck,
+               "fontisan/audit/checks/universal_has_glyphs_check"
+      autoload :UniversalHasUnicodesCheck,
+               "fontisan/audit/checks/universal_has_unicodes_check"
+      autoload :UniversalHasFeaturesCheck,
+               "fontisan/audit/checks/universal_has_features_check"
+      autoload :UniversalFileSizeCheck,
+               "fontisan/audit/checks/universal_file_size_check"
+      autoload :UniversalFieldValuesCheck,
+               "fontisan/audit/checks/universal_field_values_check"
+      autoload :UniversalFontdataNamecheckCheck,
+               "fontisan/audit/checks/universal_fontdata_namecheck_check"
     end
   end
 end

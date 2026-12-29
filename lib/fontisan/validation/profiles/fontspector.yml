@@ -218,3 +218,39 @@ requirements:
   - id: opentype/vendor_id
     type: check
     check: opentype/vendor_id
+  - id: opentype/GDEF_spacing_marks
+    type: check
+    check: opentype/GDEF_spacing_marks
+  - id: arabic_spacing_symbols
+    type: check
+    check: arabic_spacing_symbols
+  - id: legacy_accents
+    type: check
+    check: legacy_accents
+  - id: ligature_carets
+    type: check
+    check: ligature_carets
+  - id: color_cpal_brightness
+    type: check
+    check: color_cpal_brightness
+  - id: universal/required_name_ids
+    type: check
+    check: universal/required_name_ids
+  - id: has_glyphs
+    type: check
+    check: has_glyphs
+  - id: has_unicodes
+    type: check
+    check: has_unicodes
+  - id: has_features
+    type: check
+    check: has_features
+  - id: file_size
+    type: check
+    check: file_size
+  - id: field_values
+    type: check
+    check: field_values
+  - id: fontdata_namecheck
+    type: check
+    check: fontdata_namecheck

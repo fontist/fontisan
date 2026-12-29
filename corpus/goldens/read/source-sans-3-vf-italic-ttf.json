@@ -392,6 +392,12 @@
               "location": "fvar.instances",
               "message": "ExtraLight Italic instance has the same coordinates as the default instance; its subfamily name should be Italic.\n\nNote: If the default instance really is meant to be called ExtraLight Italic, the problem may be that the font lacks NameID 17, which should probably be present and set to ExtraLight Italic.",
               "severity": "error"
+            },
+            {
+              "category": "opentype/GDEF_spacing_marks",
+              "location": "GDEF.glyphClassDef",
+              "message": "The following glyphs seem to be spacing (because they have width > 0 on the hmtx table) so they may be in the GDEF mark glyph class by mistake, or they should have zero width instead:\n\n* uni0315",
+              "severity": "warning"
             }
           ],
           "validation_summary": {
@@ -399,8 +405,8 @@
             "fatal_count": 0,
             "info_count": 28,
             "passed": false,
-            "total": 34,
-            "warning_count": 5
+            "total": 35,
+            "warning_count": 6
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 200,

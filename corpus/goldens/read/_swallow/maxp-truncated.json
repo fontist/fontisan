@@ -279,14 +279,24 @@
               "category": "opentype/xavgcharwidth",
               "message": "Check opentype/xavgcharwidth failed to execute: EOFError: End of file reached",
               "severity": "fatal"
+            },
+            {
+              "category": "opentype/GDEF_spacing_marks",
+              "message": "Check opentype/GDEF_spacing_marks failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
+            },
+            {
+              "category": "legacy_accents",
+              "message": "Check legacy_accents failed to execute: EOFError: End of file reached",
+              "severity": "fatal"
             }
           ],
           "validation_summary": {
             "error_count": 20,
-            "fatal_count": 7,
+            "fatal_count": 9,
             "info_count": 7,
             "passed": false,
-            "total": 39,
+            "total": 41,
             "warning_count": 5
           },
           "version": "Version 1.000",
