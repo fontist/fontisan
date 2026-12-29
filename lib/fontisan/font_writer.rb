@@ -45,15 +45,18 @@ module Fontisan
     # @param tables_hash [Hash<String, String>] Map of table tag to binary data
     # @param sfnt_version [Integer, nil] Font sfnt version (0x00010000 for TrueType,
     #   0x4F54544F for OpenType/CFF). If nil, auto-detects based on tables.
+    # @param alphabetical [Boolean] write tables in ascending tag order
+    #   (required by the OpenType specification for binary-search lookups)
     # @return [String] Complete font binary
     #
     # @example
     #   binary = FontWriter.write_font(tables_hash)
     #   binary = FontWriter.write_font(tables_hash, sfnt_version: 0x4F54544F)
-    def self.write_font(tables_hash, sfnt_version: nil)
+    def self.write_font(tables_hash, sfnt_version: nil, alphabetical: false)
       # Auto-detect sfnt version if not provided
       sfnt_version ||= detect_sfnt_version(tables_hash)
-      new(tables_hash, sfnt_version: sfnt_version).write
+      new(tables_hash, sfnt_version: sfnt_version,
+                       alphabetical: alphabetical).write
     end
 
     # Detect sfnt version based on table presence
@@ -91,9 +94,11 @@ module Fontisan
     #
     # @param tables_hash [Hash<String, String>] Map of table tag to binary data
     # @param sfnt_version [Integer] Font sfnt version
-    def initialize(tables_hash, sfnt_version: 0x00010000)
+    # @param alphabetical [Boolean] write tables in ascending tag order
+    def initialize(tables_hash, sfnt_version: 0x00010000, alphabetical: false)
       @tables = tables_hash
       @sfnt_version = sfnt_version
+      @alphabetical = alphabetical
     end
 
     # Write the complete font binary
@@ -137,6 +142,8 @@ module Fontisan
     #
     # @return [Array<String>] Ordered table tags
     def order_tables
+      return @tables.keys.sort if @alphabetical
+
       # Determine if this is OpenType/CFF or TrueType
       is_cff = @tables.key?("CFF ") || @tables.key?("CFF2")
       order = is_cff ? OPENTYPE_TABLE_ORDER : TRUETYPE_TABLE_ORDER

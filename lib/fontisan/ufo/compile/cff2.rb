@@ -184,9 +184,7 @@ module Fontisan
           store << [var_data_offset].pack("N")
           store << region_list
           store << var_data
-          # CFF2 embeds the ItemVariationStore with a uint16 byte-length
-          # prefix (TN 5177); Top DICT operator 24 points at the prefix.
-          [store.bytesize].pack("n") + store
+          store
         end
 
         # CFF2 embeds the ItemVariationStore with a leading uint16 length

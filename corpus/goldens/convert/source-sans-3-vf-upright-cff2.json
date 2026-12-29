@@ -161,7 +161,7 @@
       "outcome": "ok",
       "output": {
         "format": "otf",
-        "sha256": "1dfc11db8ba871e3c99dce3aa60123d57dca902e60bcdd02e26b798968a08803",
+        "sha256": "8aec7b9da35ba0293888f2017253e7415e2dcd9f3fbec41bbde34df57fcf042f",
         "size": 48856
       },
       "params": {
@@ -177,7 +177,7 @@
       "outcome": "ok",
       "output": {
         "format": "otf",
-        "sha256": "39239dc1e63b4dcbc50462c9a81b8f523d2e9a2bb2652709000a9c7cd7677068",
+        "sha256": "1675f7fa1fe42e85f54119ff1618e798a61326d2941701e8103168becad2b5ec",
         "size": 46792
       },
       "params": {
