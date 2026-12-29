@@ -2,11 +2,15 @@
   "cases": {
     "format:ttf": {
       "class": "exact",
-      "error": {
-        "class": "Fontisan::Error",
-        "message": "Conversion failed: Transformation failed: Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "ttf",
+        "sha256": "3b74c0baa3efdec7544498fc1f7c991d7bc2dbad22bcb778f05edaf35fa520c9",
+        "size": 1035740
+      },
       "params": {
         "op": "format",
         "to": "ttf"
@@ -14,11 +18,38 @@
     },
     "format:woff": {
       "class": "decoded-exact",
-      "error": {
-        "class": "Fontisan::Error",
-        "message": "Conversion failed: Transformation failed: Static instancing needs TrueType outlines with gvar (CFF2 variable fonts are not supported yet)"
+      "decoded_tables": [
+        {
+          "BASE": "db1ba3c052de28904fbe7a94c76a1ac76fa3d750157b751756982495162a8a61",
+          "CFF2": "4254405ef224735ce5ef2db2fdd74360174598db9ec7e2e407ad4838281bf1ff",
+          "DSIG": "cbbc48750debb8535093b3deaf88ac7f4cff87425576a58de2bac754acdb4616",
+          "GDEF": "0221b371aec9fbcb1f7c72cd275ea91e279a2bdd743ad29dd2384e32efb3b722",
+          "GPOS": "677fcb25ff0aae46ce843308865303863b11727010664cce6419ebcd49b40864",
+          "GSUB": "05fe3208ff4d6dd5415e58f6bae6d92e3ca7d1ffb61cf2f59de3b780d85b7267",
+          "HVAR": "9fa5d65704e706f4e3361b3a037f41bfe4c80759763c182994edbc8a1b39d057",
+          "MVAR": "c86c4ddb648c67d2a83a31103253cfd22ef25000da04aec5aa76ad0462e3ac1a",
+          "OS/2": "03f681dcc73b22d444c144df01a9bcbc98ac8ec664cc2a9f5a3545c417032fd0",
+          "STAT": "e1bafe3dfe370373a5f74448db1299d14cb3abd788274edb9c7b0c5a9431de4c",
+          "avar": "ddabd8cf3421952c7eff103b6e7dc7ceda46223876a600a2481201f369bcfcf9",
+          "cmap": "28181dedd3cc882b12eb48a308365a68e095ce8c980ffafc77b4ada8ed3d5031",
+          "fvar": "3c6ae5729e395f0f5ac739e94432e3757048fcac645c972ac83ab3fad37430cf",
+          "head": "b67e9fbc95bd393893d8241d3807258c782054c0ff82236eee5613ac6ddae658",
+          "hhea": "04851f13c9ddec50d5427caa30ea83559ed21ad9e783925227c0b3bf35d1e0ff",
+          "hmtx": "2f0acafbb108341b67c455bc2f4bc50cc8aba622b78b78995c063075a71b275d",
+          "maxp": "448cb467bdc273cd7239e8bdc841a0173d4bf2fb8a057b22503c330c26dbbf0b",
+          "name": "07cabb8655ef1fe6278b4600088f3fb4d7614d08d652b5b98c8dae4fc6ba1307",
+          "post": "781f10b0f72ed85d0e29fad5c6f1ef38b7626870e686df8d5eeb4c9ce6631fd6"
+        }
+      ],
+      "ots": {
+        "verdict": "pass"
       },
-      "outcome": "error",
+      "outcome": "ok",
+      "output": {
+        "format": "woff",
+        "sha256": "a4bd1d72592fc9db6cb074360230059e572722ac6ba782b4567b9be679e6cf1e",
+        "size": 214828
+      },
       "params": {
         "op": "format",
         "to": "woff"

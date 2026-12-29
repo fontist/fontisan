@@ -2,16 +2,14 @@
   "cases": {
     "format:otf": {
       "class": "exact",
-      "known_reference_bug": "CFF : Failed to parse Name INDEX data",
       "ots": {
-        "detail": "member 0: ERROR: CFF : Failed to parse Name INDEX data | ERROR: CFF : Failed to parse table",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "otf",
-        "sha256": "18d3f6c5020fda39be3b75b066f37ec1bbeecdc97f5a3e3c1ca56c24b842861d",
-        "size": 966784
+        "sha256": "5a4b79e38ccee8f38f62efea7de9e6b3406eed77a5ba4518778474fe76e8ba68",
+        "size": 3341800
       },
       "params": {
         "op": "format",
@@ -42,28 +40,30 @@
           "GDEF": "3894253c1d6e48cce21c02331a1263b048848786ab9c2cffafcfd16d7b6b9853",
           "GPOS": "5783803aef5b68d08cf05dfd181abcb7a85b7e6dbdd8c3b5d1188cd3aa83409f",
           "GSUB": "ed91559f1ffdba59161f095d8399e67343169e94bbd90cb2020fc9d74137f4e7",
-          "OS/2": "7ee4d10d4e6c8d4213a29fb78879bb9c267c5e2dc78882930a001381636510a7",
+          "OS/2": "d35c7176584d9d26013afc7cd51418a4a7836ab281e7e599c29036fdb693b603",
+          "STAT": "f3e0107c2a9013236bea0d3714f481069a169d98b7762711c7ab51b6001e1459",
+          "avar": "cc3e1111e37470d6f528533cd90a24809e06a9be068d2cf637a669c6ecdee946",
           "cmap": "39e6a62164282567dd3dfba6684d324f50119c5dd33c06fbdc911cf714942bb7",
-          "glyf": "54774aff692d2b36b27e89710ce02b286c217ca5d14eed26d810fef4f5abd8c3",
-          "head": "826c8a9ae48866785f9a05d341304442c961e3266315213e2f4c54bd8fb8721f",
+          "fvar": "52098abc032664c19a9b84e64483f3a7387dd3b36eb6bace6c56c6fc82c58583",
+          "glyf": "3571262036e47dbf827cd59da94541eaec97a55e2d9a077cacb6d35cac6880bf",
+          "gvar": "c440a2f6fd179f4822ceb59bcbfa15f82b601a8132375f02bc40dc46aed398ce",
+          "head": "6357cf07cfce74685f7eb4dee6b31c6c7232368b6334a5a23fa2cc7c236b1a98",
           "hhea": "2231e95942c8f0d57fbd9adcd1048e344f1a3456b239401b6f3d99ec3067112f",
           "hmtx": "0636c7cff9a819038a9b1b24ea0dc96f82139bfbbcaa10adaf4bbca60dc63d1f",
-          "loca": "5b56f561c65c2555d9a01fa52eb671b0b82e4646d0a20ca6a1c65072ea860b82",
+          "loca": "76182a909094ee35418e07772dfddcacc98e6fb050f01d34ddf1e4e564636780",
           "maxp": "730eb5006231691c1fd955a3343aed44fb97d8fed87410bdcbaaca9170a41ffb",
-          "name": "9909cf8b2c639be7f9b97d66c62a1ac2b38632d045f48fc0f78bb7597e8dc5c0",
+          "name": "7f37b494a1aba2197d217abfa54a2937f274a423ae372b9cce7db85e290303eb",
           "post": "eb8c0897a68980619391243c3a98d22bb3b0860547c6f13eacfa267029a75b46"
         }
       ],
-      "known_reference_bug": "Variations: Required fvar table is missing",
       "ots": {
-        "detail": "member 0: ERROR: Variations: Required fvar table is missing | ERROR: Variations: Failed to parse variation region list",
-        "verdict": "fail"
+        "verdict": "pass"
       },
       "outcome": "ok",
       "output": {
         "format": "woff",
-        "sha256": "54fd344d345cc0b419aac628a3014a1b2e94210a49dbb250ad35f0feaf761888",
-        "size": 451124
+        "sha256": "f0e31e0d86f21259ab23daad56480b003da3bfc9b97c0960f71fdc952eb54268",
+        "size": 696272
       },
       "params": {
         "op": "format",

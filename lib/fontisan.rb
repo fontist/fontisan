@@ -122,6 +122,8 @@ module Fontisan
   autoload :CorruptedVariationDataError, "fontisan/error"
   autoload :InvalidVariationDataError, "fontisan/error"
   autoload :VariationDataCorruptedError, "fontisan/error"
+  autoload :VariationConversionError, "fontisan/error"
+  autoload :UnsupportedVariationConversionError, "fontisan/error"
   autoload :MultipleCbdtSourcesError, "fontisan/error"
   autoload :GlyphLimitExceededError, "fontisan/error"
   autoload :PartitionCapExceededError, "fontisan/error"

@@ -151,8 +151,29 @@ Compatible formats (same outline)::
 * Variable OTF ↔ Variable OTF/WOFF/WOFF2: All variation tables preserved
 
 Convertible formats (different outline)::
-* Variable TTF ↔ Variable OTF: Common tables preserved (fvar, avar, STAT, metrics)
-* Outline-specific tables require conversion (gvar ↔ CFF2 blend)
+* Variable TTF ↔ Variable OTF: Outline variation is converted
+  (`gvar` tuple deltas ↔ CFF2 `blend`/`vsindex` operators over a shared
+  variation store); variable TTF → OTF produces a CFF2 table.
+* Outline-independent tables are carried across unchanged: `fvar`, `avar`,
+  `STAT`, `HVAR`, `VVAR`, `MVAR`.
+* `cvar` and TrueType instructions are not representable in CFF2 and are
+  dropped. TrueType composite glyphs are flattened into simple outlines.
+* When the source has no `HVAR`, TTF → CFF2 synthesizes one from `gvar`
+  phantom-point advance deltas; CFF2 → TTF copies the source `HVAR` and sets
+  `gvar` phantom deltas to zero (advance variation is carried by `HVAR`).
+* CFF2 → TTF approximates cubic curves with quadratic curves within 0.5 font
+  units using one shared subdivision plan for the default and all variation
+  masters.
+
+Unsupported or lossy source constructs::
+* A variable font converted to a target that cannot represent variation
+  (for example Type 1) raises `Fontisan::VariationConversionError` by default
+  unless `preserve_variation: false` is passed.
+* CFF2 CharStrings using operators that are non-linear in variation scalars
+  (`mul`, `div`, `abs`, `sqrt`, `ifelse`, `random`, …), or whose path
+  topology changes with variation, raise
+  `Fontisan::UnsupportedVariationConversionError` instead of emitting a
+  default-only font.
 
 Unsupported formats::
 * Variable fonts to SVG: Creates instance at default coordinates
@@ -174,12 +195,15 @@ fontisan convert variable.otf --to woff2 --output variable.woff2
 
 [source,bash]
 ----
-# Variable TTF to OTF (preserves common variation tables)
+# Variable TTF to variable OTF/CFF2 (preserves outline variation)
 fontisan convert variable.ttf --to otf --output variable.otf
 
-# Shows warning about gvar → CFF2 conversion not yet implemented
+# Variable OTF/CFF2 to variable TTF (preserves outline variation)
+fontisan convert variable.otf --to ttf --output variable.ttf
+
+# Produces: CFF2 blend deltas (TTF → OTF) or gvar tuple deltas (OTF → TTF)
 # Preserves: fvar, avar, STAT, HVAR, VVAR, MVAR
-# Does not preserve: gvar (requires conversion to CFF2 blend operators)
+# Does not preserve: cvar / TrueType instructions (CFF2 cannot represent them)
 ----
 
 ==== Create static font from variable
@@ -472,18 +496,39 @@ fontisan variable font2.ttf
 # Ensure axes match: same tags, same order
 ----
 
-==== Warning: Full variation conversion not yet implemented
+==== Error: Cannot preserve variation data for target format
 
-*Cause*: Converting between TTF and OTF outline formats
+*Cause*: Converting a variable font to a format that cannot represent
+variation (for example Type 1), with variation preservation enabled
 
-*Impact*: Common variation tables preserved, but gvar/CFF2 not converted
+*Impact*: Conversion stops with `Fontisan::VariationConversionError`
 
-*Workaround*: Generate instances instead of converting:
+*Solution*: Use a variable-capable target (TTF/OTF/CFF2 or WOFF/WOFF2), or
+pass `preserve_variation: false` / `--no-preserve-variation` to produce a
+static default-coordinate font:
 
 [source,bash]
 ----
-# Instead of: fontisan convert var.ttf --to otf
-# Use: fontisan instance var.ttf --wght 400 --to otf --output regular.otf
+# Static result at default coordinates
+fontisan convert var.ttf --to type1 --no-preserve-variation --output regular.pfb
+----
+
+==== Error: Non-linear CFF2 CharString cannot be converted to gvar
+
+*Cause*: A CFF2 CharString uses operators such as `mul`, `div`, `ifelse`
+whose result is not linear in the variation scalars, or its path topology
+changes with the variation location
+
+*Impact*: CFF2 → TTF conversion raises
+`Fontisan::UnsupportedVariationConversionError` instead of dropping
+variation and emitting a default-only font
+
+*Solution*: Generate an instance at the desired coordinates instead:
+
+[source,bash]
+----
+# Instead of: fontisan convert var.otf --to ttf
+# Use: fontisan instance var.otf --wght 400 --to ttf --output regular.ttf
 ----
 
 ==== Instance generation produces unexpected results

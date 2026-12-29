@@ -170,6 +170,10 @@ module Fontisan
         validate_strategy_options!(strategy, source_format, target_format,
                                    options)
         sliced = slice_strategy_options(options, strategy)
+        preserve_variation = preserve_variation_option(options)
+        if strategy.is_a?(OutlineConverter)
+          sliced = sliced.merge(preserve_variation: preserve_variation)
+        end
 
         tables = strategy.convert(
           font,
@@ -177,7 +181,7 @@ module Fontisan
         )
 
         # Preserve variation data if requested and font is variable
-        if options.fetch(:preserve_variation, true) && variable_font?(font)
+        if preserve_variation && variable_font?(font)
           tables = preserve_variation_data(
             font,
             tables,
@@ -289,10 +293,12 @@ options)
 
         # Case 3: Unsupported conversion
         else
-          if options[:preserve_variation]
-            raise Fontisan::Error,
+          if preserve_variation_option(options)
+            raise Fontisan::VariationConversionError,
                   "Cannot preserve variation data for " \
-                  "#{source_format} → #{target_format}"
+                  "#{source_format} → #{target_format}: the target cannot " \
+                  "represent variation. Generate a static instance or pass " \
+                  "preserve_variation: false."
           end
           tables
         end
@@ -329,11 +335,11 @@ options)
 
       # Convert variation data between outline formats
       #
-      # This is a placeholder for full TTF↔OTF variation conversion.
-      # Full implementation would:
-      # 1. Use Variation::Converter to convert gvar ↔ CFF2 blend
-      # 2. Build appropriate variation tables for target format
-      # 3. Preserve common tables (fvar, avar, STAT, metrics)
+      # The outline strategy has already converted glyph outlines and their
+      # variation (gvar tuples → CFF2 blends, or CFF2 blends → gvar tuples).
+      # This step verifies that target-format variation data was produced
+      # and carries the outline-independent tables (fvar, avar, STAT, and
+      # the metrics variation tables) across.
       #
       # @param font [TrueTypeFont, OpenTypeFont] Source font
       # @param tables [Hash<String, String>] Target tables
@@ -341,20 +347,72 @@ options)
       # @param target_format [Symbol] Target format
       # @param options [Hash] Conversion options
       # @return [Hash<String, String>] Tables with converted variation
+      # @raise [Fontisan::VariationConversionError] If the target lacks the
+      #   expected variation data
       def convert_variation_data(font, tables, source_format, target_format,
-_options)
-        # For now, just preserve common tables and warn about conversion
-        warn "WARNING: Full variation conversion (#{source_format} → " \
-             "#{target_format}) not yet implemented. " \
-             "Preserving common variation tables only."
+                                 _options)
+        unless convertible_variation_formats?(source_format, target_format)
+          raise Fontisan::VariationConversionError,
+                "Cannot preserve variation data for " \
+                "#{source_format} → #{target_format}: the target cannot " \
+                "represent variation. Generate a static instance or pass " \
+                "preserve_variation: false."
+        end
 
-        # Preserve common tables (fvar, avar, STAT) but not format-specific
+        validate_converted_variation!(font, tables, source_format,
+                                      target_format)
         Variation::VariationPreserver.preserve(
           font,
           tables,
           preserve_format_specific: false,
           preserve_metrics: true,
         )
+      end
+
+      # Verify the strategy produced variation data in the target outline
+      # format.
+      #
+      # @param font [TrueTypeFont, OpenTypeFont]
+      # @param tables [Hash<String, String>]
+      # @param source_format [Symbol]
+      # @param target_format [Symbol]
+      # @raise [Fontisan::VariationConversionError]
+      def validate_converted_variation!(font, tables, source_format,
+                                        target_format)
+        if font.has_table?("CFF ") && !font.has_table?("CFF2") &&
+            !font.has_table?("gvar")
+          raise Fontisan::VariationConversionError,
+                "Cannot preserve variation data for " \
+                "#{source_format} → #{target_format}: source has fvar but " \
+                "CFF1 outlines, which cannot carry variation; use a CFF2 " \
+                "variable font or generate an instance."
+        end
+
+        if target_format == :otf && !tables.key?("CFF2")
+          raise Fontisan::VariationConversionError,
+                "Cannot preserve variation data for " \
+                "#{source_format} → #{target_format}: conversion produced " \
+                "no CFF2 outline variation data (a CFF1 target cannot " \
+                "represent variation)."
+        end
+
+        if target_format == :ttf &&
+            !(tables.key?("glyf") && tables.key?("gvar"))
+          raise Fontisan::VariationConversionError,
+                "Cannot preserve variation data for " \
+                "#{source_format} → #{target_format}: conversion produced " \
+                "no gvar outline variation data."
+        end
+      end
+
+      # Resolve the preserve_variation option (nil means the auto default,
+      # true).
+      #
+      # @param options [Hash]
+      # @return [Boolean]
+      def preserve_variation_option(options)
+        value = options[:preserve_variation]
+        value.nil? || value
       end
 
       # Load conversion matrix from YAML config

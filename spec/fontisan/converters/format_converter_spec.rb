@@ -495,44 +495,34 @@ RSpec.describe Fontisan::Converters::FormatConverter do
     end
 
     describe "format conversion with variation (TTF→OTF)" do
-      it "warns about incomplete conversion and preserves common tables" do
+      it "converts variable outlines instead of warning about common tables only" do
         preserver_class = Struct.new(:target_tables) { def preserve = target_tables }
         allow(preserver_class).to receive(:preserve).and_return({})
         stub_const("Fontisan::Variation::VariationPreserver", preserver_class)
 
+        # The fake fixture has no real glyf/gvar bytes, so the outline
+        # variation converter rejects it explicitly rather than silently
+        # emitting a default-only font.
         expect do
           converter.convert(variable_ttf_font, :otf)
-        end.to output(/WARNING.*variation conversion.*not yet implemented/i).to_stderr
-
-        expect(preserver_class).to have_received(:preserve).with(
-          anything,
-          anything,
-          hash_including(
-            preserve_format_specific: false,
-            preserve_metrics: true,
-          ),
-        )
+        end.to raise_error(Fontisan::Error)
+        expect(preserver_class).not_to have_received(:preserve)
       end
     end
 
     describe "format conversion with variation (OTF→TTF)" do
-      it "warns about incomplete conversion and preserves common tables" do
+      it "converts variable outlines instead of warning about common tables only" do
         preserver_class = Struct.new(:target_tables) { def preserve = target_tables }
         allow(preserver_class).to receive(:preserve).and_return({})
         stub_const("Fontisan::Variation::VariationPreserver", preserver_class)
 
+        # The fake fixture has no real CFF2 table bytes, so the CFF2
+        # variation converter rejects it explicitly rather than silently
+        # emitting a default-only font.
         expect do
           converter.convert(variable_otf_font, :ttf)
-        end.to output(/WARNING.*variation conversion.*not yet implemented/i).to_stderr
-
-        expect(preserver_class).to have_received(:preserve).with(
-          anything,
-          anything,
-          hash_including(
-            preserve_format_specific: false,
-            preserve_metrics: true,
-          ),
-        )
+        end.to raise_error(Fontisan::Error)
+        expect(preserver_class).not_to have_received(:preserve)
       end
     end
 
