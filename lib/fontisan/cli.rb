@@ -224,6 +224,8 @@ module Fontisan
                         desc: "Drop glyph names from post table"
     option :unicode_ranges, type: :boolean, default: true,
                             desc: "Prune OS/2 Unicode ranges"
+    option :axes, type: :string,
+                  desc: "Variation axes to retain, comma-separated (e.g., 'wght,wdth')"
     # Subset a font to specific glyphs.
     #
     # You must specify one of --text, --glyphs, or --unicode to define

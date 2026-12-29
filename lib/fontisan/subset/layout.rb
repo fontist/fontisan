@@ -36,7 +36,11 @@ module Fontisan
 
         # The web profile table list with GDEF inserted after GPOS.
         def web_profile_tables
-          WEB_LAYOUT_TABLES.dup
+          tables = Profile.for_name("web")
+          if !tables.include?("GDEF") && (index = tables.index("GPOS"))
+            tables.insert(index + 1, "GDEF")
+          end
+          tables
         end
 
         # ---------- byte helpers ----------
@@ -2803,7 +2807,7 @@ module Fontisan
           out
         end
 
-        def subset_name(data)
+        def subset_name(data, keep_ids = [])
           return data.dup if data.bytesize < 6
 
           format = opt16(data, 0) || 1
@@ -2821,7 +2825,7 @@ module Fontisan
             next if rec.nil?
 
             name_id = rec.byteslice(6, 2).unpack1("n")
-            next if name_id > 6
+            next if name_id > 6 && !keep_ids.include?(name_id)
 
             len = rec.byteslice(8, 2).unpack1("n")
             off = rec.byteslice(10, 2).unpack1("n")

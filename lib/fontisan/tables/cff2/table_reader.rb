@@ -481,7 +481,7 @@ module Fontisan
             break if (byte & 0x0F) == 0x0F
           end
 
-          str = ""
+          str = +""
           nibbles.each do |nibble|
             case nibble
             when 0..9 then str << nibble.to_s

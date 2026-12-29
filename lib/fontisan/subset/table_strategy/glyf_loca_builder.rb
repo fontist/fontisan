@@ -51,8 +51,11 @@ module Fontisan
           bbox_x_max = -(1 << 30)
           bbox_y_max = -(1 << 30)
 
-          @mapping.old_ids.each do |old_id|
+          @mapping.new_ids.each do |new_id|
             @loca_offsets << current_offset
+
+            old_id = @mapping.old_id(new_id)
+            next if old_id.nil?
 
             offset = loca.offset_for(old_id)
             size = loca.size_of(old_id)

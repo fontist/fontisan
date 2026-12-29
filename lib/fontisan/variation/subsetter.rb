@@ -44,6 +44,8 @@ module Fontisan
       # @option options [Boolean] :validate Validate before/after subsetting (default: true)
       # @option options [Boolean] :optimize Optimize after subsetting (default: true)
       # @option options [Float] :region_threshold Region similarity threshold (default: 0.01)
+      # @option options [String] :profile Subset profile used for glyph subsetting
+      #   (default: "web")
       def initialize(font, options = {})
         @font = font
         @validator = Validator.new(font)
@@ -51,6 +53,8 @@ module Fontisan
           validate: true,
           optimize: true,
           region_threshold: 0.01,
+          profile: "web",
+          layout_subset: true,
         }.merge(options)
         @report = {}
         @variation_tables = {}
@@ -65,33 +69,18 @@ module Fontisan
       def subset_glyphs(glyph_ids)
         validate_input if @options[:validate]
 
+        original_count = get_glyph_count
+        builder = Subset::Builder.new(@font, Array(glyph_ids), glyph_subset_options)
+        tables = builder.build_tables
+        subset_count = builder.mapping.size
+
         @report = {
           operation: :subset_glyphs,
-          original_glyph_count: get_glyph_count,
-          subset_glyph_count: glyph_ids.length,
-          glyphs_removed: get_glyph_count - glyph_ids.length,
+          original_glyph_count: original_count,
+          subset_glyph_count: subset_count,
+          glyphs_removed: original_count - subset_count,
         }
-
-        # Start with all tables
-        tables = @font.table_data.dup
-
-        # Subset gvar if present
-        if has_variation_table?("gvar")
-          subset_gvar_table(tables, glyph_ids)
-          @report[:gvar_updated] = true
-        end
-
-        # Subset CFF2 if present
-        if has_variation_table?("CFF2")
-          subset_cff2_table(tables, glyph_ids)
-          @report[:cff2_updated] = true
-        end
-
-        # Subset metrics variations
-        subset_metrics_variations(tables, glyph_ids)
-
-        # Update non-variation tables
-        update_glyph_tables(tables, glyph_ids)
+        mark_present_variation_tables(tables)
 
         validate_output(tables) if @options[:validate]
 
@@ -107,45 +96,37 @@ module Fontisan
       def subset_axes(axis_tags)
         validate_input if @options[:validate]
 
-        fvar = variation_table("fvar")
-        unless fvar
+        raw_fvar = raw_table(@font.table_data, "fvar")
+        unless raw_fvar
           return { tables: @font.table_data.dup,
                    report: { error: "No fvar table" } }
         end
 
-        # Find axes to keep
-        all_axes = fvar.axes
-        keep_axes = all_axes.select { |axis| axis_tags.include?(axis.axis_tag) }
-        keep_indices = keep_axes.map { |axis| all_axes.index(axis) }
+        fvar = Subsetting::FvarTable.new(raw_fvar)
+        all_tags = fvar.axis_tags
+        requested = Array(axis_tags).map(&:to_s)
+        keep_indices = all_tags.each_index.select do |index|
+          requested.include?(all_tags[index])
+        end
+        if keep_indices.empty?
+          raise ArgumentError,
+                "None of the requested axes (#{requested.join(', ')}) exist in the font"
+        end
 
+        selection = Subsetting::AxisSelection.new(all_tags, keep_indices)
         @report = {
           operation: :subset_axes,
-          original_axis_count: all_axes.length,
-          subset_axis_count: keep_axes.length,
-          axes_removed: all_axes.length - keep_axes.length,
-          removed_axes: (all_axes.map(&:axis_tag) - axis_tags),
+          original_axis_count: all_tags.length,
+          subset_axis_count: keep_indices.length,
+          axes_removed: all_tags.length - keep_indices.length,
+          removed_axes: selection.dropped_axis_tags,
         }
 
-        # Start with all tables
         tables = @font.table_data.dup
-
-        # Update fvar table
-        subset_fvar_table(tables, keep_axes, keep_indices)
-
-        # Update gvar if present
-        if has_variation_table?("gvar")
-          subset_gvar_axes(tables, keep_indices)
-          @report[:gvar_updated] = true
+        unless selection.identity?
+          apply_axis_subset(tables, fvar, selection)
         end
-
-        # Update CFF2 if present
-        if has_variation_table?("CFF2")
-          subset_cff2_axes(tables, keep_indices)
-          @report[:cff2_updated] = true
-        end
-
-        # Update metrics variation tables
-        subset_metrics_axes(tables, keep_indices)
+        mark_axis_variation_tables(tables)
 
         validate_output(tables) if @options[:validate]
 
@@ -154,7 +135,7 @@ module Fontisan
 
       # Simplify regions within threshold
       #
-      # Uses VariationOptimizer to deduplicate regions.
+      # Merges similar regions in HVAR/VVAR/MVAR/CFF2 variation stores.
       #
       # @param threshold [Float] Similarity threshold (default: from options)
       # @return [Hash] Simplification result with :tables and :report
@@ -164,23 +145,50 @@ module Fontisan
         @report = {
           operation: :simplify_regions,
           threshold: threshold,
+          regions_deduplicated: 0,
         }
 
         tables = @font.table_data.dup
+        deduplicated = 0
 
-        # Optimize CFF2 if present
-        if has_variation_table?("CFF2")
-          cff2 = variation_table("CFF2")
-          optimizer = Optimizer.new(cff2, region_threshold: threshold)
-          optimizer.optimize
+        %w[HVAR VVAR].each do |tag|
+          raw = raw_table(tables, tag)
+          next unless raw
 
-          @report[:regions_deduplicated] =
-            optimizer.stats[:regions_deduplicated]
-          @report[:cff2_optimized] = true
+          bytes, dropped = Subsetting::MetricsTable.new(tag, raw)
+            .simplify_regions(threshold: threshold)
+          tables[tag] = bytes
+          deduplicated += dropped
+          @report[:"#{tag.downcase}_updated"] = true if dropped.positive?
         end
 
-        # Simplify metrics table regions
-        simplify_metrics_regions(tables, threshold)
+        if (raw = raw_table(tables, "MVAR"))
+          bytes, dropped = Subsetting::MvarTable.new(raw)
+            .simplify_regions(threshold: threshold)
+          tables["MVAR"] = bytes
+          deduplicated += dropped
+          @report[:mvar_updated] = true if dropped.positive?
+        end
+
+        if (raw = raw_table(tables, "CFF2"))
+          begin
+            bytes, dropped = Subsetting::Cff2Table.new(raw)
+              .simplify_regions(threshold: threshold)
+            if dropped.positive?
+              tables["CFF2"] = bytes
+              deduplicated += dropped
+              @report[:cff2_updated] = true
+            end
+            @report[:cff2_optimized] = true
+          rescue SubsettingError => e
+            # Shared-subroutine blends may not be mergeable across contexts;
+            # leaving the CFF2 store intact is always valid.
+            @report[:cff2_optimized] = false
+            @report[:cff2_simplify_note] = e.message
+          end
+        end
+
+        @report[:regions_deduplicated] = deduplicated
 
         validate_output(tables) if @options[:validate]
 
@@ -212,7 +220,6 @@ module Fontisan
 
         # Step 2: Subset axes if specified
         if axes
-          # Create temporary font wrapper with subset tables
           temp_font = create_temp_font(tables)
           axis_subsetter = Subsetter.new(temp_font, @options)
           axis_result = axis_subsetter.subset_axes(axes)
@@ -244,6 +251,103 @@ module Fontisan
       end
 
       private
+
+      # Apply the axis pruning to every variation table present in +tables+.
+      def apply_axis_subset(tables, fvar, selection)
+        keep = selection.keep_indices
+        dropped_tags = selection.dropped_axis_tags
+        glyph_order = Subsetting::GlyphOrder.identity(get_glyph_count)
+
+        tables["fvar"] = fvar.subset_axes(keep)
+
+        if (raw = raw_table(tables, "avar"))
+          tables["avar"] = Subsetting::AvarTable.new(raw).subset_axes(keep)
+        end
+
+        if (raw = raw_table(tables, "STAT"))
+          tables["STAT"] = Subsetting::StatTable.new(raw).prune_axes(dropped_tags)
+        end
+
+        if (raw = raw_table(tables, "gvar"))
+          tables["gvar"] = Subsetting::GvarTable.new(raw).subset(
+            glyph_order, axis_selection: selection
+          )
+        end
+
+        if (raw = raw_table(tables, "cvar"))
+          tables["cvar"] = Subsetting::CvarTable.new(raw).subset(selection)
+        end
+
+        %w[HVAR VVAR].each do |tag|
+          raw = raw_table(tables, tag)
+          next unless raw
+
+          tables[tag] = Subsetting::MetricsTable.new(tag, raw).subset(
+            glyph_order, axis_selection: selection
+          )
+        end
+
+        if (raw = raw_table(tables, "MVAR"))
+          tables["MVAR"] = Subsetting::MvarTable.new(raw).subset(selection)
+        end
+
+        if (raw = raw_table(tables, "CFF2"))
+          tables["CFF2"] = Subsetting::Cff2Table.new(raw).subset(
+            axis_selection: selection,
+          )
+        end
+      end
+
+      # Record which variation tables were retained in glyph subsetting.
+      def mark_present_variation_tables(tables)
+        {
+          "gvar" => :gvar_updated,
+          "CFF2" => :cff2_updated,
+          "HVAR" => :hvar_updated,
+          "VVAR" => :vvar_updated,
+          "MVAR" => :mvar_updated,
+          "fvar" => :fvar_updated,
+          "avar" => :avar_updated,
+          "STAT" => :stat_updated,
+          "cvar" => :cvar_updated,
+        }.each do |tag, key|
+          @report[key] = true if @font.has_table?(tag) && tables.key?(tag)
+        end
+      end
+
+      # Record which variation tables were updated by axis pruning.
+      def mark_axis_variation_tables(tables)
+        {
+          "fvar" => :fvar_updated,
+          "avar" => :avar_updated,
+          "STAT" => :stat_updated,
+          "gvar" => :gvar_updated,
+          "cvar" => :cvar_updated,
+          "HVAR" => :hvar_updated,
+          "VVAR" => :vvar_updated,
+          "MVAR" => :mvar_updated,
+          "CFF2" => :cff2_updated,
+        }.each do |tag, key|
+          @report[key] = true if raw_table(tables, tag)
+        end
+      end
+
+      # Raw table bytes from a table hash.
+      def raw_table(tables, tag)
+        tables[tag]
+      end
+
+      # Options passed to Subset::Builder for glyph subsetting.
+      def glyph_subset_options
+        Subset::Options.new(
+          profile: @options.fetch(:profile, "web"),
+          layout_subset: @options.fetch(:layout_subset, true),
+          retain_gids: @options.fetch(:retain_gids, false),
+          drop_hints: @options.fetch(:drop_hints, false),
+          drop_names: @options.fetch(:drop_names, false),
+          unicode_ranges: @options.fetch(:unicode_ranges, true),
+        )
+      end
 
       # Validate input font
       # @raise [InvalidVariationDataError] If font is invalid
@@ -278,122 +382,24 @@ module Fontisan
       # @return [Integer] Glyph count
       def get_glyph_count
         maxp = variation_table("maxp")
-        maxp ? maxp.num_glyphs : 0
+        return maxp.num_glyphs if maxp.respond_to?(:num_glyphs)
+
+        raw = @font.table_data("maxp")
+        raw && raw.bytesize >= 6 ? raw.byteslice(4, 2).unpack1("n") : 0
       end
 
-      # Subset gvar table to specific glyphs.
-      # gvar is glyph-indexed; data for dropped glyphs is ignored by
-      # renderers, so pass-through is safe (minor space overhead).
-      def subset_gvar_table(tables, _glyph_ids)
-        @report[:gvar_note] = "gvar passed through (per-glyph data is safe)"
-      end
-
-      # Subset CFF2 table for specific glyphs. CFF2 glyph-level
-      # subsetting is handled by Subset::TableStrategy::Cff2 via the
-      # general `fontisan subset` command. The variation subsetter
-      # passes CFF2 through — extra charstrings for dropped glyphs
-      # are ignored by renderers.
-      def subset_cff2_table(_tables, _glyph_ids)
-        @report[:cff2_note] = "CFF2 passed through (use `fontisan subset` for glyph-level CFF2 subsetting)"
-      end
-
-      # Subset metrics variation tables. HVAR/VVAR are glyph-indexed;
-      # data for dropped glyphs is ignored by renderers.
-      def subset_metrics_table(tables, table_tag, _glyph_ids)
-        @report[:"#{table_tag.downcase}_note"] =
-          "#{table_tag} passed through (per-glyph data is safe)"
-      end
-
-      # Update non-variation glyph tables. Glyph-level filtering
-      # (glyf/loca, CFF, cmap, hmtx, maxp) is handled by the general
-      # Subset::TableSubsetter when users run `fontisan subset`. The
-      # variation subsetter focuses on variation-specific tables.
-      # Pass-through: the tables keep their original data; callers
-      # that need glyph-level filtering should use the general subsetter.
-      def update_glyph_tables(_tables, _glyph_ids)
-        @report[:glyph_tables_note] =
-          "Glyph tables passed through — use `fontisan subset` for glyph-level filtering"
-      end
-
-      # Subset fvar table. fvar is font-wide (not glyph-indexed),
-      # so pass-through is safe for glyph subsetting. For axis pruning,
-      # the table needs binary rebuild — currently pass-through.
-      def subset_fvar_table(_tables, keep_axes, keep_indices)
-        @report[:fvar_note] = if keep_indices.length == @font.table("fvar")&.axes&.length
-                                "fvar unchanged (all axes kept)"
-                              else
-                                "fvar passed through (axis pruning requires binary rebuild)"
-                              end
-      end
-
-      # Subset gvar axes. Pass-through: gvar tuple data referencing
-      # dropped axes is zero-scaled by renderers, so the font renders
-      # correctly (the dropped axes have no effect).
-      def subset_gvar_axes(_tables, _keep_indices)
-        @report[:gvar_axes_note] = "gvar passed through (dropped axes are zero-scaled)"
-      end
-
-      # Subset CFF2 axes. Pass-through: CFF2 blend operands referencing
-      # dropped axes are zero-scaled by the VStore region evaluation.
-      def subset_cff2_axes(_tables, _keep_indices)
-        @report[:cff2_axes_note] = "CFF2 passed through (dropped axes are zero-scaled)"
-      end
-
-      # Subset metrics table axes. Pass-through: same rationale as
-      # gvar/CFF2 — dropped axes contribute zero deltas.
-      def subset_metrics_table_axes(_tables, table_tag, _keep_indices)
-        @report[:"#{table_tag.downcase}_axes_note"] =
-          "#{table_tag} passed through (dropped axes are zero-scaled)"
-      end
-
-      # Simplify metrics table regions. Region deduplication is an
-      # optimization — skipping it produces correct output, just larger.
-      def simplify_metrics_regions(_tables, _threshold)
-        @report[:metrics_simplify_note] =
-          "Region simplification skipped (optimization only)"
-      end
-
-      # Dispatch metrics subsetting to HVAR/VVAR if present.
-      def subset_metrics_variations(tables, glyph_ids)
-        subset_metrics_table(tables, "HVAR", glyph_ids) if has_variation_table?("HVAR")
-        subset_metrics_table(tables, "VVAR", glyph_ids) if has_variation_table?("VVAR")
-      end
-
-      # Dispatch metrics axis subsetting to HVAR/VVAR/MVAR if present.
-      def subset_metrics_axes(tables, keep_indices)
-        subset_metrics_table_axes(tables, "HVAR", keep_indices) if has_variation_table?("HVAR")
-        subset_metrics_table_axes(tables, "VVAR", keep_indices) if has_variation_table?("VVAR")
-        subset_metrics_table_axes(tables, "MVAR", keep_indices) if has_variation_table?("MVAR")
-      end
-
-      # Create temporary font wrapper for validation
+      # Create a font wrapper backed by raw tables for follow-up operations
+      # and validation.
       #
       # @param tables [Hash] Table data
-      # @return [Object] Temporary font wrapper
+      # @return [TrueTypeFont, OpenTypeFont] Font built from +tables+
       def create_temp_font(tables)
-        # This is a simplified wrapper for validation
-        # In production, would create proper font object
-        Class.new do
-          attr_reader :table_data
-
-          def initialize(tables)
-            @table_data = tables
-            @parsed_tables = {}
-          end
-
-          def has_table?(tag)
-            @table_data.key?(tag)
-          end
-
-          def table(tag)
-            return @parsed_tables[tag] if @parsed_tables.key?(tag)
-            return nil unless has_table?(tag)
-
-            # Parse table on demand
-            # This is simplified - real implementation would use proper parsers
-            @parsed_tables[tag] = nil
-          end
-        end.new(tables)
+        klass = if tables.key?("CFF ") || tables.key?("CFF2")
+                  OpenTypeFont
+                else
+                  TrueTypeFont
+                end
+        klass.from_tables(tables)
       end
     end
   end

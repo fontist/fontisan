@@ -19,6 +19,7 @@ module Fontisan
       autoload :Cff, "fontisan/subset/table_strategy/cff"
       autoload :Cff2, "fontisan/subset/table_strategy/cff2"
       autoload :Cmap, "fontisan/subset/table_strategy/cmap"
+      autoload :Avar, "fontisan/subset/table_strategy/avar"
       autoload :ColorBitmapPlacement,
                "fontisan/subset/table_strategy/color_bitmap_placement"
       autoload :ColorBitmapStrikePlan,
@@ -29,21 +30,28 @@ module Fontisan
                "fontisan/subset/table_strategy/color_bitmap_subsetter"
       autoload :ColorBitmapSubtablePlan,
                "fontisan/subset/table_strategy/color_bitmap_subtable_plan"
+      autoload :Cvar, "fontisan/subset/table_strategy/cvar"
+      autoload :Fvar, "fontisan/subset/table_strategy/fvar"
       autoload :Gdef, "fontisan/subset/table_strategy/gdef"
       autoload :Gpos, "fontisan/subset/table_strategy/gpos"
       autoload :Gsub, "fontisan/subset/table_strategy/gsub"
+      autoload :Gvar, "fontisan/subset/table_strategy/gvar"
       autoload :Glyf, "fontisan/subset/table_strategy/glyf"
       autoload :GlyfLocaBuilder,
                "fontisan/subset/table_strategy/glyf_loca_builder"
       autoload :Head, "fontisan/subset/table_strategy/head"
       autoload :Hhea, "fontisan/subset/table_strategy/hhea"
       autoload :Hmtx, "fontisan/subset/table_strategy/hmtx"
+      autoload :Hvar, "fontisan/subset/table_strategy/hvar"
       autoload :Loca, "fontisan/subset/table_strategy/loca"
       autoload :Maxp, "fontisan/subset/table_strategy/maxp"
+      autoload :Mvar, "fontisan/subset/table_strategy/mvar"
       autoload :Name, "fontisan/subset/table_strategy/name"
       autoload :Os2, "fontisan/subset/table_strategy/os2"
       autoload :PassThrough, "fontisan/subset/table_strategy/pass_through"
       autoload :Post, "fontisan/subset/table_strategy/post"
+      autoload :Stat, "fontisan/subset/table_strategy/stat"
+      autoload :Vvar, "fontisan/subset/table_strategy/vvar"
 
       # Tag → strategy class name (resolved lazily via const_get to keep
       # this file loadable in any order). Add new subsetting logic by
@@ -67,6 +75,14 @@ module Fontisan
         "GSUB" => :Gsub,
         "GPOS" => :Gpos,
         "GDEF" => :Gdef,
+        "fvar" => :Fvar,
+        "avar" => :Avar,
+        "STAT" => :Stat,
+        "gvar" => :Gvar,
+        "cvar" => :Cvar,
+        "HVAR" => :Hvar,
+        "VVAR" => :Vvar,
+        "MVAR" => :Mvar,
       }.freeze
 
       # Resolve a table tag to its strategy class. Returns PassThrough

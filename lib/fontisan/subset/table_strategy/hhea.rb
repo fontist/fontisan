@@ -30,12 +30,10 @@ module Fontisan
         end
 
         def self.calculate_number_of_h_metrics(context, _table)
-          hmtx = context.font.table("hmtx")
-          if hmtx&.parsed? && hmtx.h_metrics
-            hmtx.h_metrics.size
-          else
-            context.mapping.size
-          end
+          # Hmtx emits one LongHorMetric for every glyph slot in the mapping
+          # (including retained-GID holes), so the metric count equals the
+          # subset's glyph count.
+          context.mapping.size
         end
 
         def self.compute_subset_max_advance(context)
