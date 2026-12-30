@@ -206,14 +206,32 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 1417 |\n | Hinted Size   | 1473   |\n | Increase      | 56      |\n | Change        | 4.0 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render テストフォント Тест",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current                  | Expected                |\n|----------------------------|--------------------------|-------------------------|\n| Family Name                | テストフォント Тест             | テストフォント Тест            |\n| Subfamily Name             | Regular                  | Regular                 |\n| Full Name                  | テストフォント Тест Regular     | テストフォント Тест Regular    |\n| Postscript Name            | **TestNonAscii-Regular** | **テストフォントТест-Regular** |\n| Typographic Family Name    | N/A                      | N/A                     |\n| Typographic Subfamily Name | N/A                      | N/A                     |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 11,
+            "error_count": 13,
             "fatal_count": 1,
-            "info_count": 4,
+            "info_count": 5,
             "passed": false,
-            "total": 26,
+            "total": 29,
             "warning_count": 10
           },
           "weight_class": 400,

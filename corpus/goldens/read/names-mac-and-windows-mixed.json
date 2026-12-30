@@ -236,14 +236,32 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 1577 |\n | Hinted Size   | 1633   |\n | Increase      | 56      |\n | Change        | 3.6 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Mix Café (Windows)",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name.nameID.2",
+              "message": "Unsupported style name 'Gras' for static font. Did you mean 'Thin'?",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 16,
+            "error_count": 18,
             "fatal_count": 1,
-            "info_count": 4,
+            "info_count": 5,
             "passed": false,
-            "total": 31,
+            "total": 34,
             "warning_count": 10
           },
           "weight_class": 400,

@@ -304,15 +304,39 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 2311 |\n | Hinted Size   | 2367   |\n | Increase      | 56      |\n | Change        | 2.4 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Test TTF",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name.nameID.4",
+              "message": "Regular missing from full name",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current         | Expected             |\n|----------------------------|-----------------|----------------------|\n| Family Name                | Test TTF        | Test TTF             |\n| Subfamily Name             | Regular         | Regular              |\n| Full Name                  | **Test TTF**    | **Test TTF Regular** |\n| Postscript Name            | TestTTF-Regular | TestTTF-Regular      |\n| Typographic Family Name    | N/A             | N/A                  |\n| Typographic Subfamily Name | N/A             | N/A                  |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 22,
+            "error_count": 24,
             "fatal_count": 0,
-            "info_count": 10,
+            "info_count": 11,
             "passed": false,
-            "total": 42,
-            "warning_count": 10
+            "total": 46,
+            "warning_count": 11
           },
           "version": "Version 1.000",
           "weight_class": 400,

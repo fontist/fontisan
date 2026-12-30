@@ -66,9 +66,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux, tier: ruby }
-          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux, tier: native }
-          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux, tier: ffi }
+          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux-gnu, tier: ruby }
+          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux-gnu, tier: native }
+          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux-gnu, tier: ffi }
           - { os: macos-15, name: macos-arm64, platform: arm64-darwin, tier: ruby }
           - { os: macos-15, name: macos-arm64, platform: arm64-darwin, tier: native }
           - { os: macos-15, name: macos-arm64, platform: arm64-darwin, tier: ffi }
@@ -263,10 +263,14 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: jruby
+          java-version: "21"
 
       - name: Install the java gem and rspec
         run: |
-          gem install --no-document pkg/fontisan-*-java.gem rspec
+          # moxml 0.6.91 added a teptris dependency whose source gem cannot
+          # build on JRuby; pin the last release that installs there.
+          gem install --no-document moxml -v 0.6.90
+          gem install --no-document --conservative pkg/fontisan-*-java.gem rspec
           gem unpack pkg/fontisan-*-java.gem --target "$RUNNER_TEMP/unpacked"
           mkdir -p lib/fontisan/ffi
           cp -R "$RUNNER_TEMP"/unpacked/fontisan-*/lib/fontisan/ffi/. lib/fontisan/ffi/
@@ -304,7 +308,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux }
+          - { os: ubuntu-22.04, name: linux-glibc, platform: x86_64-linux-gnu }
           - { os: macos-15, name: macos-arm64, platform: arm64-darwin }
           - { os: macos-15-intel, name: macos-x64, platform: x86_64-darwin }
           - { os: windows-2025, name: windows, platform: x64-mingw-ucrt }
@@ -380,8 +384,10 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: jruby
+          java-version: "21"
 
       - run: |
-          gem install --no-document pkg/fontisan-*-java.gem
+          gem install --no-document moxml -v 0.6.90
+          gem install --no-document --conservative pkg/fontisan-*-java.gem
           cd "$RUNNER_TEMP"
           ruby "$GITHUB_WORKSPACE/scripts/tier_fallback.rb" ffi "$GITHUB_WORKSPACE/corpus"

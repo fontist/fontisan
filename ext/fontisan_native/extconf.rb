@@ -62,7 +62,19 @@ if (missing = missing_rust_tool)
 else
   begin
     require "rb_sys/mkmf"
-    create_rust_makefile("fontisan/native/fontisan_native")
+    create_rust_makefile("fontisan/native/fontisan_native") do |r|
+      # rb-sys uses Ruby's `CC` as the Rust linker. mswin Ruby 4.1 builds
+      # with clang-cl, whose driver does not accept the MSVC linker flags
+      # rustc passes directly (`/NOLOGO`, `/DEF:...`) unless they follow
+      # `/link`. rustc's MSVC linker invocation is native to lld-link (which
+      # ships beside clang-cl and in LLVM installations), so link through
+      # lld-link when present; use the bare name so the Visual Studio path's
+      # spaces do not split the Makefile command.
+      cc = RbConfig::CONFIG["CC"].to_s.split.first.to_s
+      if File.basename(cc).match?(/clang-cl(\.exe)?\z/i) && find_executable("lld-link")
+        r.extra_rustc_args.push("-C", "linker=lld-link")
+      end
+    end
     wrap_rust_makefile
   rescue LoadError
     skip_native("the rb_sys gem is not installed")

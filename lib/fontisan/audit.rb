@@ -24,5 +24,15 @@ module Fontisan
     autoload :GooglefontsData, "fontisan/audit/googlefonts_data"
     autoload :StatTable, "fontisan/audit/stat_table"
     autoload :UnicodeCategories, "fontisan/audit/unicode_categories"
+    autoload :OutlineGeometry, "fontisan/audit/outline_geometry"
+    autoload :Unicode17, "fontisan/audit/unicode17"
+    autoload :LayoutData, "fontisan/audit/layout_data"
+    autoload :AxisRegistry, "fontisan/audit/axis_registry"
+    autoload :ExpectedFont, "fontisan/audit/expected_font"
+    autoload :FontStyle, "fontisan/audit/font_style"
+    autoload :FontspectorUtil, "fontisan/audit/fontspector_util"
+    autoload :Wave21Support, "fontisan/audit/wave21_support"
+    autoload :GsubShaper, "fontisan/audit/gsub_shaper"
+    autoload :ExpectedFontNames, "fontisan/audit/expected_font_names"
   end
 end

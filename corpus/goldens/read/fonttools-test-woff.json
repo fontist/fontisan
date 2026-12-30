@@ -289,15 +289,33 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Test OTF",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name.nameID.4",
+              "message": "Regular missing from full name",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current         | Expected             |\n|----------------------------|-----------------|----------------------|\n| Family Name                | Test OTF        | Test OTF             |\n| Subfamily Name             | Regular         | Regular              |\n| Full Name                  | **Test OTF**    | **Test OTF Regular** |\n| Postscript Name            | TestOTF-Regular | TestOTF-Regular      |\n| Typographic Family Name    | N/A             | N/A                  |\n| Typographic Subfamily Name | N/A             | N/A                  |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 20,
+            "error_count": 22,
             "fatal_count": 3,
             "info_count": 8,
             "passed": false,
-            "total": 40,
-            "warning_count": 9
+            "total": 43,
+            "warning_count": 10
           },
           "version": "Version 1.000",
           "weight_class": 400,

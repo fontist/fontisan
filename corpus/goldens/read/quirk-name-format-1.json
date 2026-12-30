@@ -230,14 +230,32 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 1349 |\n | Hinted Size   | 1405   |\n | Increase      | 56      |\n | Change        | 4.2 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render \u0001\n~Format ",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name.nameID.2",
+              "message": "Unsupported style name OneRegu for static font. Expected one of [\"Thin\", \"ExtraLight\", \"Light\", \"Regular\", \"Medium\", \"SemiBold\", \"Bold\", \"ExtraBold\", \"Black\", \"Thin Italic\", \"ExtraLight Italic\", \"Light Italic\", \"Italic\", \"Medium Italic\", \"SemiBold Italic\", \"Bold Italic\", \"ExtraBold Italic\", \"Black Italic\"], got 'OneRegu'.",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 15,
+            "error_count": 17,
             "fatal_count": 1,
-            "info_count": 4,
+            "info_count": 5,
             "passed": false,
-            "total": 30,
+            "total": 33,
             "warning_count": 10
           },
           "weight_class": 400,

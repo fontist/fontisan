@@ -2685,9 +2685,9 @@ RSpec.describe "Audit Fontspector parity checks (wave 1)" do
   end
 
   describe Fontisan::Audit::CheckRegistry do
-    it ".for(:fontspector) returns the wave-1..17 parity checks" do
+    it ".for(:fontspector) returns the wave-1..23 parity checks" do
       checks = described_class.for(:fontspector)
-      expect(checks.size).to eq(128)
+      expect(checks.size).to eq(229)
       expect(checks).to include(Fontisan::Audit::Checks::SfntVersionCheck)
       expect(checks).to include(Fontisan::Audit::Checks::WhitespaceWidthsCheck)
       expect(checks).to include(Fontisan::Audit::Checks::DsigCheck)
