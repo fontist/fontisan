@@ -91,7 +91,13 @@ module Fontisan
         # @param profile [String, Symbol]
         # @return [Result]
         # @raise [ArgumentError] for an unknown profile
-        def validate(font, profile: :default)
+        def validate(font, profile: :default, context: nil)
+          if context
+            return Fontisan.with_context(context) do
+              validate(font, profile: profile)
+            end
+          end
+
           validate_requirements(font, requirements_for(profile))
         end
 
@@ -120,7 +126,13 @@ module Fontisan
         # The issues of the `profile` requirements only.
         #
         # @return [Array<Models::ValidationReport::Issue>]
-        def issues_for(font, profile: :default)
+        def issues_for(font, profile: :default, context: nil)
+          if context
+            return Fontisan.with_context(context) do
+              issues_for(font, profile: profile)
+            end
+          end
+
           validate(font, profile: profile).issues
         end
 
@@ -128,7 +140,13 @@ module Fontisan
         # and `Fontisan.validate`: issues, summary, check results, status.
         #
         # @return [Models::ValidationReport]
-        def report(font, profile: :default, font_path: "unknown")
+        def report(font, profile: :default, font_path: "unknown", context: nil)
+          if context
+            return Fontisan.with_context(context) do
+              report(font, profile: profile, font_path: font_path)
+            end
+          end
+
           result = validate(font, profile: profile)
           report = Models::ValidationReport.new(
             font_path: font_path,

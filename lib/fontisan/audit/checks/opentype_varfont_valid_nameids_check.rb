@@ -111,7 +111,7 @@ module Fontisan
           return value unless value.nil? || value.empty?
 
           rec = name.name_records.find { |r| r.name_id == name_id && r.string }
-          (rec&.string).to_s
+          rec&.string.to_s
         end
         private_class_method :first_name
 

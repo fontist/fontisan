@@ -52,7 +52,7 @@ module Fontisan
           result = +""
           periods = 0
           value.each_char do |char|
-            if char =~ /[0-9]/
+            if /[0-9]/.match?(char)
               result << char
             elsif char == "."
               periods += 1

@@ -26,7 +26,7 @@ module Fontisan
     # engine pin in ext/*/Cargo.toml, which each build embeds. ABI_VERSION does
     # not move on a repin, so this is what keeps a stale binary from serving old
     # behaviour. A repin seds it with the Cargo files (repin-push162.sh).
-    ENGINE_REV = "411ab3340acfe04b22f5c9b83fe8411a2770f6a7"
+    ENGINE_REV = "a9aea73b759d659cbc69f16d86b972afa06b1315"
 
     # Operations served natively. Convert, extract, instance and subset are
     # path-based only (card 2f): the object-based entry points
@@ -53,15 +53,19 @@ module Fontisan
       # mismatch, a broken loader) is a plain false, never an exception.
       def available?
         return false if Fontisan::RactorSupport.non_main_ractor?
-        return @available if defined?(@available)
 
-        @available = probe.tap { |ok| warn_unusable unless ok }
+        context = Fontisan.context
+        return context.native_available unless context.native_available.nil?
+
+        context.native_available = probe.tap do |ok|
+          warn_unusable(context) unless ok
+        end
       end
 
       # Forget the memoised probe (tests, or after installing the extension).
       def reset!
         Fontisan::RactorSupport.assert_main_ractor!("fontisan native reset")
-        remove_instance_variable(:@available) if defined?(@available)
+        Fontisan.context.native_available = nil
       end
 
       # @return [Boolean] whether the extension serves +operation+ for +path+.
@@ -134,10 +138,10 @@ module Fontisan
       # expected ABI leaves every call on the Ruby tier. Say so once; the
       # fallback itself is unchanged. No file at all (a source install without
       # cargo) is the normal :ruby gem and stays quiet.
-      def warn_unusable
-        return if @warned_unusable || !extension_present?
+      def warn_unusable(context = Fontisan.context)
+        return if context.native_warned || !extension_present?
 
-        @warned_unusable = true
+        context.native_warned = true
         warn "fontisan: the native extension is present but did not load (or has the wrong ABI " \
              "or was built from another engine rev); " \
              "falling back to the Ruby tier. Reinstall the gem or run `bundle exec rake compile`."

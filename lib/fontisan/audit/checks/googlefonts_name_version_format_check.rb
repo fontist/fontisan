@@ -7,7 +7,7 @@ module Fontisan
       #
       # Port of Fontspector's `googlefonts/name/version_format` check.
       class GooglefontsNameVersionFormatCheck < Check
-        VALID_VERSION_RE = /Version\s0*[1-9][0-9]*\.\d+/.freeze
+        VALID_VERSION_RE = /Version\s0*[1-9][0-9]*\.\d+/
 
         def self.call(font)
           return [] unless font.has_table?("name")

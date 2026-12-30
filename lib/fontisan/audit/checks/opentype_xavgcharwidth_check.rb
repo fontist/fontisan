@@ -21,8 +21,10 @@ module Fontisan
           hmtx = font.table("hmtx")
           hhea = font.table("hhea")
           maxp = font.table("maxp")
-          hmtx.parse_with_context(hhea.number_of_h_metrics,
-                                  maxp.num_glyphs) unless hmtx.parsed?
+          unless hmtx.parsed?
+            hmtx.parse_with_context(hhea.number_of_h_metrics,
+                                    maxp.num_glyphs)
+          end
           rule, expected = compute_expected(font, os2, hmtx)
           actual = os2.x_avg_char_width
           difference = (expected.to_i - actual.to_i).abs
@@ -54,7 +56,7 @@ module Fontisan
         def self.compute_expected(font, os2, hmtx)
           if os2.version.to_i >= 3
             advances = hmtx.h_metrics.map { |m| m[:advance_width].to_i }
-              .select { |w| w.positive? }
+              .select(&:positive?)
             if advances.empty?
               raise "No non-zero width glyphs in font for average character " \
                     "width calculation"

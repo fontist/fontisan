@@ -69,95 +69,118 @@ module Fontisan
     # Ractor-local state and delegates to the Ruby tier (super) so the
     # main-Ractor Engine state is never touched.
     module Gate
-      def read(*args, **kwargs, &)
-        return Reference.wrap_result(:read, Engine.with_ractor_call(:read) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:read, args, kwargs, &)
+      def read(*args, **kwargs, &block)
+        Engine.gate(:read, args, kwargs, block)
       end
 
-      def metadata(*args, **kwargs, &)
-        return Reference.wrap_result(:metadata, Engine.with_ractor_call(:metadata) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:metadata, args, kwargs, &)
+      def metadata(*args, **kwargs, &block)
+        Engine.gate(:metadata, args, kwargs, block)
       end
 
-      def tables(*args, **kwargs, &)
-        return Reference.wrap_result(:tables, Engine.with_ractor_call(:tables) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:tables, args, kwargs, &)
+      def tables(*args, **kwargs, &block)
+        Engine.gate(:tables, args, kwargs, block)
       end
 
-      def outline_hashes(*args, **kwargs, &)
-        return Reference.wrap_result(:outline_hashes, Engine.with_ractor_call(:outline_hashes) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:outline_hashes, args, kwargs, &)
+      def outline_hashes(*args, **kwargs, &block)
+        Engine.gate(:outline_hashes, args, kwargs, block)
       end
 
-      def audit(*args, **kwargs, &)
-        return Reference.wrap_result(:audit, Engine.with_ractor_call(:audit) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:audit, args, kwargs, &)
+      def audit(*args, **kwargs, &block)
+        Engine.gate(:audit, args, kwargs, block)
       end
 
-      def audit_dir(*args, **kwargs, &)
-        return Reference.wrap_result(:audit_dir, Engine.with_ractor_call(:audit_dir) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:audit_dir, args, kwargs, &)
+      def audit_dir(*args, **kwargs, &block)
+        Engine.gate(:audit_dir, args, kwargs, block)
       end
 
-      def scan(*args, **kwargs, &)
-        return Reference.wrap_result(:scan, Engine.with_ractor_call(:scan) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:scan, args, kwargs, &)
+      def scan(*args, **kwargs, &block)
+        Engine.gate(:scan, args, kwargs, block)
       end
 
-      def convert(*args, **kwargs, &)
-        return Reference.wrap_result(:convert, Engine.with_ractor_call(:convert) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:convert, args, kwargs, &)
+      def convert(*args, **kwargs, &block)
+        Engine.gate(:convert, args, kwargs, block)
       end
 
-      def extract(*args, **kwargs, &)
-        return Reference.wrap_result(:extract, Engine.with_ractor_call(:extract) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:extract, args, kwargs, &)
+      def extract(*args, **kwargs, &block)
+        Engine.gate(:extract, args, kwargs, block)
       end
 
-      def instance(*args, **kwargs, &)
-        return Reference.wrap_result(:instance, Engine.with_ractor_call(:instance) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:instance, args, kwargs, &)
+      def instance(*args, **kwargs, &block)
+        Engine.gate(:instance, args, kwargs, block)
       end
 
-      def glyph_ids(*args, **kwargs, &)
-        return Reference.wrap_result(:glyph_ids, Engine.with_ractor_call(:glyph_ids) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:glyph_ids, args, kwargs, &)
+      def glyph_ids(*args, **kwargs, &block)
+        Engine.gate(:glyph_ids, args, kwargs, block)
       end
 
-      def subset(*args, **kwargs, &)
-        return Reference.wrap_result(:subset, Engine.with_ractor_call(:subset) { super }) if Engine.ractor_isolated?
-
-        Engine.dispatch(:subset, args, kwargs, &)
+      def subset(*args, **kwargs, &block)
+        Engine.gate(:subset, args, kwargs, block)
       end
     end
 
-    @mutex = Mutex.new
-    @tiers = nil
+    # Mutable Engine state owned by a {Fontisan::Context}. There is one
+    # Runtime per Context (hence one per Ractor by default); the Engine module
+    # only coordinates immutable tier declarations.
+    class Runtime
+      attr_accessor :tiers, :served, :counters, :availability,
+                    :face_loaded, :loading_face
+      attr_reader :mutex
+
+      def initialize
+        @mutex = Mutex.new
+        @tiers = nil
+        @served = {}
+        @counters = new_counters
+        @availability = {}
+        @face_loaded = false
+        @loading_face = false
+      end
+
+      def reset!(registered_tiers, worker: false)
+        mutex.synchronize do
+          @served = {}
+          @counters = new_counters
+          @availability = {}
+          @tiers = @tiers.slice(:ruby) if @tiers
+        end
+        return if worker
+
+        registered_tiers.each_value do |tier|
+          tier.reset! if tier.respond_to?(:reset!)
+        end
+      end
+
+      private
+
+      def new_counters
+        Hash.new { |h, k| h[k] = Hash.new(0) }
+      end
+    end
+
     @registered_tiers = {}.freeze
-    @served = {}
-    @counters = nil
-    @availability = {}
 
     class << self
+      # The immutable tier declarations (bundled and self-registered).
+      def registered_tiers
+        @registered_tiers
+      end
+
+      # The active Context's mutable Engine state.
+      def runtime
+        Fontisan.context.engine
+      end
+
       # Prepend the gates onto +reference+ (once).
       def install(reference)
         Fontisan::RactorSupport.assert_main_ractor!("fontisan engine install")
-        return if reference.singleton_class.include?(Gate)
+        current = runtime
+        unless reference.singleton_class.include?(Gate)
+          current.tiers = { ruby: build_ruby_tier(reference) }.freeze
+          reference.singleton_class.prepend(Gate)
+          return
+        end
 
-        originals = OPS.to_h { |operation| [operation, reference.method(operation)] }
-        @tiers = { ruby: RubyTier.new(originals) }.freeze
-        reference.singleton_class.prepend(Gate)
+        current.tiers ||= { ruby: build_ruby_tier(reference) }.freeze
       end
 
       # Current configuration from the environment; raises at setup for a
@@ -176,7 +199,10 @@ module Fontisan
 
         # The gates are installed when Reference loads (autoload); a fresh
         # process, e.g. the CLI, reaches the engine before anything touched it.
-        Fontisan::Reference unless @tiers
+        Fontisan::Reference if runtime.tiers.nil?
+        if runtime.tiers.nil? && defined?(Fontisan::Reference)
+          install(Fontisan::Reference)
+        end
         config = config_from_env
         return config unless config.strict && forced?(config.selection)
 
@@ -205,19 +231,15 @@ module Fontisan
 
       # Tier that served the last call of +operation+ in this process; nil if none.
       def served_by(operation)
-        return ractor_state[:served][operation.to_sym] if ractor_isolated?
-
-        @mutex.synchronize { @served[operation.to_sym] }
+        current = runtime
+        current.mutex.synchronize { current.served[operation.to_sym] }
       end
 
       # { tier => { operation => calls } } since the last {reset!}.
       def counters
-        if ractor_isolated?
-          return ractor_state[:counters].transform_values(&:dup)
-        end
-
-        @mutex.synchronize do
-          (@counters || {}).transform_values(&:dup)
+        current = runtime
+        current.mutex.synchronize do
+          (current.counters || {}).transform_values(&:dup)
         end
       end
 
@@ -230,9 +252,12 @@ module Fontisan
       # Yields to the caller (the original Reference method) with the same
       # in-operation guard the main-Ractor dispatch uses.
       def with_ractor_call(operation)
-        state = ractor_state
-        state[:served][operation] = :ruby
-        state[:counters][:ruby][operation] += 1
+        current = runtime
+        current.mutex.synchronize do
+          current.served[operation] = :ruby
+          table = (current.counters ||= Hash.new { |h, k| h[k] = Hash.new(0) })
+          table[:ruby][operation] += 1
+        end
         previous = Thread.current[IN_OPERATION]
         Thread.current[IN_OPERATION] = true
         yield
@@ -274,6 +299,24 @@ module Fontisan
         tier_object(:ruby).call(operation, ...)
       end
 
+      # Run a gated Reference operation with an optional explicit context.
+      # The context keyword is consumed here so tiers never see it.
+      def gate(operation, args, kwargs, block)
+        context = kwargs.delete(:context)
+        if context
+          return Fontisan.with_context(context) do
+            gate(operation, args, kwargs, block)
+          end
+        end
+        if ractor_isolated?
+          return Reference.wrap_result(operation, with_ractor_call(operation) do
+            original_reference_call(operation, *args, **kwargs, &block)
+          end)
+        end
+
+        dispatch(operation, args, kwargs, &block)
+      end
+
       # Called by the gates.
       def dispatch(operation, args, kwargs, &)
         path = args.first
@@ -294,9 +337,12 @@ module Fontisan
         if ractor_isolated?
           return if Thread.current[IN_OPERATION]
 
-          state = ractor_state
-          state[:served][operation] = :ruby
-          state[:counters][:ruby][operation] += 1
+          current = runtime
+          current.mutex.synchronize do
+            current.served[operation] = :ruby
+            table = (current.counters ||= Hash.new { |h, k| h[k] = Hash.new(0) })
+            table[:ruby][operation] += 1
+          end
           return
         end
         return if Thread.current[IN_OPERATION]
@@ -306,19 +352,7 @@ module Fontisan
 
       # Forget probes, counters, served state and temporary tier overrides.
       def reset!
-        if ractor_isolated?
-          RactorSupport.local_set(:engine_state, nil)
-          return
-        end
-        @mutex.synchronize do
-          @served = {}
-          @counters = nil
-          @availability = {}
-          @tiers = @tiers.slice(:ruby) if @tiers
-        end
-        @registered_tiers.each_value do |tier|
-          tier.reset! if tier.respond_to?(:reset!)
-        end
+        runtime.reset!(registered_tiers, worker: ractor_isolated?)
       end
 
       # Register a provider independently of Reference's lazy installation.
@@ -326,23 +360,22 @@ module Fontisan
       def register_tier(name, mod)
         Fontisan::RactorSupport.assert_main_ractor!("fontisan tier registration")
         validate_registration!(name, mod)
-        @mutex.synchronize do
-          @registered_tiers = @registered_tiers.merge(name.to_sym => mod).freeze
-          @availability.delete(name.to_sym)
-        end
+        @registered_tiers = @registered_tiers.merge(name.to_sym => mod).freeze
+        runtime.availability.delete(name.to_sym)
       end
 
       # Override a tier object until reset! (tests, or the extension itself). A bad
       # registration raises here, at setup, never as a silent fallback later.
       def register(name, tier)
         Fontisan::RactorSupport.assert_main_ractor!("fontisan tier registration")
-        return register_tier(name, tier) if @loading_face
+        return register_tier(name, tier) if runtime.loading_face
 
         validate_registration!(name, tier)
-        Fontisan::Reference unless @tiers
-        @mutex.synchronize do
-          @tiers = @tiers.merge(name.to_sym => tier).freeze
-          @availability.delete(name.to_sym)
+        Fontisan::Reference unless runtime.tiers
+        current = runtime
+        current.mutex.synchronize do
+          current.tiers = current.tiers.merge(name.to_sym => tier).freeze
+          current.availability.delete(name.to_sym)
         end
       end
 
@@ -417,24 +450,38 @@ module Fontisan
         end
       end
 
+      def build_ruby_tier(reference)
+        originals = OPS.to_h do |operation|
+          method = reference.singleton_class.instance_method(operation)
+          method = method.super_method while method && method.owner == Gate
+          [operation, method.bind(reference)]
+        end
+        RubyTier.new(originals)
+      end
+
       def tier_object(name)
-        case name
-        when :ruby then @tiers.fetch(:ruby)
-        else @tiers[name] || @registered_tiers[name]
+        current = runtime
+        current.mutex.synchronize do
+          case name
+          when :ruby then current.tiers.fetch(:ruby)
+          else current.tiers[name] || @registered_tiers[name]
+          end
         end
       end
 
       def available?(name)
-        @mutex.synchronize do
-          return @availability[name] if @availability.key?(name)
+        current = runtime
+        current.mutex.synchronize do
+          return current.availability[name] if current.availability.key?(name)
         end
         result = probe(name)
-        @mutex.synchronize { @availability[name] = result }
+        current.mutex.synchronize { current.availability[name] = result }
       end
 
       # Any failure while probing is "not available"; never an exception.
       def probe(name)
-        load_face if REPLACEABLE_TIERS.include?(name) && !@tiers.key?(name)
+        current = runtime
+        load_face if REPLACEABLE_TIERS.include?(name) && !current.tiers.key?(name)
         tier_object(name).available? || false
       rescue StandardError, ScriptError
         false
@@ -443,17 +490,18 @@ module Fontisan
       # The optional face registers its own providers through register. Keep
       # those registrations across resets, just like the bundled providers.
       def load_face
-        return if @face_loaded
+        current = runtime
+        return if current.face_loaded
 
         begin
-          @loading_face = true
+          current.loading_face = true
           require FACE_ENTRY
-          @face_loaded = true
+          current.face_loaded = true
         rescue LoadError
           # Bundled providers remain usable until they move to the face gem.
           nil
         ensure
-          @loading_face = false
+          current.loading_face = false
         end
       end
 
@@ -482,9 +530,10 @@ module Fontisan
       end
 
       def record(tier, operation, path)
-        @mutex.synchronize do
-          @served[operation] = tier
-          table = (@counters ||= Hash.new { |h, k| h[k] = Hash.new(0) })
+        current = runtime
+        current.mutex.synchronize do
+          current.served[operation] = tier
+          table = (current.counters ||= Hash.new { |h, k| h[k] = Hash.new(0) })
           table[tier][operation] += 1
         end
         recorder = Thread.current[ROW_RECORDER]
@@ -507,9 +556,12 @@ module Fontisan
           path_s = path.respond_to?(:to_path) ? path.to_path : path
           tier = resolve(:scan, path_s.is_a?(String) ? path_s : nil)
           if ractor_isolated?
-            state = ractor_state
-            state[:served][:scan] = :ruby
-            state[:counters][:ruby][:scan] += 1
+            current = runtime
+            current.mutex.synchronize do
+              current.served[:scan] = :ruby
+              table = (current.counters ||= Hash.new { |h, k| h[k] = Hash.new(0) })
+              table[:ruby][:scan] += 1
+            end
             [tier, original_reference_call(:scan, [path]).to_a]
           else
             record(tier, :scan, nil)
@@ -526,15 +578,6 @@ module Fontisan
         unbound.bind_call(Fontisan::Reference, ...)
       end
 
-      # Ractor-local Engine state ({served, counters}) kept outside the
-      # module instance variables.
-      def ractor_state
-        RactorSupport.local(:engine_state) ||
-          RactorSupport.local_set(:engine_state,
-                                  { served: {},
-                                    counters: Hash.new { |h, k| h[k] = Hash.new(0) } })
-      end
-
       def with_recorder(seen)
         previous = Thread.current[ROW_RECORDER]
         Thread.current[ROW_RECORDER] = seen
@@ -544,7 +587,6 @@ module Fontisan
       end
     end
 
-    register_tier(:native, Native)
-    register_tier(:ffi, Ffi)
+    @registered_tiers = { native: Native, ffi: Ffi }.freeze
   end
 end

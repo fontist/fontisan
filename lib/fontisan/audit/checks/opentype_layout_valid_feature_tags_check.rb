@@ -9,27 +9,27 @@ module Fontisan
       # Port of Fontspector's `opentype/layout_valid_feature_tags` check.
       class OpentypeLayoutValidFeatureTagsCheck < Check
         VALID_FEATURE_TAGS = [
-        "aalt", "abvf", "abvm", "abvs", "afrc", "akhn",
-        "blwf", "blwm", "blws", "c2pc", "c2sc", "calt",
-        "case", "ccmp", "cfar", "chws", "cjct", "clig",
-        "cpct", "cpsp", "cswh", "curs", "dist", "dlig",
-        "dnom", "dtls", "expt", "falt", "fin2", "fin3",
-        "fina", "flac", "frac", "fwid", "half", "haln",
-        "halt", "hist", "hkna", "hlig", "hngl", "hojo",
-        "hwid", "init", "isol", "ital", "jalt", "jp04",
-        "jp78", "jp83", "jp90", "kern", "lfbd", "liga",
-        "ljmo", "lnum", "locl", "ltra", "ltrm", "mark",
-        "med2", "medi", "mgrk", "mkmk", "mset", "nalt",
-        "nlck", "nukt", "numr", "onum", "opbd", "ordn",
-        "ornm", "palt", "pcap", "pkna", "pnum", "pref",
-        "pres", "pstf", "psts", "pwid", "qwid", "rand",
-        "rclt", "rkrf", "rlig", "rphf", "rtbd", "rtla",
-        "rtlm", "ruby", "rvrn", "salt", "sinf", "size",
-        "smcp", "smpl", "ssty", "stch", "subs", "sups",
-        "swsh", "titl", "tjmo", "tnam", "tnum", "trad",
-        "twid", "unic", "valt", "vatu", "vchw", "vert",
-        "vhal", "vjmo", "vkna", "vkrn", "vpal", "vrt2",
-        "vrtr", "zero",
+          "aalt", "abvf", "abvm", "abvs", "afrc", "akhn",
+          "blwf", "blwm", "blws", "c2pc", "c2sc", "calt",
+          "case", "ccmp", "cfar", "chws", "cjct", "clig",
+          "cpct", "cpsp", "cswh", "curs", "dist", "dlig",
+          "dnom", "dtls", "expt", "falt", "fin2", "fin3",
+          "fina", "flac", "frac", "fwid", "half", "haln",
+          "halt", "hist", "hkna", "hlig", "hngl", "hojo",
+          "hwid", "init", "isol", "ital", "jalt", "jp04",
+          "jp78", "jp83", "jp90", "kern", "lfbd", "liga",
+          "ljmo", "lnum", "locl", "ltra", "ltrm", "mark",
+          "med2", "medi", "mgrk", "mkmk", "mset", "nalt",
+          "nlck", "nukt", "numr", "onum", "opbd", "ordn",
+          "ornm", "palt", "pcap", "pkna", "pnum", "pref",
+          "pres", "pstf", "psts", "pwid", "qwid", "rand",
+          "rclt", "rkrf", "rlig", "rphf", "rtbd", "rtla",
+          "rtlm", "ruby", "rvrn", "salt", "sinf", "size",
+          "smcp", "smpl", "ssty", "stch", "subs", "sups",
+          "swsh", "titl", "tjmo", "tnam", "tnum", "trad",
+          "twid", "unic", "valt", "vatu", "vchw", "vert",
+          "vhal", "vjmo", "vkna", "vkrn", "vpal", "vrt2",
+          "vrtr", "zero"
         ].freeze
 
         def self.call(font)
@@ -58,7 +58,7 @@ module Fontisan
         private_class_method :feature_tags
 
         def self.stylistic_set?(tag)
-          (tag.start_with?("ss") || tag.start_with?("cv")) &&
+          tag.start_with?("ss", "cv") &&
             tag.bytes.each_with_index.all? do |byte, i|
               i < 2 || (byte >= 48 && byte <= 57)
             end

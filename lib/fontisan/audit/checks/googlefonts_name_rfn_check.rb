@@ -7,7 +7,7 @@ module Fontisan
       #
       # Port of Fontspector's `googlefonts/name/rfn` check.
       class GooglefontsNameRfnCheck < Check
-        RFN_RE = /with [Rr]eserved [Ff]ont [Nn]ame (.*?)\./.freeze
+        RFN_RE = /with [Rr]eserved [Ff]ont [Nn]ame (.*?)\./
         OFL_FAQ = "This license is copied below, and is also available with a FAQ"
 
         def self.call(font)
@@ -30,24 +30,24 @@ module Fontisan
             next unless match
 
             rfn_string = match[1]
-            if family.include?(rfn_string)
-              issues << issue(
-                severity: :error,
-                message: "Name table entry contains \"Reserved Font Name\":\n" \
-                         "\t\"#{value}\"\n\nThis is bad except in a few " \
-                         "specific rare cases.",
-                location: "name",
-              )
-            else
-              issues << issue(
-                severity: :warning,
-                message: "Name table entry contains \"Reserved Font Name\" " \
-                         "for a family name (#{rfn_string}) that differs from " \
-                         "the currently used family name (#{family}), which is " \
-                         "fine.",
-                location: "name",
-              )
-            end
+            issues << if family.include?(rfn_string)
+                        issue(
+                          severity: :error,
+                          message: "Name table entry contains \"Reserved Font Name\":\n" \
+                                   "\t\"#{value}\"\n\nThis is bad except in a few " \
+                                   "specific rare cases.",
+                          location: "name",
+                        )
+                      else
+                        issue(
+                          severity: :warning,
+                          message: "Name table entry contains \"Reserved Font Name\" " \
+                                   "for a family name (#{rfn_string}) that differs from " \
+                                   "the currently used family name (#{family}), which is " \
+                                   "fine.",
+                          location: "name",
+                        )
+                      end
           end
           issues
         end

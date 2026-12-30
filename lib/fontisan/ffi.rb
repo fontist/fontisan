@@ -67,16 +67,19 @@ module Fontisan
       # Probe: true only when the `ffi` gem and a compatible library both load.
       def available?
         return false if Fontisan::RactorSupport.non_main_ractor?
-        return @available if defined?(@available)
 
-        @available = probe
+        context = Fontisan.context
+        return context.ffi_available unless context.ffi_available.nil?
+
+        context.ffi_available = probe
       end
 
       # Forget the memoised probe and the loaded library.
       def reset!
         Fontisan::RactorSupport.assert_main_ractor!("fontisan ffi reset")
-        @client = nil
-        remove_instance_variable(:@available) if defined?(@available)
+        context = Fontisan.context
+        context.ffi_client = nil
+        context.ffi_available = nil
       end
 
       # Whether this tier serves +operation+ for +path+.
@@ -119,7 +122,9 @@ module Fontisan
 
       private
 
-      attr_reader :client
+      def client
+        Fontisan.context.ffi_client
+      end
 
       # The instance request carries each coordinate as a signed 16.16 Fixed.
       # A value that is not finite, does not fit, or is not an exact multiple
@@ -136,10 +141,10 @@ module Fontisan
       def probe
         require "fontisan/ffi/client"
         path = library_path or return false
-        @client = Client.new(path)
+        Fontisan.context.ffi_client = Client.new(path)
         true
       rescue StandardError, ScriptError
-        @client = nil
+        Fontisan.context.ffi_client = nil
         false
       end
 

@@ -43,7 +43,9 @@ module Fontisan
 
     # @param paths [Array<String>] font file paths
     # @return [Array<Hash>] rows in input order, faces in index order
-    def self.call(paths)
+    def self.call(paths, context: nil)
+      return Fontisan.with_context(context) { call(paths) } if context
+
       Array(paths).flat_map { |path| new(path).rows }
     end
 

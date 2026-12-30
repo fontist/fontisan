@@ -8,7 +8,7 @@ module Fontisan
       #
       # Port of Fontspector's `arabic_spacing_symbols` check.
       class UniversalArabicSpacingSymbolsCheck < Check
-        SYMBOLS = (0xFBB2..0xFBC2).freeze
+        SYMBOLS = (0xFBB2..0xFBC2)
         MARK_CLASS = 3
 
         def self.call(font)

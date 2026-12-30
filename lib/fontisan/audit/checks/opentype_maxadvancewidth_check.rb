@@ -12,8 +12,10 @@ module Fontisan
           hmtx = font.table("hmtx")
           maxp = font.table("maxp")
           hhea_max = hhea.advance_width_max
-          hmtx.parse_with_context(hhea.number_of_h_metrics,
-                                  maxp.num_glyphs) unless hmtx.parsed?
+          unless hmtx.parsed?
+            hmtx.parse_with_context(hhea.number_of_h_metrics,
+                                    maxp.num_glyphs)
+          end
           hmtx_max = hmtx.h_metrics.map { |m| m[:advance_width].to_i }.max || 0
           return [] if hmtx_max == hhea_max
 

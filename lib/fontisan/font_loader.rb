@@ -67,7 +67,13 @@ module Fontisan
     # @raise [Errno::ENOENT] if file does not exist
     # @raise [UnsupportedFormatError] for unsupported formats
     # @raise [InvalidFontError] for corrupted or unknown formats
-    def self.load(path, font_index: 0, mode: nil, lazy: nil)
+    def self.load(path, font_index: 0, mode: nil, lazy: nil, context: nil)
+      if context
+        return Fontisan.with_context(context) do
+          load(path, font_index: font_index, mode: mode, lazy: lazy)
+        end
+      end
+
       resolved_mode = mode || env_mode || LoadingModes::FULL
       resolved_lazy = if lazy.nil?
                         env_lazy.nil? ? false : env_lazy
@@ -163,7 +169,9 @@ module Fontisan
     # @example Load collection for inspection
     #   collection = FontLoader.load_collection("fonts.ttc")
     #   puts "Collection has #{collection.num_fonts} fonts"
-    def self.load_collection(path)
+    def self.load_collection(path, context: nil)
+      return Fontisan.with_context(context) { load_collection(path) } if context
+
       format = detect(path)
       return COLLECTION_CLASSES.fetch(format).from_file(path) if COLLECTION_CLASSES.key?(format)
 
