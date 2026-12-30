@@ -231,14 +231,36 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 1141 |\n | Hinted Size   | 1197   |\n | Increase      | 56      |\n | Change        | 4.9 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/cjk_vertical_metrics",
+              "message": "Check googlefonts/cjk_vertical_metrics failed to execute: RuntimeError: Font lacks a family name",
+              "severity": "fatal"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "message": "Check googlefonts/render_own_name failed to execute: RuntimeError: Family name not found",
+              "severity": "fatal"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current | Expected            |\n|----------------------------|---------|---------------------|\n| Family Name                | **N/A** | **Unknown**         |\n| Subfamily Name             | **N/A** | **Regular**         |\n| Full Name                  | **N/A** | **Unknown Regular** |\n| Postscript Name            | **N/A** | **Unknown-Regular** |\n| Typographic Family Name    | N/A     | N/A                 |\n| Typographic Subfamily Name | N/A     | N/A                 |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 14,
-            "fatal_count": 4,
-            "info_count": 4,
+            "error_count": 15,
+            "fatal_count": 6,
+            "info_count": 5,
             "passed": false,
-            "total": 32,
+            "total": 36,
             "warning_count": 10
           },
           "weight_class": 400,

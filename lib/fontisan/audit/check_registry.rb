@@ -277,6 +277,208 @@ module Fontisan
           Checks::GooglefontsMetaScriptLangTagsCheck
         when :strict_spec
           Checks::StrictSpecCheck
+        when :"family/uniqueness_first_31_characters"
+          Checks::FamilyUniquenessFirst31CharactersCheck
+        when :"family/vertical_metrics"
+          Checks::FamilyVerticalMetricsCheck
+        when :"family/win_ascent_and_descent"
+          Checks::FamilyWinAscentAndDescentCheck
+        when :typographic_family_name
+          Checks::TypographicFamilyNameCheck
+        when :"varfont/consistent_axes"
+          Checks::VarfontConsistentAxesCheck
+        when :"opentype/STAT/ital_axis"
+          Checks::OpentypeStatItalAxisCheck
+        when :"opentype/family/bold_italic_unique_for_nameid1"
+          Checks::OpentypeFamilyBoldItalicUniqueForNameid1Check
+        when :"opentype/family/consistent_family_name"
+          Checks::OpentypeFamilyConsistentFamilyNameCheck
+        when :"opentype/family/equal_font_versions"
+          Checks::OpentypeFamilyEqualFontVersionsCheck
+        when :"opentype/family/max_4_fonts_per_family_name"
+          Checks::OpentypeFamilyMax4FontsPerFamilyNameCheck
+        when :"opentype/family/panose_familytype"
+          Checks::OpentypeFamilyPanoseFamilytypeCheck
+        when :"opentype/family/underline_thickness"
+          Checks::OpentypeFamilyUnderlineThicknessCheck
+        when :"opentype/family/unique_names"
+          Checks::OpentypeFamilyUniqueNamesCheck
+        when :"opentype/varfont/family_axis_ranges"
+          Checks::OpentypeVarfontFamilyAxisRangesCheck
+        when :"googlefonts/article/images"
+          Checks::GooglefontsArticleImagesCheck
+        when :"googlefonts/axes_match"
+          Checks::GooglefontsAxesMatchCheck
+        when :"googlefonts/description/broken_links"
+          Checks::GooglefontsDescriptionBrokenLinksCheck
+        when :"googlefonts/description/eof_linebreak"
+          Checks::GooglefontsDescriptionEofLinebreakCheck
+        when :"googlefonts/description/git_url"
+          Checks::GooglefontsDescriptionGitUrlCheck
+        when :"googlefonts/description/has_article"
+          Checks::GooglefontsDescriptionHasArticleCheck
+        when :"googlefonts/description/has_unsupported_elements"
+          Checks::GooglefontsDescriptionHasUnsupportedElementsCheck
+        when :"googlefonts/description/min_length"
+          Checks::GooglefontsDescriptionMinLengthCheck
+        when :"googlefonts/description/no_free_word"
+          Checks::GooglefontsDescriptionNoFreeWordCheck
+        when :"googlefonts/description/urls"
+          Checks::GooglefontsDescriptionUrlsCheck
+        when :"googlefonts/description/valid_html"
+          Checks::GooglefontsDescriptionValidHtmlCheck
+        when :"googlefonts/family/equal_codepoint_coverage"
+          Checks::GooglefontsFamilyEqualCodepointCoverageCheck
+        when :"googlefonts/family/file_size"
+          Checks::GooglefontsFamilyFileSizeCheck
+        when :"googlefonts/family/has_license"
+          Checks::GooglefontsFamilyHasLicenseCheck
+        when :"googlefonts/family/italics_have_roman_counterparts"
+          Checks::GooglefontsFamilyItalicsHaveRomanCounterpartsCheck
+        when :"googlefonts/family/tnum_horizontal_metrics"
+          Checks::GooglefontsFamilyTnumHorizontalMetricsCheck
+        when :"googlefonts/font_copyright"
+          Checks::GooglefontsFontCopyrightCheck
+        when :"googlefonts/glyph_coverage"
+          Checks::GooglefontsGlyphCoverageCheck
+        when :"googlefonts/license/OFL_body_text"
+          Checks::GooglefontsLicenseOflBodyTextCheck
+        when :"googlefonts/license/OFL_copyright"
+          Checks::GooglefontsLicenseOflCopyrightCheck
+        when :"googlefonts/metadata/axes"
+          Checks::GooglefontsMetadataAxesCheck
+        when :"googlefonts/metadata/broken_links"
+          Checks::GooglefontsMetadataBrokenLinksCheck
+        when :"googlefonts/metadata/can_render_samples"
+          Checks::GooglefontsMetadataCanRenderSamplesCheck
+        when :"googlefonts/metadata/category"
+          Checks::GooglefontsMetadataCategoryCheck
+        when :"googlefonts/metadata/consistent_repo_urls"
+          Checks::GooglefontsMetadataConsistentRepoUrlsCheck
+        when :"googlefonts/metadata/consistent_with_fonts"
+          Checks::GooglefontsMetadataConsistentWithFontsCheck
+        when :"googlefonts/metadata/copyright"
+          Checks::GooglefontsMetadataCopyrightCheck
+        when :"googlefonts/metadata/designer_profiles"
+          Checks::GooglefontsMetadataDesignerProfilesCheck
+        when :"googlefonts/metadata/escaped_strings"
+          Checks::GooglefontsMetadataEscapedStringsCheck
+        when :"googlefonts/metadata/family_directory_name"
+          Checks::GooglefontsMetadataFamilyDirectoryNameCheck
+        when :"googlefonts/metadata/familyname"
+          Checks::GooglefontsMetadataFamilynameCheck
+        when :"googlefonts/metadata/has_regular"
+          Checks::GooglefontsMetadataHasRegularCheck
+        when :"googlefonts/metadata/license"
+          Checks::GooglefontsMetadataLicenseCheck
+        when :"googlefonts/metadata/primary_script"
+          Checks::GooglefontsMetadataPrimaryScriptCheck
+        when :"googlefonts/metadata/regular_is_400"
+          Checks::GooglefontsMetadataRegularIs400Check
+        when :"googlefonts/metadata/reserved_font_name"
+          Checks::GooglefontsMetadataReservedFontNameCheck
+        when :"googlefonts/metadata/subsets_correct"
+          Checks::GooglefontsMetadataSubsetsCorrectCheck
+        when :"googlefonts/metadata/unreachable_subsetting"
+          Checks::GooglefontsMetadataUnreachableSubsettingCheck
+        when :"googlefonts/metadata/valid_primary_script_language"
+          Checks::GooglefontsMetadataValidPrimaryScriptLanguageCheck
+        when :"googlefonts/metadata/validate"
+          Checks::GooglefontsMetadataValidateCheck
+        when :"googlefonts/metadata/weightclass"
+          Checks::GooglefontsMetadataWeightclassCheck
+        when :"googlefonts/repo/ascii_filenames"
+          Checks::GooglefontsRepoAsciiFilenamesCheck
+        when :"googlefonts/repo/vf_has_static_fonts"
+          Checks::GooglefontsRepoVfHasStaticFontsCheck
+        when :"googlefonts/tofu"
+          Checks::GooglefontsTofuCheck
+        when :outline_alignment_miss
+          Checks::OutlineAlignmentMissCheck
+        when :outline_colinear_vectors
+          Checks::OutlineColinearVectorsCheck
+        when :outline_direction
+          Checks::OutlineDirectionCheck
+        when :outline_jaggy_segments
+          Checks::OutlineJaggySegmentsCheck
+        when :outline_semi_vertical
+          Checks::OutlineSemiVerticalCheck
+        when :outline_short_segments
+          Checks::OutlineShortSegmentsCheck
+        when :overlapping_path_segments
+          Checks::OverlappingPathSegmentsCheck
+        when :missing_small_caps_glyphs
+          Checks::MissingSmallCapsGlyphsCheck
+        when :overlaps_bit
+          Checks::OverlapsBitCheck
+        when :unreachable_glyphs
+          Checks::UnreachableGlyphsCheck
+        when :arabic_high_hamza
+          Checks::ArabicHighHamzaCheck
+        when :case_mapping
+          Checks::CaseMappingCheck
+        when :dotted_circle
+          Checks::DottedCircleCheck
+        when :"opentype/fsselection"
+          Checks::OpentypeFsselectionCheck
+        when :"opentype/italic_angle"
+          Checks::OpentypeItalicAngleCheck
+        when :"opentype/mac_style"
+          Checks::OpentypeMacStyleCheck
+        when :"opentype/slant_direction"
+          Checks::OpentypeSlantDirectionCheck
+        when :"adobefonts/STAT_strings"
+          Checks::AdobefontsStatStringsCheck
+        when :"googlefonts/STAT/axisregistry"
+          Checks::GooglefontsStatAxisregistryCheck
+        when :"googlefonts/STAT/compulsory_axis_values"
+          Checks::GooglefontsStatCompulsoryAxisValuesCheck
+        when :"googlefonts/metadata/valid_nameid25"
+          Checks::GooglefontsMetadataValidNameid25Check
+        when :"googlefonts/fvar_instances"
+          Checks::GooglefontsFvarInstancesCheck
+        when :"googlefonts/weightclass"
+          Checks::GooglefontsWeightclassCheck
+        when :suspicious_sidebearings
+          Checks::SuspiciousSidebearingsCheck
+        when :tabular_kerning
+          Checks::TabularKerningCheck
+        when :hinting_impact
+          Checks::HintingImpactCheck
+        when :freetype_rasterizer
+          Checks::FreetypeRasterizerCheck
+        when :interpolation_issues
+          Checks::InterpolationIssuesCheck
+        when :"varfont/duplexed_axis_reflow"
+          Checks::VarfontDuplexedAxisReflowCheck
+        when :"googlefonts/cjk_vertical_metrics"
+          Checks::GooglefontsCjkVerticalMetricsCheck
+        when :"googlefonts/cjk_vertical_metrics_regressions"
+          Checks::GooglefontsCjkVerticalMetricsRegressionsCheck
+        when :"googlefonts/vertical_metrics_regressions"
+          Checks::GooglefontsVerticalMetricsRegressionsCheck
+        when :soft_dotted
+          Checks::SoftDottedCheck
+        when :"googlefonts/render_own_name"
+          Checks::GooglefontsRenderOwnNameCheck
+        when :"googlefonts/font_names"
+          Checks::GooglefontsFontNamesCheck
+        when :"googlefonts/axisregistry/fvar_axis_defaults"
+          Checks::GooglefontsAxisregistryFvarAxisDefaultsCheck
+        when :"googlefonts/axisregistry/fvar_axis_ranges"
+          Checks::GooglefontsAxisregistryFvarAxisRangesCheck
+        when :"shaping/forbidden"
+          Checks::ShapingForbiddenCheck
+        when :"shaping/regression"
+          Checks::ShapingRegressionCheck
+        when :"googlefonts/glyphsets/shape_languages"
+          Checks::GooglefontsGlyphsetsShapeLanguagesCheck
+        when :"googlefonts/version_bump"
+          Checks::GooglefontsVersionBumpCheck
+        when :"googlefonts/repo/dirname_matches_nameid_1"
+          Checks::GooglefontsRepoDirnameMatchesNameid1Check
+        when :"googlefonts/canonical_filename"
+          Checks::GooglefontsCanonicalFilenameCheck
         end
       end
     end

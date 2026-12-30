@@ -1,0 +1,57 @@
+ARRR	AR Retinal Resolution	10	60	10	Default=10
+BLED	Bleed	0	100	0	Default=0.0
+BNCE	Bounce	-100	100	0	Default=0
+CASL	Casual	0	1	0	Linear=0|Casual=1
+CRSV	Cursive	0	1	0.5	Roman=0|Auto=0.5|Cursive=1
+CTRS	Contrast	-100.0	100.0	0.0	Reversed=-100.0|None=0.0|High=100.0
+EDPT	Extrusion Depth	0	1000	100	Default=100
+EHLT	Edge Highlight	0	1000	12	Default=12
+ELGR	Element Grid	1.0	2.0	1.0	Default=1.0
+ELSH	Element Shape	0.0	100.0	0.0	Default=0.0
+ELXP	Element Expansion	0	100	0	Default=0
+ENLA	Enlarge	0.0	100	0.0	Normal=0.0|Enlarged=100
+FILL	Fill	0.0	1.0	0.0	Normal=0.0|Filled=1.0
+FLAR	Flare	0	100	0	Default=0
+GDOP	Guides Opacity	0	100	100	Default=100
+GEOM	Geometric Form	0	100	0	Default=0.00
+GRAD	Grade	-1000	1000	0	Normal=0
+HEXP	Hyper Expansion	0.0	100.0	0.0	Default=0.0
+INFM	Informality	0	100	0	Default=0
+JITT	Jitter	0	100	0	Default=0.00
+MONO	Monospace	0	1	0	Proportional=0|Monospace=1
+MORF	Morph	0	60	0	Default=0
+ROND	Roundness	0	100	0	Default=0
+SCAN	Scanlines	-100	100	0	Default=0
+SHLN	Shadow Length	0.0	100.0	50.0	Default=50.0
+SHRP	Sharpness	0	100	0	Default=0
+SOFT	Softness	0	100	0	Sharp=0|Soft=50|SuperSoft=100
+SPAC	Spacing	-100.0	100.0	0.0	Default=0
+SZP1	Size of Paint 1	-100	100	0	Default=0
+SZP2	Size of Paint 2	-100	100	0	Default=0
+VOLM	Volume	0	100	0	Default=0.0
+WONK	Wonky	0	1	0	NonWonky=0|Wonky=1
+XELA	Horizontal Element Alignment	-100.0	100.0	0.0	Default=0
+XOPQ	Thick Stroke	-1000	2000	88	Normal=88
+XPN1	Horizontal Position of Paint 1	-100	100	0	Default=0.0
+XPN2	Horizontal Position of Paint 2	-100	100	0	Default=0.0
+XROT	Rotation in X	-180	180	0	Default=0
+XTFI	X transparent figures	-1000	2000	400	Normal=400
+XTRA	Counter Width	-1000	3330	400	Normal=400
+YEAR	Year	-4000	4000	2000	Default=2000
+YELA	Vertical Element Alignment	-100	100	0	Default=0
+YEXT	Vertical Extension	0	100	0	Default=0
+YOPQ	Thin Stroke	-1000	2000	116	Normal=116
+YPN1	Vertical Position of Paint 1	-100	100	0	Default=0
+YPN2	Vertical Position of Paint 2	-100	100	0	Default=0
+YROT	Rotation in Y	-180	180	0	Default=0
+YTAS	Ascender Height	0	1000	750	Normal=750
+YTDE	Descender Depth	-1000	0	-250	Normal=-250
+YTFI	Figure Height	-1000	2000	600	Normal=600
+YTLC	Lowercase Height	0	1000	500	Normal=500
+YTUC	Uppercase Height	0	1000	725	Normal=725
+ZROT	Rotation in Z	-180	180	0	Default=0.0
+ital	Italic	0	1	0	Roman=0|Italic=1
+opsz	Optical Size	5	1200	14	6pt=6|7pt=7|8pt=8|9pt=9|10pt=10|11pt=11|12pt=12|14pt=14|16pt=16|17pt=17|18pt=18|20pt=20|24pt=24|28pt=28|36pt=36|48pt=48|60pt=60|72pt=72|96pt=96|120pt=120|144pt=144
+slnt	Slant	-90	90	0	Default=0
+wdth	Width	25	300	100	SuperCondensed=25|UltraCondensed=50|ExtraCondensed=62.5|Condensed=75|SemiCondensed=87.5|Normal=100|SemiExpanded=112.5|Expanded=125|ExtraExpanded=150|UltraExpanded=200
+wght	Weight	1	1000	400	Thin=100|ExtraLight=200|Light=300|Regular=400|Medium=500|SemiBold=600|Bold=700|ExtraBold=800|Black=900

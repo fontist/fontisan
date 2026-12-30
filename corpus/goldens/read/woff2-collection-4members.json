@@ -376,15 +376,39 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 2239 |\n | Hinted Size   | 2295   |\n | Increase      | 56      |\n | Change        | 2.5 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Test TTF",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name.nameID.4",
+              "message": "Regular missing from full name",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current         | Expected             |\n|----------------------------|-----------------|----------------------|\n| Family Name                | Test TTF        | Test TTF             |\n| Subfamily Name             | Regular         | Regular              |\n| Full Name                  | **Test TTF**    | **Test TTF Regular** |\n| Postscript Name            | TestTTF-Regular | TestTTF-Regular      |\n| Typographic Family Name    | N/A             | N/A                  |\n| Typographic Subfamily Name | N/A             | N/A                  |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 22,
+            "error_count": 24,
             "fatal_count": 0,
-            "info_count": 10,
+            "info_count": 11,
             "passed": false,
-            "total": 41,
-            "warning_count": 9
+            "total": 45,
+            "warning_count": 10
           },
           "version": "Version 1.000",
           "weight_class": 400,
@@ -555,14 +579,26 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 1275 |\n | Hinted Size   | 1331   |\n | Increase      | 56      |\n | Change        | 4.4 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Shared Two",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 10,
+            "error_count": 11,
             "fatal_count": 1,
-            "info_count": 4,
+            "info_count": 5,
             "passed": false,
-            "total": 24,
+            "total": 26,
             "warning_count": 9
           },
           "weight_class": 400,
@@ -733,14 +769,26 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 1287 |\n | Hinted Size   | 1343   |\n | Increase      | 56      |\n | Change        | 4.4 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Shared Three",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 10,
+            "error_count": 11,
             "fatal_count": 1,
-            "info_count": 4,
+            "info_count": 5,
             "passed": false,
-            "total": 24,
+            "total": 26,
             "warning_count": 9
           },
           "weight_class": 400,
@@ -984,15 +1032,33 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Test OTF",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name.nameID.4",
+              "message": "Regular missing from full name",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current         | Expected             |\n|----------------------------|-----------------|----------------------|\n| Family Name                | Test OTF        | Test OTF             |\n| Subfamily Name             | Regular         | Regular              |\n| Full Name                  | **Test OTF**    | **Test OTF Regular** |\n| Postscript Name            | TestOTF-Regular | TestOTF-Regular      |\n| Typographic Family Name    | N/A             | N/A                  |\n| Typographic Subfamily Name | N/A             | N/A                  |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 20,
+            "error_count": 22,
             "fatal_count": 0,
             "info_count": 8,
             "passed": false,
-            "total": 36,
-            "warning_count": 8
+            "total": 39,
+            "warning_count": 9
           },
           "version": "Version 1.000",
           "weight_class": 400,

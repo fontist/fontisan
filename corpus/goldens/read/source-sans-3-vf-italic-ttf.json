@@ -470,15 +470,176 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "overlapping_path_segments",
+              "location": "outlines",
+              "message": "The following glyphs have overlapping path segments:\n\n* uni025A (U+025A): Quad(QuadBez { p0: (12.0, 182.0), p1: (12.0, 182.0), p2: (12.0, 182.0) }) has the same coordinates as a previous segment.",
+              "severity": "warning"
+            },
+            {
+              "category": "overlaps_bit",
+              "location": "glyf",
+              "message": "The following glyphs have overlaps but the overlaps bit is not set:\n* A (U+0041)\n* Q (U+0051)\n* R (U+0052)\n* e (U+0065)\n* Agrave (U+00C0)\n* Aacute (U+00C1)\n* Acircumflex (U+00C2)\n* Atilde (U+00C3)\n* Adieresis (U+00C4)\n* Aring (U+00C5)\n* Amacron (U+0100)\n* Abreve (U+0102)\n* uni0226 (U+0226)\n* uni01CD (U+01CD)\n* uni0200 (U+0200)\n* Aogonek (U+0104)\n* Aogonek.d\n* uni1EA0 (U+1EA0)\n* uni1EA2 (U+1EA2)\n* uni1EA4 (U+1EA4)\n* uni1EA6 (U+1EA6)\n* uni1EA8 (U+1EA8)\n* uni1EAA (U+1EAA)\n* uni1EAC (U+1EAC)\n* uni1EAE (U+1EAE)\n* uni1EB0 (U+1EB0)\n* uni1EB2 (U+1EB2)\n* uni1EB4 (U+1EB4)\n* uni1EB6 (U+1EB6)\n* Aringacute (U+01FA)\n* AE (U+00C6)\n* AEacute (U+01FC)\n* uni01E2 (U+01E2)\n* uni023A (U+023A)\n* uni0243 (U+0243)\n* uni0181 (U+0181)\n* Ccedilla (U+00C7)\n* uni023B (U+023B)\n* uni1E10 (U+1E10)\n* Dcroat (U+0110)\n* uni018A (U+018A)\n* uni01E4 (U+01E4)\n* uni0193 (U+0193)\n* uni1E28 (U+1E28)\n* Hbar (U+0126)\n* uni0197 (U+0197)\n* uni0248 (U+0248)\n* Lslash (U+0141)\n* uni023D (U+023D)\n* uni2C60 (U+2C60)\n* uni2C62 (U+2C62)\n* uniA7AD (U+A7AD)\n* uni01EA (U+01EA)\n* Oslash (U+00D8)\n* Oslashacute (U+01FE)\n* uniA74E (U+A74E)\n* uni0222 (U+0222)\n* Ohorn (U+01A0)\n* uni1EDA (U+1EDA)\n* uni1EDC (U+1EDC)\n* uni1EDE (U+1EDE)\n* uni1EE0 (U+1EE0)\n* uni1EE2 (U+1EE2)\n* Racute (U+0154)\n* Rcaron (U+0158)\n* uni1E58 (U+1E58)\n* uni0156 (U+0156)\n* uni1E5A (U+1E5A)\n* uni1E5C (U+1E5C)\n* uni1E5E (U+1E5E)\n* uni015E (U+015E)\n* uni0162 (U+0162)\n* Tbar (U+0166)\n* uni023E (U+023E)\n* Uogonek (U+0172)\n* uni0244 (U+0244)\n* Uhorn (U+01AF)\n* uni1EE8 (U+1EE8)\n* uni1EEA (U+1EEA)\n* uni1EEC (U+1EEC)\n* uni1EEE (U+1EEE)\n* uni1EF0 (U+1EF0)\n* Eth (U+00D0)\n* uni018F (U+018F)\n* uniA782 (U+A782)\n* uni0194 (U+0194)\n* uniA722 (U+A722)\n* uniA724 (U+A724)\n* uni01040301\n* uni01EA0301\n* uni01720301\n* uni01900328\n* uni019B.c\n* aogonek.d\n* aringacute (U+01FB)\n* uni2C65 (U+2C65)\n* uni0180 (U+0180)\n* ccedilla (U+00E7)\n* uni023C (U+023C)\n* uni1E11 (U+1E11)\n* dcroat (U+0111)\n* egrave (U+00E8)\n* eacute (U+00E9)\n* ecircumflex (U+00EA)\n* uni1EBD (U+1EBD)\n* edieresis (U+00EB)\n* emacron (U+0113)\n* ebreve (U+0115)\n* edotaccent (U+0117)\n* ecaron (U+011B)\n* uni0205 (U+0205)\n* eogonek (U+0119)\n* eogonek.d\n* uni1EB9 (U+1EB9)\n* uni1EBB (U+1EBB)\n* uni1EBF (U+1EBF)\n* uni1EC1 (U+1EC1)\n* uni1EC3 (U+1EC3)\n* uni1EC5 (U+1EC5)\n* uni1EC7 (U+1EC7)\n* uni1E17 (U+1E17)\n* uni01DD (U+01DD)\n* uni01E5 (U+01E5)\n* uni1E29 (U+1E29)\n* hbar (U+0127)\n* uni0268 (U+0268)\n* uni0249 (U+0249)\n* lslash (U+0142)\n* uni019A (U+019A)\n* uni2C61 (U+2C61)\n* uni026B (U+026B)\n* uni026C (U+026C)\n* napostrophe (U+0149)\n* uni01EB (U+01EB)\n* oslash (U+00F8)\n* oslashacute (U+01FF)\n* uniA74F (U+A74F)\n* ohorn (U+01A1)\n* uni1EDB (U+1EDB)\n* uni1EDD (U+1EDD)\n* uni1EDF (U+1EDF)\n* uni1EE1 (U+1EE1)\n* uni1EE3 (U+1EE3)\n* uni015F (U+015F)\n* longs (U+017F)\n* uni0163 (U+0163)\n* tbar (U+0167)\n* uni2C66 (U+2C66)\n* uogonek.d\n* uhorn (U+01B0)\n* uni1EE9 (U+1EE9)\n* uni1EEB (U+1EEB)\n* uni1EED (U+1EED)\n* uni1EEF (U+1EEF)\n* uni1EF1 (U+1EF1)\n* eth (U+00F0)\n* uni0259 (U+0259)\n* uniA77A (U+A77A)\n* uniA723 (U+A723)\n* uniA725 (U+A725)\n* uni01050301\n* uni01190301\n* uni01EB0301\n* uni01730301\n* uni025B0328\n* uni0255 (U+0255)\n* uni02A3 (U+02A3)\n* uni02A4 (U+02A4)\n* uni02A5 (U+02A5)\n* uniAB66 (U+AB66)\n* uni1E9F (U+1E9F)\n* uni018D (U+018D)\n* uni0258 (U+0258)\n* uni025A (U+025A)\n* uni025D (U+025D)\n* uni025F (U+025F)\n* uni0263 (U+0263)\n* uni029B (U+029B)\n* uni1D7B (U+1D7B)\n* uni029D (U+029D)\n* uni029E (U+029E)\n* uni026E (U+026E)\n* uni019B (U+019B)\n* uni1D6F (U+1D6F)\n* uni1D70 (U+1D70)\n* uni0275 (U+0275)\n* uni0278 (U+0278)\n* uni0280 (U+0280)\n* uni0281 (U+0281)\n* uni0282 (U+0282)\n* uni0284 (U+0284)\n* uni02A6 (U+02A6)\n* uni02A7 (U+02A7)\n* uni02A8 (U+02A8)\n* uniAB67 (U+AB67)\n* uni03B8.l\n* uni0289 (U+0289)\n* uni1D7F (U+1D7F)\n* uni0291 (U+0291)\n* uni02A1 (U+02A1)\n* uni02A2 (U+02A2)\n* uni01C2 (U+01C2)\n* ampersand (U+0026)\n* uniA764 (U+A764)\n* uniA765 (U+A765)\n* f_f (U+FB00)\n* f_f_i (U+FB03)\n* f_f_l (U+FB04)\n* f_t\n* f_f_t\n* uni0197.a\n* uni0196.a\n* aogonek.e\n* aringacute.a\n* uni2C65.a\n* uni01050301.a\n* aogonek.b\n* aogonek.f\n* aringacute.b\n* uni2C65.b\n* uni01050301.b\n* lslash.a\n* uni019A.a\n* uni2C60.a\n* uni026B.a\n* uni01310335\n* uni029D.x\n* Alpha (U+0391)\n* Phi (U+03A6)\n* Psi (U+03A8)\n* Alphatonos (U+0386)\n* delta (U+03B4)\n* theta (U+03B8)\n* kappa (U+03BA)\n* lambda (U+03BB)\n* phi (U+03D5)\n* psi (U+03C8)\n* uni03D9 (U+03D9)\n* uni03E1 (U+03E1)\n* uni03F4 (U+03F4)\n* uni03D0 (U+03D0)\n* uni03D1 (U+03D1)\n* phi.a\n* uni1F08 (U+1F08)\n* uni1F09 (U+1F09)\n* uni1FBA (U+1FBA)\n* uni1FBB (U+1FBB)\n* uni1F0A (U+1F0A)\n* uni1F0B (U+1F0B)\n* uni1F0C (U+1F0C)\n* uni1F0D (U+1F0D)\n* uni1F0E (U+1F0E)\n* uni1F0F (U+1F0F)\n* uni1FB8 (U+1FB8)\n* uni1FB9 (U+1FB9)\n* uni1FBC (U+1FBC)\n* uni1F88 (U+1F88)\n* uni1F89 (U+1F89)\n* uni1F8A (U+1F8A)\n* uni1F8B (U+1F8B)\n* uni1F8C (U+1F8C)\n* uni1F8D (U+1F8D)\n* uni1F8E (U+1F8E)\n* uni1F8F (U+1F8F)\n* uni03D7 (U+03D7)\n* uni03CF (U+03CF)\n* uni037E (U+037E)\n* uni0410 (U+0410)\n* uni0414 (U+0414)\n* uni0424 (U+0424)\n* uni0426 (U+0426)\n* uni0429 (U+0429)\n* uni042D (U+042D)\n* uni042E (U+042E)\n* uni042F (U+042F)\n* uni0404 (U+0404)\n* uni0462 (U+0462)\n* uni0472 (U+0472)\n* uni0492 (U+0492)\n* uni04F6 (U+04F6)\n* uni0496 (U+0496)\n* uni0498 (U+0498)\n* uni049A (U+049A)\n* uni04A0 (U+04A0)\n* uni04C3 (U+04C3)\n* uni04A2 (U+04A2)\n* uni04AA (U+04AA)\n* uni04B0 (U+04B0)\n* uni04B2 (U+04B2)\n* uni04B6 (U+04B6)\n* uni04D0 (U+04D0)\n* uni04D4 (U+04D4)\n* uni04D8 (U+04D8)\n* uni04E8 (U+04E8)\n* uni0431 (U+0431)\n* uni0432 (U+0432)\n* uni0434 (U+0434)\n* uni0435 (U+0435)\n* uni044D (U+044D)\n* uni044E (U+044E)\n* uni044F (U+044F)\n* uni0450 (U+0450)\n* uni0451 (U+0451)\n* uni0452 (U+0452)\n* uni0454 (U+0454)\n* uni045B (U+045B)\n* uni0473 (U+0473)\n* uni0491 (U+0491)\n* uni0493 (U+0493)\n* uni0497 (U+0497)\n* uni049B (U+049B)\n* uni04A1 (U+04A1)\n* uni04C4 (U+04C4)\n* uni04A3 (U+04A3)\n* uni04B1 (U+04B1)\n* uni04B3 (U+04B3)\n* uni04B7 (U+04B7)\n* uni04D7 (U+04D7)\n* uni04D9 (U+04D9)\n* uni04E9 (U+04E9)\n* uni0414.a\n* uni0424.a\n* uni0496.a\n* uni049A.a\n* uni04A0.a\n* uni04C3.a\n* uni0444.a\n* uni0497.a\n* uni049B.a\n* uni04A1.a\n* uni04C4.a\n* uni0431.a\n* uni0432.a\n* uni044E.a\n* six (U+0036)\n* nine (U+0039)\n* zero.0s\n* six.p\n* nine.p\n* zero.0ps\n* four.t\n* six.t\n* nine.t\n* four.o\n* six.o\n* nine.o\n* six.c\n* nine.c\n* comma (U+002C)\n* semicolon (U+003B)\n* quoteleft (U+2018)\n* quoteright (U+2019)\n* quotedblleft (U+201C)\n* quotedblright (U+201D)\n* quotesinglbase (U+201A)\n* quotedblbase (U+201E)\n* quotereversed (U+201B)\n* uni275B (U+275B)\n* uni275C (U+275C)\n* uni275D (U+275D)\n* uni275E (U+275E)\n* uni275F (U+275F)\n* uni2760 (U+2760)\n* section (U+00A7)\n* uni203D (U+203D)\n* uni2E18 (U+2E18)\n* u1F10D (U+1F10D)\n* u1F10E (U+1F10E)\n* u1F10F (U+1F10F)\n* u1F16C (U+1F16C)\n* u1F16E (U+1F16E)\n* u1F16F (U+1F16F)\n* uni2E18.c\n* four.u (U+2074)\n* six.u (U+2076)\n* nine.u (U+2079)\n* comma.u\n* four.b (U+2084)\n* six.b (U+2086)\n* nine.b (U+2089)\n* comma.b\n* four.d\n* six.d\n* nine.d\n* comma.d\n* four.n\n* six.n\n* nine.n\n* comma.n\n* A.u (U+1D2C)\n* Q.u (U+A7F4)\n* R.u (U+1D3F)\n* e.u (U+1D49)\n* f.u (U+1DA0)\n* egrave.u\n* eacute.u\n* eogonek.u\n* uni1DBF (U+1DBF)\n* uni02E0 (U+02E0)\n* eogonek.v\n* dollar (U+0024)\n* sterling (U+00A3)\n* Euro (U+20AC)\n* cent (U+00A2)\n* colonmonetary (U+20A1)\n* lira (U+20A4)\n* uni20A6 (U+20A6)\n* peseta (U+20A7)\n* uni20A9 (U+20A9)\n* dong (U+20AB)\n* uni20B1 (U+20B1)\n* uni20B2 (U+20B2)\n* uni20B4 (U+20B4)\n* uni20B5 (U+20B5)\n* uni20B9 (U+20B9)\n* uni20BA (U+20BA)\n* uni20AE (U+20AE)\n* uni20BD (U+20BD)\n* franc (U+20A3)\n* onequarter (U+00BC)\n* threequarters (U+00BE)\n* uni2158 (U+2158)\n* uni2159 (U+2159)\n* uni215A (U+215A)\n* uni2151 (U+2151)\n* partialdiff (U+2202)\n* uni2200 (U+2200)\n* uni2113 (U+2113)\n* uni21D0 (U+21D0)\n* uni21D1 (U+21D1)\n* uni21D2 (U+21D2)\n* uni21D3 (U+21D3)\n* uni2611 (U+2611)\n* uni2717 (U+2717)\n* uni2718 (U+2718)\n* musicalnotedbl (U+266B)\n* club (U+2663)\n* spade (U+2660)\n* u1F916 (U+1F916)\n* uni263F (U+263F)\n* female (U+2640)\n* uni2641 (U+2641)\n* male (U+2642)\n* uni211E (U+211E)\n* u1F748 (U+1F748)\n* sun (U+263C)\n* uni02BB (U+02BB)\n* uni02BC (U+02BC)\n* uni02BD (U+02BD)\n* uni030A0301\n* uni030A0301.c\n* uni2318 (U+2318)\n* t_h_e_y\n* t_h_e_i_r\n* T_h_e_y\n* T_h_e_i_r\n* T_H_E_Y\n* T_H_E_I_R",
+              "severity": "warning"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+019B",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0256",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0264",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0265",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0266",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+026F",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0272",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0275",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+027D",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0280",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0283",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0288",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+028B",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+029D",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03D9",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03DB",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03DD",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03E1",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+A7B5",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/axisregistry",
+              "location": "STAT.axisValues",
+              "message": "On the font variation axis 'wght', the name 'Semibold' is not among the expected ones (Thin, ExtraLight, Light, Regular, Medium, SemiBold, Bold, ExtraBold, Black) according to the Google Fonts Axis Registry.",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/STAT/compulsory_axis_values",
+              "location": "STAT.axisValues",
+              "message": "Compulsory STAT Axis Values are incorrect:\n\n| Name       | Axis | Current Value | Expected Value | Current Flags | Expected Flags | Current Linked Value | Expected Linked Value |\n|------------|------|---------------|----------------|---------------|----------------|----------------------|-----------------------|\n| Black      | wght | 900           | 900            | 0             | 0              | N/A                  | N/A                   |\n| Bold       | wght | 700           | 700            | 0             | 0              | N/A                  | N/A                   |\n| ExtraBold  | wght | 800           | 800            | 0             | 0              | N/A                  | N/A                   |\n| ExtraLight | wght | 200           | 200            | 0             | 0              | N/A                  | N/A                   |\n| Light      | wght | 300           | 300            | 0             | 0              | N/A                  | N/A                   |\n| Medium     | wght | 500           | 500            | 0             | 0              | N/A                  | N/A                   |\n| Regular    | wght | 400           | 400            | 2             | 2              | N/A                  | 700                   |\n| SemiBold   | wght | N/A           | 600            | N/A           | 0              | N/A                  | N/A                   |\n| Semibold   | wght | 600           | N/A            | 0             | N/A            | N/A                  | N/A                   |\n\n",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/fvar_instances",
+              "location": "fvar.instances",
+              "message": "fvar instances are incorrect:\n\n- Add missing instances\n- Delete additional instances\n\n| Name              | current  | expected |\n|-------------------|----------|----------|\n| Semibold Italic   | wght=600 | N/A      |\n| ExtraLight Italic | wght=200 | wght=200 |\n| Light Italic      | wght=300 | wght=300 |\n| Italic            | wght=400 | wght=400 |\n| Medium Italic     | wght=500 | wght=500 |\n| SemiBold Italic   | N/A      | wght=600 |\n| Bold Italic       | wght=700 | wght=700 |\n| ExtraBold Italic  | N/A      | wght=800 |\n| Black Italic      | wght=900 | wght=900 |\n\n",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/weightclass",
+              "location": "OS/2.usWeightClass",
+              "message": "Best SubFamily name is 'Italic'. Expected OS/2 usWeightClass is 400, got 200.",
+              "severity": "error"
+            },
+            {
+              "category": "soft_dotted",
+              "message": "The dot of soft dotted characters used in orthographies _must_ disappear in the following strings:\n\n* i̐\n* і́The dot of soft dotted characters _should_ disappear in other cases, for example:\n\n* j̐\n* į̐\n* ɉ̀\n* ɉ́\n* ɉ̂\n* ɉ̃\n* ɉ̄\n* ɉ̅\n* ɉ̆\n... and 104 others",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current                        | Expected                            |\n|----------------------------|--------------------------------|-------------------------------------|\n| Family Name                | **SourceSans3VF**              | **SourceSans3VF ExtraLight**        |\n| Subfamily Name             | Italic                         | Italic                              |\n| Full Name                  | **SourceSans3VF Italic**       | **SourceSans3VF ExtraLight Italic** |\n| Postscript Name            | SourceSans3VF-ExtraLightItalic | SourceSans3VF-ExtraLightItalic      |\n| Typographic Family Name    | **N/A**                        | **SourceSans3VF**                   |\n| Typographic Subfamily Name | **N/A**                        | **ExtraLight Italic**               |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 6,
+            "error_count": 30,
             "fatal_count": 0,
             "info_count": 30,
             "passed": false,
-            "total": 47,
-            "warning_count": 11
+            "total": 74,
+            "warning_count": 14
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 200,

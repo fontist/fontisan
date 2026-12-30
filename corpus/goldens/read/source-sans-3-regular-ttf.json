@@ -454,15 +454,182 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "outline_jaggy_segments",
+              "location": "outlines",
+              "message": "The following glyphs have jaggy segments:\n\n* u1F16F (U+1F16F): Quad(QuadBez { p0: (307.0, 155.0), p1: (305.0, 188.0), p2: (304.0, 231.0) })/Line(Line { p0: (304.0, 231.0), p1: (304.0, 230.0) }) = 1.33221985 degrees\n* u1F16F (U+1F16F): Line(Line { p0: (440.0, 230.0), p1: (440.0, 231.0) })/Quad(QuadBez { p0: (440.0, 231.0), p1: (439.0, 188.0), p2: (437.0, 155.0) }) = 1.33221985 degrees",
+              "severity": "warning"
+            },
+            {
+              "category": "outline_semi_vertical",
+              "location": "outlines",
+              "message": "The following glyphs have semi-vertical/semi-horizontal lines:\n\n* uni0260 (U+0260): Line(Line { p0: (393.0, 442.0), p1: (392.0, 578.0) }) (angle: 90.42 degrees, expected: 90.00 degrees)\n* uni0256 (U+0256): Line(Line { p0: (393.0, -80.0), p1: (394.0, 56.0) }) (angle: 89.58 degrees, expected: 90.00 degrees)\n* uni0257 (U+0257): Line(Line { p0: (394.0, 442.0), p1: (393.0, 575.0) }) (angle: 90.43 degrees, expected: 90.00 degrees)\n* male (U+2642): Line(Line { p0: (613.0, 645.0), p1: (611.0, 373.0) }) (angle: -90.42 degrees, expected: -90.00 degrees)",
+              "severity": "warning"
+            },
+            {
+              "category": "missing_small_caps_glyphs",
+              "location": "GSUB.features",
+              "message": "The following letters did not take part in smcp substitutions:\n\n* uni0237\n* kgreenlandic\n* napostrophe\n* uni0250\n* uni0251\n* uni0252\n* uni0299\n* uniA7B5\n* uni0255\n* uni0256\n* uni02A3\n* uni02A4\n* uni02A5\n* uniAB66\n* uni1E9F\n* uni018D\n* uni0258\n* uni025A\n* uni025C\n* uni025D\n* uni025E\n* uni025F\n* uni0261\n* uni0262\n* uni029B\n* uni0265\n* uni0266\n* uni0267\n* uni029C\n* uni026A\n* uni1D7B\n* uni029D\n* uni029E\n* uni026D\n* uni026E\n* uni029F\n* uni026F\n* uni0270\n* uni0271\n* uni1D6F\n* uni0272\n* uni0273\n* uni1D70\n* uni0274\n* uni0264\n* uni0275\n* uni0276\n* uni0277\n* uni0278\n* uni0279\n* uni027A\n* uni027B\n* uni027D\n* uni027E\n* uni0280\n* uni0281\n* uni0282\n* uni0283\n* uni0284\n* uni0287\n* uni0288\n* uni02A6\n* uni02A7\n* uni02A8\n* uniAB67\n* uni1D7F\n* uni028B\n* uni2C71\n* uni028D\n* uni028E\n* uni028F\n* uni0290\n* uni0291\n* uni1D25\n* uni02A1\n* uni02A2\n* uni0298\n* uni027F\n* uni0285\n* f_f\n* f_f_i\n* f_f_l\n* uni03D9\n* uni03DB\n* uni03DD\n* uni03E1\n* uni1FBE\n* uni0192\n* uni2113\n* fi\n* fl",
+              "severity": "error"
+            },
+            {
+              "category": "missing_small_caps_glyphs",
+              "location": "GSUB.features",
+              "message": "The following letters did not take part in c2sc substitutions:\n\n* uniA7AE",
+              "severity": "error"
+            },
+            {
+              "category": "overlaps_bit",
+              "location": "glyf",
+              "message": "The following glyphs have overlaps but the overlaps bit is not set:\n* Ccedilla (U+00C7)\n* uni1E10 (U+1E10)\n* uni1E28 (U+1E28)\n* uni015E (U+015E)\n* uni0162 (U+0162)\n* ccedilla (U+00E7)\n* uni1E11 (U+1E11)\n* uni1E29 (U+1E29)\n* uni026B (U+026B)\n* uni015F (U+015F)\n* uni0163 (U+0163)\n* uni026B.a\n* Ccedilla.s\n* uni1E10.s\n* uni1E28.s\n* Ohorn.s\n* uni1EDA.s\n* uni1EDC.s\n* uni1EDE.s\n* uni1EE0.s\n* uni1EE2.s\n* uni015E.s\n* uni0162.s",
+              "severity": "warning"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+019B",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0256",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0264",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0265",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0266",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+026F",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0272",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0275",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+027D",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0280",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0283",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+0288",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+028B",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+029D",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03D9",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03DB",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03DD",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+03E1",
+              "severity": "error"
+            },
+            {
+              "category": "case_mapping",
+              "location": "cmap",
+              "message": "Missing case-swapping counterpart for U+A7B5",
+              "severity": "error"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 342820 |\n | Hinted Size   | 431176   |\n | Increase      | 88356      |\n | Change        | 25.8 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "soft_dotted",
+              "message": "The dot of soft dotted characters used in orthographies _must_ disappear in the following strings:\n\n* i̐\n* і́The dot of soft dotted characters _should_ disappear in other cases, for example:\n\n* j̐\n* į̐\n* ɉ̀\n* ɉ́\n* ɉ̂\n* ɉ̃\n* ɉ̄\n* ɉ̅\n* ɉ̆\n... and 104 others",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name.nameID.4",
+              "message": "Regular missing from full name",
+              "severity": "warning"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current             | Expected                  |\n|----------------------------|---------------------|---------------------------|\n| Family Name                | Source Sans 3       | Source Sans 3             |\n| Subfamily Name             | Regular             | Regular                   |\n| Full Name                  | **Source Sans 3**   | **Source Sans 3 Regular** |\n| Postscript Name            | SourceSans3-Regular | SourceSans3-Regular       |\n| Typographic Family Name    | N/A                 | N/A                       |\n| Typographic Subfamily Name | N/A                 | N/A                       |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 3,
+            "error_count": 25,
             "fatal_count": 0,
-            "info_count": 32,
+            "info_count": 33,
             "passed": false,
-            "total": 46,
-            "warning_count": 11
+            "total": 74,
+            "warning_count": 16
           },
           "version": "Version 3.052;hotconv 1.1.0;makeotfexe 2.6.0",
           "weight_class": 400,

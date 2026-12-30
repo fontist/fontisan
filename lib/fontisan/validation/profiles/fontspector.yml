@@ -386,3 +386,306 @@ requirements:
   - id: googlefonts/meta/script_lang_tags
     type: check
     check: googlefonts/meta/script_lang_tags
+  - id: family/uniqueness_first_31_characters
+    type: check
+    check: family/uniqueness_first_31_characters
+  - id: family/vertical_metrics
+    type: check
+    check: family/vertical_metrics
+  - id: family/win_ascent_and_descent
+    type: check
+    check: family/win_ascent_and_descent
+  - id: typographic_family_name
+    type: check
+    check: typographic_family_name
+  - id: varfont/consistent_axes
+    type: check
+    check: varfont/consistent_axes
+  - id: opentype/STAT/ital_axis
+    type: check
+    check: opentype/STAT/ital_axis
+  - id: opentype/family/bold_italic_unique_for_nameid1
+    type: check
+    check: opentype/family/bold_italic_unique_for_nameid1
+  - id: opentype/family/consistent_family_name
+    type: check
+    check: opentype/family/consistent_family_name
+  - id: opentype/family/equal_font_versions
+    type: check
+    check: opentype/family/equal_font_versions
+  - id: opentype/family/max_4_fonts_per_family_name
+    type: check
+    check: opentype/family/max_4_fonts_per_family_name
+  - id: opentype/family/panose_familytype
+    type: check
+    check: opentype/family/panose_familytype
+  - id: opentype/family/underline_thickness
+    type: check
+    check: opentype/family/underline_thickness
+  - id: opentype/family/unique_names
+    type: check
+    check: opentype/family/unique_names
+  - id: opentype/varfont/family_axis_ranges
+    type: check
+    check: opentype/varfont/family_axis_ranges
+  - id: googlefonts/article/images
+    type: check
+    check: googlefonts/article/images
+  - id: googlefonts/axes_match
+    type: check
+    check: googlefonts/axes_match
+  - id: googlefonts/description/broken_links
+    type: check
+    check: googlefonts/description/broken_links
+  - id: googlefonts/description/eof_linebreak
+    type: check
+    check: googlefonts/description/eof_linebreak
+  - id: googlefonts/description/git_url
+    type: check
+    check: googlefonts/description/git_url
+  - id: googlefonts/description/has_article
+    type: check
+    check: googlefonts/description/has_article
+  - id: googlefonts/description/has_unsupported_elements
+    type: check
+    check: googlefonts/description/has_unsupported_elements
+  - id: googlefonts/description/min_length
+    type: check
+    check: googlefonts/description/min_length
+  - id: googlefonts/description/no_free_word
+    type: check
+    check: googlefonts/description/no_free_word
+  - id: googlefonts/description/urls
+    type: check
+    check: googlefonts/description/urls
+  - id: googlefonts/description/valid_html
+    type: check
+    check: googlefonts/description/valid_html
+  - id: googlefonts/family/equal_codepoint_coverage
+    type: check
+    check: googlefonts/family/equal_codepoint_coverage
+  - id: googlefonts/family/file_size
+    type: check
+    check: googlefonts/family/file_size
+  - id: googlefonts/family/has_license
+    type: check
+    check: googlefonts/family/has_license
+  - id: googlefonts/family/italics_have_roman_counterparts
+    type: check
+    check: googlefonts/family/italics_have_roman_counterparts
+  - id: googlefonts/family/tnum_horizontal_metrics
+    type: check
+    check: googlefonts/family/tnum_horizontal_metrics
+  - id: googlefonts/font_copyright
+    type: check
+    check: googlefonts/font_copyright
+  - id: googlefonts/glyph_coverage
+    type: check
+    check: googlefonts/glyph_coverage
+  - id: googlefonts/license/OFL_body_text
+    type: check
+    check: googlefonts/license/OFL_body_text
+  - id: googlefonts/license/OFL_copyright
+    type: check
+    check: googlefonts/license/OFL_copyright
+  - id: googlefonts/metadata/axes
+    type: check
+    check: googlefonts/metadata/axes
+  - id: googlefonts/metadata/broken_links
+    type: check
+    check: googlefonts/metadata/broken_links
+  - id: googlefonts/metadata/can_render_samples
+    type: check
+    check: googlefonts/metadata/can_render_samples
+  - id: googlefonts/metadata/category
+    type: check
+    check: googlefonts/metadata/category
+  - id: googlefonts/metadata/consistent_repo_urls
+    type: check
+    check: googlefonts/metadata/consistent_repo_urls
+  - id: googlefonts/metadata/consistent_with_fonts
+    type: check
+    check: googlefonts/metadata/consistent_with_fonts
+  - id: googlefonts/metadata/copyright
+    type: check
+    check: googlefonts/metadata/copyright
+  - id: googlefonts/metadata/designer_profiles
+    type: check
+    check: googlefonts/metadata/designer_profiles
+  - id: googlefonts/metadata/escaped_strings
+    type: check
+    check: googlefonts/metadata/escaped_strings
+  - id: googlefonts/metadata/family_directory_name
+    type: check
+    check: googlefonts/metadata/family_directory_name
+  - id: googlefonts/metadata/familyname
+    type: check
+    check: googlefonts/metadata/familyname
+  - id: googlefonts/metadata/has_regular
+    type: check
+    check: googlefonts/metadata/has_regular
+  - id: googlefonts/metadata/license
+    type: check
+    check: googlefonts/metadata/license
+  - id: googlefonts/metadata/primary_script
+    type: check
+    check: googlefonts/metadata/primary_script
+  - id: googlefonts/metadata/regular_is_400
+    type: check
+    check: googlefonts/metadata/regular_is_400
+  - id: googlefonts/metadata/reserved_font_name
+    type: check
+    check: googlefonts/metadata/reserved_font_name
+  - id: googlefonts/metadata/subsets_correct
+    type: check
+    check: googlefonts/metadata/subsets_correct
+  - id: googlefonts/metadata/unreachable_subsetting
+    type: check
+    check: googlefonts/metadata/unreachable_subsetting
+  - id: googlefonts/metadata/valid_primary_script_language
+    type: check
+    check: googlefonts/metadata/valid_primary_script_language
+  - id: googlefonts/metadata/validate
+    type: check
+    check: googlefonts/metadata/validate
+  - id: googlefonts/metadata/weightclass
+    type: check
+    check: googlefonts/metadata/weightclass
+  - id: googlefonts/repo/ascii_filenames
+    type: check
+    check: googlefonts/repo/ascii_filenames
+  - id: googlefonts/repo/vf_has_static_fonts
+    type: check
+    check: googlefonts/repo/vf_has_static_fonts
+  - id: googlefonts/tofu
+    type: check
+    check: googlefonts/tofu
+  - id: outline_alignment_miss
+    type: check
+    check: outline_alignment_miss
+  - id: outline_colinear_vectors
+    type: check
+    check: outline_colinear_vectors
+  - id: outline_direction
+    type: check
+    check: outline_direction
+  - id: outline_jaggy_segments
+    type: check
+    check: outline_jaggy_segments
+  - id: outline_semi_vertical
+    type: check
+    check: outline_semi_vertical
+  - id: outline_short_segments
+    type: check
+    check: outline_short_segments
+  - id: overlapping_path_segments
+    type: check
+    check: overlapping_path_segments
+  - id: missing_small_caps_glyphs
+    type: check
+    check: missing_small_caps_glyphs
+  - id: overlaps_bit
+    type: check
+    check: overlaps_bit
+  - id: unreachable_glyphs
+    type: check
+    check: unreachable_glyphs
+  - id: arabic_high_hamza
+    type: check
+    check: arabic_high_hamza
+  - id: case_mapping
+    type: check
+    check: case_mapping
+  - id: dotted_circle
+    type: check
+    check: dotted_circle
+  - id: opentype/fsselection
+    type: check
+    check: opentype/fsselection
+  - id: opentype/italic_angle
+    type: check
+    check: opentype/italic_angle
+  - id: opentype/mac_style
+    type: check
+    check: opentype/mac_style
+  - id: opentype/slant_direction
+    type: check
+    check: opentype/slant_direction
+  - id: adobefonts/STAT_strings
+    type: check
+    check: adobefonts/STAT_strings
+  - id: googlefonts/STAT/axisregistry
+    type: check
+    check: googlefonts/STAT/axisregistry
+  - id: googlefonts/STAT/compulsory_axis_values
+    type: check
+    check: googlefonts/STAT/compulsory_axis_values
+  - id: googlefonts/metadata/valid_nameid25
+    type: check
+    check: googlefonts/metadata/valid_nameid25
+  - id: googlefonts/fvar_instances
+    type: check
+    check: googlefonts/fvar_instances
+  - id: googlefonts/weightclass
+    type: check
+    check: googlefonts/weightclass
+  - id: suspicious_sidebearings
+    type: check
+    check: suspicious_sidebearings
+  - id: tabular_kerning
+    type: check
+    check: tabular_kerning
+  - id: hinting_impact
+    type: check
+    check: hinting_impact
+  - id: freetype_rasterizer
+    type: check
+    check: freetype_rasterizer
+  - id: interpolation_issues
+    type: check
+    check: interpolation_issues
+  - id: varfont/duplexed_axis_reflow
+    type: check
+    check: varfont/duplexed_axis_reflow
+  - id: googlefonts/cjk_vertical_metrics
+    type: check
+    check: googlefonts/cjk_vertical_metrics
+  - id: googlefonts/cjk_vertical_metrics_regressions
+    type: check
+    check: googlefonts/cjk_vertical_metrics_regressions
+  - id: googlefonts/vertical_metrics_regressions
+    type: check
+    check: googlefonts/vertical_metrics_regressions
+  - id: soft_dotted
+    type: check
+    check: soft_dotted
+  - id: googlefonts/render_own_name
+    type: check
+    check: googlefonts/render_own_name
+  - id: googlefonts/font_names
+    type: check
+    check: googlefonts/font_names
+  - id: googlefonts/axisregistry/fvar_axis_defaults
+    type: check
+    check: googlefonts/axisregistry/fvar_axis_defaults
+  - id: googlefonts/axisregistry/fvar_axis_ranges
+    type: check
+    check: googlefonts/axisregistry/fvar_axis_ranges
+  - id: shaping/forbidden
+    type: check
+    check: shaping/forbidden
+  - id: shaping/regression
+    type: check
+    check: shaping/regression
+  - id: googlefonts/glyphsets/shape_languages
+    type: check
+    check: googlefonts/glyphsets/shape_languages
+  - id: googlefonts/version_bump
+    type: check
+    check: googlefonts/version_bump
+  - id: googlefonts/repo/dirname_matches_nameid_1
+    type: check
+    check: googlefonts/repo/dirname_matches_nameid_1
+  - id: googlefonts/canonical_filename
+    type: check
+    check: googlefonts/canonical_filename

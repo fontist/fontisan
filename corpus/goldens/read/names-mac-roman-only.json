@@ -236,14 +236,32 @@
               "location": "meta",
               "message": "This font file does not have a 'meta' table.",
               "severity": "warning"
+            },
+            {
+              "category": "hinting_impact",
+              "location": "glyf",
+              "message": "Hinting filesize impact:\n\n |               | Font file     |\n |:------------- | ---------------:|\n | Dehinted Size | 1283 |\n | Hinted Size   | 1339   |\n | Increase      | 56      |\n | Change        | 4.4 %  |",
+              "severity": "info"
+            },
+            {
+              "category": "googlefonts/render_own_name",
+              "location": "name.nameID.1",
+              "message": ".notdef glyphs were found when attempting to render Caf� �n�c�de",
+              "severity": "error"
+            },
+            {
+              "category": "googlefonts/font_names",
+              "location": "name",
+              "message": "Font names are incorrect:\n\n| Name                       | Current                 | Expected                |\n|----------------------------|-------------------------|-------------------------|\n| Family Name                | Caf� �n�c�de            | Caf� �n�c�de            |\n| Subfamily Name             | Regular                 | Regular                 |\n| Full Name                  | Caf� �n�c�de Regular    | Caf� �n�c�de Regular    |\n| Postscript Name            | **CafeUnicode-Regular** | **Caf��n�c�de-Regular** |\n| Typographic Family Name    | N/A                     | N/A                     |\n| Typographic Subfamily Name | N/A                     | N/A                     |",
+              "severity": "error"
             }
           ],
           "validation_summary": {
-            "error_count": 16,
+            "error_count": 18,
             "fatal_count": 1,
-            "info_count": 4,
+            "info_count": 5,
             "passed": false,
-            "total": 31,
+            "total": 34,
             "warning_count": 10
           },
           "weight_class": 400,

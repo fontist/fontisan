@@ -288,6 +288,208 @@ module Fontisan
                "fontisan/audit/checks/googlefonts_meta_script_lang_tags_check"
       autoload :StrictSpecCheck,
                "fontisan/audit/checks/strict_spec_check"
+      autoload :FamilyUniquenessFirst31CharactersCheck,
+               "fontisan/audit/checks/family_uniqueness_first31_characters_check"
+      autoload :FamilyVerticalMetricsCheck,
+               "fontisan/audit/checks/family_vertical_metrics_check"
+      autoload :FamilyWinAscentAndDescentCheck,
+               "fontisan/audit/checks/family_win_ascent_and_descent_check"
+      autoload :TypographicFamilyNameCheck,
+               "fontisan/audit/checks/typographic_family_name_check"
+      autoload :VarfontConsistentAxesCheck,
+               "fontisan/audit/checks/varfont_consistent_axes_check"
+      autoload :OpentypeStatItalAxisCheck,
+               "fontisan/audit/checks/opentype_stat_ital_axis_check"
+      autoload :OpentypeFamilyBoldItalicUniqueForNameid1Check,
+               "fontisan/audit/checks/opentype_family_bold_italic_unique_for_nameid1_check"
+      autoload :OpentypeFamilyConsistentFamilyNameCheck,
+               "fontisan/audit/checks/opentype_family_consistent_family_name_check"
+      autoload :OpentypeFamilyEqualFontVersionsCheck,
+               "fontisan/audit/checks/opentype_family_equal_font_versions_check"
+      autoload :OpentypeFamilyMax4FontsPerFamilyNameCheck,
+               "fontisan/audit/checks/opentype_family_max4_fonts_per_family_name_check"
+      autoload :OpentypeFamilyPanoseFamilytypeCheck,
+               "fontisan/audit/checks/opentype_family_panose_familytype_check"
+      autoload :OpentypeFamilyUnderlineThicknessCheck,
+               "fontisan/audit/checks/opentype_family_underline_thickness_check"
+      autoload :OpentypeFamilyUniqueNamesCheck,
+               "fontisan/audit/checks/opentype_family_unique_names_check"
+      autoload :OpentypeVarfontFamilyAxisRangesCheck,
+               "fontisan/audit/checks/opentype_varfont_family_axis_ranges_check"
+      autoload :GooglefontsArticleImagesCheck,
+               "fontisan/audit/checks/googlefonts_article_images_check"
+      autoload :GooglefontsAxesMatchCheck,
+               "fontisan/audit/checks/googlefonts_axes_match_check"
+      autoload :GooglefontsDescriptionBrokenLinksCheck,
+               "fontisan/audit/checks/googlefonts_description_broken_links_check"
+      autoload :GooglefontsDescriptionEofLinebreakCheck,
+               "fontisan/audit/checks/googlefonts_description_eof_linebreak_check"
+      autoload :GooglefontsDescriptionGitUrlCheck,
+               "fontisan/audit/checks/googlefonts_description_git_url_check"
+      autoload :GooglefontsDescriptionHasArticleCheck,
+               "fontisan/audit/checks/googlefonts_description_has_article_check"
+      autoload :GooglefontsDescriptionHasUnsupportedElementsCheck,
+               "fontisan/audit/checks/googlefonts_description_has_unsupported_elements_check"
+      autoload :GooglefontsDescriptionMinLengthCheck,
+               "fontisan/audit/checks/googlefonts_description_min_length_check"
+      autoload :GooglefontsDescriptionNoFreeWordCheck,
+               "fontisan/audit/checks/googlefonts_description_no_free_word_check"
+      autoload :GooglefontsDescriptionUrlsCheck,
+               "fontisan/audit/checks/googlefonts_description_urls_check"
+      autoload :GooglefontsDescriptionValidHtmlCheck,
+               "fontisan/audit/checks/googlefonts_description_valid_html_check"
+      autoload :GooglefontsFamilyEqualCodepointCoverageCheck,
+               "fontisan/audit/checks/googlefonts_family_equal_codepoint_coverage_check"
+      autoload :GooglefontsFamilyFileSizeCheck,
+               "fontisan/audit/checks/googlefonts_family_file_size_check"
+      autoload :GooglefontsFamilyHasLicenseCheck,
+               "fontisan/audit/checks/googlefonts_family_has_license_check"
+      autoload :GooglefontsFamilyItalicsHaveRomanCounterpartsCheck,
+               "fontisan/audit/checks/googlefonts_family_italics_have_roman_counterparts_check"
+      autoload :GooglefontsFamilyTnumHorizontalMetricsCheck,
+               "fontisan/audit/checks/googlefonts_family_tnum_horizontal_metrics_check"
+      autoload :GooglefontsFontCopyrightCheck,
+               "fontisan/audit/checks/googlefonts_font_copyright_check"
+      autoload :GooglefontsGlyphCoverageCheck,
+               "fontisan/audit/checks/googlefonts_glyph_coverage_check"
+      autoload :GooglefontsLicenseOflBodyTextCheck,
+               "fontisan/audit/checks/googlefonts_license_ofl_body_text_check"
+      autoload :GooglefontsLicenseOflCopyrightCheck,
+               "fontisan/audit/checks/googlefonts_license_ofl_copyright_check"
+      autoload :GooglefontsMetadataAxesCheck,
+               "fontisan/audit/checks/googlefonts_metadata_axes_check"
+      autoload :GooglefontsMetadataBrokenLinksCheck,
+               "fontisan/audit/checks/googlefonts_metadata_broken_links_check"
+      autoload :GooglefontsMetadataCanRenderSamplesCheck,
+               "fontisan/audit/checks/googlefonts_metadata_can_render_samples_check"
+      autoload :GooglefontsMetadataCategoryCheck,
+               "fontisan/audit/checks/googlefonts_metadata_category_check"
+      autoload :GooglefontsMetadataConsistentRepoUrlsCheck,
+               "fontisan/audit/checks/googlefonts_metadata_consistent_repo_urls_check"
+      autoload :GooglefontsMetadataConsistentWithFontsCheck,
+               "fontisan/audit/checks/googlefonts_metadata_consistent_with_fonts_check"
+      autoload :GooglefontsMetadataCopyrightCheck,
+               "fontisan/audit/checks/googlefonts_metadata_copyright_check"
+      autoload :GooglefontsMetadataDesignerProfilesCheck,
+               "fontisan/audit/checks/googlefonts_metadata_designer_profiles_check"
+      autoload :GooglefontsMetadataEscapedStringsCheck,
+               "fontisan/audit/checks/googlefonts_metadata_escaped_strings_check"
+      autoload :GooglefontsMetadataFamilyDirectoryNameCheck,
+               "fontisan/audit/checks/googlefonts_metadata_family_directory_name_check"
+      autoload :GooglefontsMetadataFamilynameCheck,
+               "fontisan/audit/checks/googlefonts_metadata_familyname_check"
+      autoload :GooglefontsMetadataHasRegularCheck,
+               "fontisan/audit/checks/googlefonts_metadata_has_regular_check"
+      autoload :GooglefontsMetadataLicenseCheck,
+               "fontisan/audit/checks/googlefonts_metadata_license_check"
+      autoload :GooglefontsMetadataPrimaryScriptCheck,
+               "fontisan/audit/checks/googlefonts_metadata_primary_script_check"
+      autoload :GooglefontsMetadataRegularIs400Check,
+               "fontisan/audit/checks/googlefonts_metadata_regular_is400_check"
+      autoload :GooglefontsMetadataReservedFontNameCheck,
+               "fontisan/audit/checks/googlefonts_metadata_reserved_font_name_check"
+      autoload :GooglefontsMetadataSubsetsCorrectCheck,
+               "fontisan/audit/checks/googlefonts_metadata_subsets_correct_check"
+      autoload :GooglefontsMetadataUnreachableSubsettingCheck,
+               "fontisan/audit/checks/googlefonts_metadata_unreachable_subsetting_check"
+      autoload :GooglefontsMetadataValidPrimaryScriptLanguageCheck,
+               "fontisan/audit/checks/googlefonts_metadata_valid_primary_script_language_check"
+      autoload :GooglefontsMetadataValidateCheck,
+               "fontisan/audit/checks/googlefonts_metadata_validate_check"
+      autoload :GooglefontsMetadataWeightclassCheck,
+               "fontisan/audit/checks/googlefonts_metadata_weightclass_check"
+      autoload :GooglefontsRepoAsciiFilenamesCheck,
+               "fontisan/audit/checks/googlefonts_repo_ascii_filenames_check"
+      autoload :GooglefontsRepoVfHasStaticFontsCheck,
+               "fontisan/audit/checks/googlefonts_repo_vf_has_static_fonts_check"
+      autoload :GooglefontsTofuCheck,
+               "fontisan/audit/checks/googlefonts_tofu_check"
+      autoload :OutlineAlignmentMissCheck,
+               "fontisan/audit/checks/outline_alignment_miss_check"
+      autoload :OutlineColinearVectorsCheck,
+               "fontisan/audit/checks/outline_colinear_vectors_check"
+      autoload :OutlineDirectionCheck,
+               "fontisan/audit/checks/outline_direction_check"
+      autoload :OutlineJaggySegmentsCheck,
+               "fontisan/audit/checks/outline_jaggy_segments_check"
+      autoload :OutlineSemiVerticalCheck,
+               "fontisan/audit/checks/outline_semi_vertical_check"
+      autoload :OutlineShortSegmentsCheck,
+               "fontisan/audit/checks/outline_short_segments_check"
+      autoload :OverlappingPathSegmentsCheck,
+               "fontisan/audit/checks/overlapping_path_segments_check"
+      autoload :MissingSmallCapsGlyphsCheck,
+               "fontisan/audit/checks/missing_small_caps_glyphs_check"
+      autoload :OverlapsBitCheck,
+               "fontisan/audit/checks/overlaps_bit_check"
+      autoload :UnreachableGlyphsCheck,
+               "fontisan/audit/checks/unreachable_glyphs_check"
+      autoload :ArabicHighHamzaCheck,
+               "fontisan/audit/checks/arabic_high_hamza_check"
+      autoload :CaseMappingCheck,
+               "fontisan/audit/checks/case_mapping_check"
+      autoload :DottedCircleCheck,
+               "fontisan/audit/checks/dotted_circle_check"
+      autoload :OpentypeFsselectionCheck,
+               "fontisan/audit/checks/opentype_fsselection_check"
+      autoload :OpentypeItalicAngleCheck,
+               "fontisan/audit/checks/opentype_italic_angle_check"
+      autoload :OpentypeMacStyleCheck,
+               "fontisan/audit/checks/opentype_mac_style_check"
+      autoload :OpentypeSlantDirectionCheck,
+               "fontisan/audit/checks/opentype_slant_direction_check"
+      autoload :AdobefontsStatStringsCheck,
+               "fontisan/audit/checks/adobefonts_stat_strings_check"
+      autoload :GooglefontsStatAxisregistryCheck,
+               "fontisan/audit/checks/googlefonts_stat_axisregistry_check"
+      autoload :GooglefontsStatCompulsoryAxisValuesCheck,
+               "fontisan/audit/checks/googlefonts_stat_compulsory_axis_values_check"
+      autoload :GooglefontsMetadataValidNameid25Check,
+               "fontisan/audit/checks/googlefonts_metadata_valid_nameid25_check"
+      autoload :GooglefontsFvarInstancesCheck,
+               "fontisan/audit/checks/googlefonts_fvar_instances_check"
+      autoload :GooglefontsWeightclassCheck,
+               "fontisan/audit/checks/googlefonts_weightclass_check"
+      autoload :SuspiciousSidebearingsCheck,
+               "fontisan/audit/checks/suspicious_sidebearings_check"
+      autoload :TabularKerningCheck,
+               "fontisan/audit/checks/tabular_kerning_check"
+      autoload :HintingImpactCheck,
+               "fontisan/audit/checks/hinting_impact_check"
+      autoload :FreetypeRasterizerCheck,
+               "fontisan/audit/checks/freetype_rasterizer_check"
+      autoload :InterpolationIssuesCheck,
+               "fontisan/audit/checks/interpolation_issues_check"
+      autoload :VarfontDuplexedAxisReflowCheck,
+               "fontisan/audit/checks/varfont_duplexed_axis_reflow_check"
+      autoload :GooglefontsCjkVerticalMetricsCheck,
+               "fontisan/audit/checks/googlefonts_cjk_vertical_metrics_check"
+      autoload :GooglefontsCjkVerticalMetricsRegressionsCheck,
+               "fontisan/audit/checks/googlefonts_cjk_vertical_metrics_regressions_check"
+      autoload :GooglefontsVerticalMetricsRegressionsCheck,
+               "fontisan/audit/checks/googlefonts_vertical_metrics_regressions_check"
+      autoload :SoftDottedCheck,
+               "fontisan/audit/checks/soft_dotted_check"
+      autoload :GooglefontsRenderOwnNameCheck,
+               "fontisan/audit/checks/googlefonts_render_own_name_check"
+      autoload :GooglefontsFontNamesCheck,
+               "fontisan/audit/checks/googlefonts_font_names_check"
+      autoload :GooglefontsAxisregistryFvarAxisDefaultsCheck,
+               "fontisan/audit/checks/googlefonts_axisregistry_fvar_axis_defaults_check"
+      autoload :GooglefontsAxisregistryFvarAxisRangesCheck,
+               "fontisan/audit/checks/googlefonts_axisregistry_fvar_axis_ranges_check"
+      autoload :ShapingForbiddenCheck,
+               "fontisan/audit/checks/shaping_forbidden_check"
+      autoload :ShapingRegressionCheck,
+               "fontisan/audit/checks/shaping_regression_check"
+      autoload :GooglefontsGlyphsetsShapeLanguagesCheck,
+               "fontisan/audit/checks/googlefonts_glyphsets_shape_languages_check"
+      autoload :GooglefontsVersionBumpCheck,
+               "fontisan/audit/checks/googlefonts_version_bump_check"
+      autoload :GooglefontsRepoDirnameMatchesNameid1Check,
+               "fontisan/audit/checks/googlefonts_repo_dirname_matches_nameid_1_check"
+      autoload :GooglefontsCanonicalFilenameCheck,
+               "fontisan/audit/checks/googlefonts_canonical_filename_check"
     end
   end
 end
