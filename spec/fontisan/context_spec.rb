@@ -54,10 +54,10 @@ RSpec.describe Fontisan::Context do
     expected_info = Fontisan.info(ttf)
     expected_validation = Fontisan.validate(ttf)
 
-    got = ractor_value(Ractor.new(ttf) do |path|
+    got = ractor_value(Ractor.new(ttf, described_class) do |path, context_class|
       info = Fontisan.info(path)
       report = Fontisan.validate(path)
-      context = described_class.new
+      context = context_class.new
       face = Fontisan::Reference.read(path, context: context)
       [
         info.family_name,
