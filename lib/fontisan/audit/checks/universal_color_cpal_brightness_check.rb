@@ -22,7 +22,7 @@ module Fontisan
           colors = cpal.color_records || []
           return [] if colors.empty?
 
-          layers = colr ? colr.layer_records : nil
+          layers = colr&.layer_records
           return [] if layers.nil? || layers.empty?
 
           dark = {}

@@ -8,7 +8,7 @@ module Fontisan
       #
       # Port of Fontspector's `googlefonts/has_ttfautohint_params` check.
       class GooglefontsHasTtfautohintParamsCheck < Check
-        TTFAUTOHINT_RE = /ttfautohint \(v(.*)\) ([^;]*)/.freeze
+        TTFAUTOHINT_RE = /ttfautohint \(v(.*)\) ([^;]*)/
 
         def self.call(font)
           return [] unless font.has_table?("name")

@@ -62,16 +62,17 @@ module Fontisan
 
         def self.axis_issues(axes)
           issues = []
+          # Axis bounds are exact 16.16 fixed-point values.
           if (ital = axes.find { |a| a.axis_tag == "ital" }) &&
-              !(ital.min_value == 0.0 && ital.max_value == 1.0)
+              !(ital.min_value.zero? && (ital.max_value - 1.0).zero?)
             issues << issue(
               severity: :error,
               message: "The range of values for the \"ital\" axis in this font is " \
                        "#{format_number(ital.min_value)} to " \
-                       "#{format_number(ital.max_value)}.\n" \
-                       "                    The italic axis range must be 0 to 1, " \
-                       "where Roman is 0 and Italic 1.\n" \
-                       "                    If you prefer a bigger variation range " \
+                       "#{format_number(ital.max_value)}.\n                    " \
+                       "The italic axis range must be 0 to 1, " \
+                       "where Roman is 0 and Italic 1.\n                    " \
+                       "If you prefer a bigger variation range " \
                        "consider using the \"Slant\" axis instead of \"Italic\".",
               location: "fvar.axes.ital",
             )
@@ -83,11 +84,11 @@ module Fontisan
               message: "The range of values for the \"slnt\" axis in this font " \
                        "only allows positive coordinates (from " \
                        "#{format_number(slnt.min_value)} to " \
-                       "#{format_number(slnt.max_value)}),\n" \
-                       "                    indicating that this may be a back " \
+                       "#{format_number(slnt.max_value)}),\n                    " \
+                       "indicating that this may be a back " \
                        "slanted design, which is rare. If that's not the case, " \
-                       "then\n" \
-                       "                    the \"slnt\" axis should be a range of " \
+                       "then\n                    " \
+                       "the \"slnt\" axis should be a range of " \
                        "negative values instead.",
               location: "fvar.axes.slnt",
             )

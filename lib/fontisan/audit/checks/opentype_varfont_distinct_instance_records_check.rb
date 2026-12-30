@@ -43,8 +43,7 @@ module Fontisan
           return nil unless name
 
           name.decode_all_strings
-          value = first_decoded(name, name_id)
-          value
+          first_decoded(name, name_id)
         end
         private_class_method :first_name
 

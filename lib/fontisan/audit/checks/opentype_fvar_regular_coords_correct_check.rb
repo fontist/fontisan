@@ -18,9 +18,11 @@ module Fontisan
           return [] unless fvar
 
           regular = find_regular(font, fvar)
-          return [issue(severity: :error,
-                        message: "\"Regular\" instance not present.",
-                        location: "fvar.instances")] unless regular
+          unless regular
+            return [issue(severity: :error,
+                          message: "\"Regular\" instance not present.",
+                          location: "fvar.instances")]
+          end
 
           issues = []
           EXPECTATIONS.each do |axis, expected|
