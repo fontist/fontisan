@@ -37,21 +37,21 @@ require "lutaml/model"
 require "fontisan/ractor_support"
 
 # The XML engine behind lutaml-model: leptris (pure-C99, precompiled
-# everywhere) when its library loads AND the bundled lutaml-model knows it,
-# then nokogiri if present, then REXML (stdlib). Both probes are
-# load-bearing. The library probe: leptris's precompiled linux builds need
-# glibc >= 2.34, and forcing the adapter on an older glibc would crash
-# every boot — e.g. inside the rake-compiler-dock cross builds. The
-# acceptance probe: the leptris adapter exists in lutaml-model only since
-# 0.8.158, and a bundle may legally hold an older one (any 0.8.x satisfies
-# fontisan; a rubyzip 2.3 pin elsewhere resolves lutaml-model to 0.8.14),
-# where lutaml-model raises at configure time and took every boot down.
+# everywhere) when its library loads AND the bundled lutaml knows it,
+# then REXML (stdlib) as the last resort. Both probes are load-bearing. The
+# library probe: leptris's precompiled linux builds need glibc >= 2.34, and
+# forcing the adapter on an older glibc would crash every boot — e.g. inside
+# the rake-compiler-dock cross builds. The acceptance probe: the leptris
+# adapter exists in lutaml-model only since 0.8.158, and a bundle may
+# legally hold an older one (any 0.8.x satisfies fontisan; a rubyzip 2.3 pin
+# elsewhere resolves lutaml-model to 0.8.14), where lutaml-model raises at
+# configure time and took every boot down.
 loadable = lambda do |library|
   require library
   # moxml's Leptris XML adapter talks to Leptris::XML::NativeNode, which
-  # only exists when leptris's compiled native layer loaded. Ruby 4.1 has
-  # no native_4_1 bundle yet (leptris falls back to FFI), so take the next
-  # XML engine instead of an adapter that raises on every document edit.
+  # only exists when leptris's compiled native layer loaded. Without that
+  # native layer, take the next XML engine instead of an adapter that
+  # raises on every document edit.
   return false if library == "leptris" && !defined?(Leptris::XML::NativeNode)
 
   true
@@ -69,7 +69,7 @@ rescue ArgumentError
 end
 
 # [adapter, library to probe]; rexml is stdlib, so there is nothing to probe.
-xml_adapter = [[:leptris, "leptris"], [:nokogiri, "nokogiri"], [:rexml, nil]].find do |adapter, library|
+xml_adapter = [[:leptris, "leptris"], [:rexml, nil]].find do |adapter, library|
   (library.nil? || loadable.call(library)) && accepted.call(adapter)
 end
 
@@ -80,8 +80,7 @@ end
 
 # Moxml's own default adapter (used by Moxml.new directly, e.g. the TTX
 # exporter) resolves independently of lutaml-model's config. Point it at
-# the adapter chosen above so both XML lanes agree — on Ruby 4.1 moxml's
-# leptris default crashes without the native layer.
+# the adapter chosen above so both XML lanes agree.
 begin
   require "moxml"
   if Moxml::Config.respond_to?(:default_adapter=)

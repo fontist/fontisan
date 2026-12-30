@@ -8,7 +8,6 @@ gemspec
 gem "benchmark"
 # bigdecimal is required by get_process_mem for Ruby 3.4+ compatibility
 gem "bigdecimal"
-gem "canon", "~> 0.1.3"
 # Optional runtime dependency of the :ffi engine tier (lib/fontisan/ffi.rb); not in the gemspec.
 gem "ffi"
 gem "get_process_mem", "~> 0.2"
