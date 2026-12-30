@@ -153,50 +153,9 @@ RSpec.describe "Outline Conversion Integration" do
 
     context "OTF to TTF conversion" do
       it "updates maxp table to version 1.0 (TrueType)" do
-        # We need an OTF font for this test - let's use a converted one
-        ttf_font_path = font_fixture_path("NotoSans", "NotoSans-Regular.ttf")
-        ttf_font = Fontisan::FontLoader.load(ttf_font_path)
+        otf_path = File.join(FIXTURES_DIR, "fonttools", "TestOTF.otf")
+        otf_font = Fontisan::FontLoader.load(otf_path)
 
-        # First convert TTF to OTF
-        otf_tables = converter.convert(ttf_font, target_format: :otf)
-
-        # Create a temporary OTF font object with the converted tables
-        otf_font = Fontisan::OpenTypeFont.new(io: StringIO.new(""))
-        otf_font.instance_variable_set(:@table_data, otf_tables)
-        otf_font.instance_variable_set(:@tables, {})
-
-        # Mock has_table? and table methods for validation
-        allow(otf_font).to receive(:has_table?) do |tag|
-          otf_tables.key?(tag)
-        end
-        allow(otf_font).to receive(:table) do |tag|
-          next nil unless otf_tables.key?(tag)
-
-          case tag
-          when "CFF "
-            # Mock CFF table with glyph_count and charstring_for_glyph methods
-            cff_mock = double("cff")
-            allow(cff_mock).to receive(:glyph_count).and_return(ttf_font.table("maxp").num_glyphs)
-            allow(cff_mock).to receive(:charstring_for_glyph) do |_glyph_id|
-              # Return a mock charstring with empty path
-              charstring_mock = double("charstring")
-              allow(charstring_mock).to receive(:path).and_return([])
-              charstring_mock
-            end
-            cff_mock
-          when "head"
-            ttf_font.table("head")
-          when "hhea"
-            ttf_font.table("hhea")
-          when "maxp"
-            # Return a mock maxp for CFF (version 0.5)
-            maxp_mock = double("maxp")
-            allow(maxp_mock).to receive(:num_glyphs).and_return(ttf_font.table("maxp").num_glyphs)
-            maxp_mock
-          end
-        end
-
-        # Now convert OTF to TTF
         ttf_tables = converter.convert(otf_font, target_format: :ttf)
 
         # maxp version 1.0 is 0x00010000 in big-endian
@@ -206,49 +165,9 @@ RSpec.describe "Outline Conversion Integration" do
       end
 
       it "creates glyf and loca tables" do
-        ttf_font_path = font_fixture_path("NotoSans", "NotoSans-Regular.ttf")
-        ttf_font = Fontisan::FontLoader.load(ttf_font_path)
+        otf_path = File.join(FIXTURES_DIR, "fonttools", "TestOTF.otf")
+        otf_font = Fontisan::FontLoader.load(otf_path)
 
-        # First convert TTF to OTF
-        otf_tables = converter.convert(ttf_font, target_format: :otf)
-
-        # Create a temporary OTF font object
-        otf_font = Fontisan::OpenTypeFont.new(io: StringIO.new(""))
-        otf_font.instance_variable_set(:@table_data, otf_tables)
-        otf_font.instance_variable_set(:@tables, {})
-
-        # Mock has_table? and table methods for validation
-        allow(otf_font).to receive(:has_table?) do |tag|
-          otf_tables.key?(tag)
-        end
-        allow(otf_font).to receive(:table) do |tag|
-          next nil unless otf_tables.key?(tag)
-
-          case tag
-          when "CFF "
-            # Mock CFF table
-            cff_mock = double("cff")
-            allow(cff_mock).to receive(:glyph_count).and_return(ttf_font.table("maxp").num_glyphs)
-            allow(cff_mock).to receive(:charstring_for_glyph) do |_glyph_id|
-              # Return a mock charstring with empty path
-              charstring_mock = double("charstring")
-              allow(charstring_mock).to receive(:path).and_return([])
-              charstring_mock
-            end
-            cff_mock
-          when "head"
-            ttf_font.table("head")
-          when "hhea"
-            ttf_font.table("hhea")
-          when "maxp"
-            # Return a mock maxp for CFF (version 0.5)
-            maxp_mock = double("maxp")
-            allow(maxp_mock).to receive(:num_glyphs).and_return(ttf_font.table("maxp").num_glyphs)
-            maxp_mock
-          end
-        end
-
-        # Now convert OTF to TTF
         ttf_tables = converter.convert(otf_font, target_format: :ttf)
 
         # Should have glyf and loca tables
@@ -306,56 +225,18 @@ RSpec.describe "Outline Conversion Integration" do
       it "supports round-trip conversion" do
         ttf_font_path = font_fixture_path("NotoSans", "NotoSans-Regular.ttf")
         font = Fontisan::FontLoader.load(ttf_font_path)
+        original_num_glyphs = font.table("maxp").num_glyphs
 
-        # Get original number of glyphs
-        original_maxp = font.table("maxp")
-        original_num_glyphs = original_maxp.num_glyphs
-
-        # Convert TTF to OTF
         otf_tables = converter.convert(font, target_format: :otf)
-
-        # Create OTF font object
-        otf_font = Fontisan::OpenTypeFont.new(io: StringIO.new(""))
-        otf_font.instance_variable_set(:@table_data, otf_tables)
-        otf_font.instance_variable_set(:@tables, {})
-
-        # Mock has_table? and table methods for validation
-        allow(otf_font).to receive(:has_table?) do |tag|
-          otf_tables.key?(tag)
-        end
-        allow(otf_font).to receive(:table) do |tag|
-          next nil unless otf_tables.key?(tag)
-
-          case tag
-          when "CFF "
-            # Mock CFF table
-            cff_mock = double("cff")
-            allow(cff_mock).to receive(:glyph_count).and_return(original_num_glyphs)
-            allow(cff_mock).to receive(:charstring_for_glyph) do |_glyph_id|
-              # Return a mock charstring with empty path
-              charstring_mock = double("charstring")
-              allow(charstring_mock).to receive(:path).and_return([])
-              charstring_mock
-            end
-            cff_mock
-          when "head"
-            font.table("head")
-          when "hhea"
-            font.table("hhea")
-          when "maxp"
-            # Return a mock maxp for CFF (version 0.5)
-            maxp_mock = double("maxp")
-            allow(maxp_mock).to receive(:num_glyphs).and_return(original_num_glyphs)
-            maxp_mock
-          end
-        end
+        otf_path = File.join(output_dir, "roundtrip.otf")
+        Fontisan::FontWriter.write_to_file(otf_tables, otf_path)
+        otf_font = Fontisan::FontLoader.load(otf_path)
 
         # Convert OTF back to TTF
         ttf_tables = converter.convert(otf_font, target_format: :ttf)
 
         # Verify glyph count is preserved
-        round_trip_maxp_data = ttf_tables["maxp"]
-        round_trip_num_glyphs = round_trip_maxp_data[4, 2].unpack1("n")
+        round_trip_num_glyphs = ttf_tables["maxp"][4, 2].unpack1("n")
         expect(round_trip_num_glyphs).to eq(original_num_glyphs)
 
         # Verify we have glyf and loca tables
