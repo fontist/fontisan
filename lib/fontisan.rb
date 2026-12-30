@@ -103,6 +103,7 @@ module Fontisan
   autoload :Constants, "fontisan/constants"
   autoload :LoadingModes, "fontisan/loading_modes"
   autoload :ConversionOptions, "fontisan/conversion_options"
+  autoload :Context, "fontisan/context"
 
   # Errors (all defined in fontisan/error)
   autoload :Error, "fontisan/error"
@@ -201,17 +202,52 @@ module Fontisan
   autoload :WoffHeader, "fontisan/woff_font"
   autoload :WoffTableDirectoryEntry, "fontisan/woff_font"
   autoload :Woff2TableDirectoryEntry, "fontisan/woff2_font"
+  # Per-Ractor operating state. Public operations delegate to the active
+  # Context; an explicit `context:` keyword selects another one without
+  # mutating the caller's default.
   class << self
-    attr_accessor :logger
+    # The default Context for this Ractor (shared by its fibers, isolated from
+    # other Ractors).
+    def default_context
+      store = context_store
+      store[:fontisan_default_context] ||= Context.new
+    end
+
+    # The active Context: the one bound by {with_context}, else this Ractor's
+    # default.
+    def context
+      context_store[:fontisan_active_context] || default_context
+    end
+
+    # Run the block with +context+ as the active Context for this Ractor.
+    # Passing nil uses the current default Context.
+    def with_context(context)
+      return yield if context.nil?
+
+      store = context_store
+      previous = store[:fontisan_active_context]
+      store[:fontisan_active_context] = context
+      yield
+    ensure
+      store[:fontisan_active_context] = previous if context
+    end
+
+    def logger
+      context.logger
+    end
+
+    def logger=(log)
+      context.logger = log
+    end
 
     def configure
-      yield self if block_given?
+      yield context if block_given?
+      context
     end
-  end
 
-  # Set default logger
-  self.logger = Logger.new($stdout).tap do |log|
-    log.level = Logger::WARN
+    def context_store
+      RactorSupport.store
+    end
   end
 
   # Get font information.
@@ -240,8 +276,10 @@ module Fontisan
   # @example Serialize to JSON
   #   info = Fontisan.info("font.ttf", brief: true)
   #   puts info.to_json
-  def self.info(path, brief: false, font_index: 0)
-    Commands::InfoCommand.new(path, brief: brief, font_index: font_index).run
+  def self.info(path, brief: false, font_index: 0, context: nil)
+    with_context(context) do
+      Commands::InfoCommand.new(path, brief: brief, font_index: font_index).run
+    end
   end
 
   # Convert a font to a different format.
@@ -276,12 +314,14 @@ module Fontisan
   #
   # @example WOFF with no compression (legal per WOFF 1.0 §5.1)
   #   Fontisan.convert("f.ttf", to: :woff, output: "f.woff", uncompressed: true)
-  def self.convert(path, to:, output:, **)
+  def self.convert(path, to:, output:, context: nil, **)
     # Through the Reference gate on every tier: the gate picks the tier, records
     # who served the call, and never prints (the Ruby tier used to print progress
     # here while the native tiers stayed silent).
     # TODO(2f): UnpackCommand and the Thor CLI still call their commands directly.
-    Reference.convert(path, to: to, output: output, **)
+    with_context(context) do
+      Reference.convert(path, to: to, output: output, **)
+    end
   end
 
   # Scan font files into one row per font face, with the names, indexability
@@ -290,8 +330,10 @@ module Fontisan
   #
   # @param paths [Array<String>] font file paths
   # @return [Array<Fontisan::Reference::ScanRow>] rows (see docs/reference-facade.md)
-  def self.scan(paths)
-    Reference.scan(paths)
+  def self.scan(paths, context: nil)
+    with_context(context) do
+      Reference.scan(paths)
+    end
   end
 
   # Validate a font file using specified profile
@@ -327,10 +369,12 @@ module Fontisan
   # @example Validate and get detailed report
   #   report = Fontisan.validate("font.ttf", profile: :production)
   #   puts report.to_yaml
-  def self.validate(path, profile: :default, options: {})
-    resolved = Validation::Runner.profile(profile)
-    mode = (resolved.loading_mode || "full").to_sym
-    font = FontLoader.load(path, mode: mode)
-    Validation::Runner.report(font, profile: profile, font_path: path)
+  def self.validate(path, profile: :default, options: {}, context: nil)
+    with_context(context) do
+      resolved = Validation::Runner.profile(profile)
+      mode = (resolved.loading_mode || "full").to_sym
+      font = FontLoader.load(path, mode: mode)
+      Validation::Runner.report(font, profile: profile, font_path: path)
+    end
   end
 end

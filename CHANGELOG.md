@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `lib/fontisan/ractor_support.rb` freezes the BinData and Lutaml
   caches/snapshots the workers read, and the engine gate records
   Ractor-local served/counter state without touching main-Ractor state.
+- Context enclosure (#1): `Fontisan::Context` owns per-caller mutable state
+  (logger, configuration, cache, engine runtime, native/FFI probe handles).
+  `Fontisan.context` returns the Ractor-local default Context;
+  `Fontisan.with_context` and an explicit `context:` keyword on the public
+  API (`Fontisan.info/convert/scan/validate`, `Reference.*`,
+  `FontLoader.load/load_collection`, `Scan.call`, `Validation::Runner`
+  entry points) select another Context without leaking state across Ractors.
 
 ### Fixed
 

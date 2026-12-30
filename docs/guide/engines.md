@@ -119,13 +119,19 @@ With a forced tier and strict mode (`FONTISAN_ENGINE=native` plus
 raises `Fontisan::Engine::TierUnavailable` — the requested tier is unavailable
 in a worker Ractor. Without strict mode the worker silently runs on Ruby.
 
-Ractor safety covers the facade calls (`Fontisan.info`, `Fontisan.validate`,
-`Fontisan::Reference` read/scan/audit/audit_dir/convert/extract/instance/
-glyph_ids/subset/outline_hashes) and the parsers behind them. `lib/fontisan/ractor_support.rb`
-freezes the BinData and Lutaml caches/snapshots that workers read instead of
-main-Ractor class and module state; `spec/fontisan/ractor_spec.rb` covers the
-facade, the validation runner and the engine isolation. The specs skip on
-engines that have no `Ractor` (JRuby).
+Mutable operating state (logger, configuration, cache, engine runtime and
+tier probe handles) lives in a `Fontisan::Context`. `Fontisan.context` returns
+the default Context of the current Ractor; `Fontisan.with_context(context)`
+and the `context:` keyword on the facade, `Reference.*`, `FontLoader`,
+`Scan.call` and `Validation::Runner` select an explicit Context without
+leaking main-Ractor state into a worker. `Fontisan.info`,
+`Fontisan.validate`, `Fontisan::Reference` read/scan/audit/audit_dir/convert/
+extract/instance/glyph_ids/subset/outline_hashes and the parsers behind them
+are covered by `spec/fontisan/ractor_spec.rb` and
+`spec/fontisan/context_spec.rb`. `lib/fontisan/ractor_support.rb` freezes the
+BinData and Lutaml caches/snapshots that workers read instead of main-Ractor
+class and module state. The specs skip on engines that have no `Ractor`
+(JRuby).
 
 ## Troubleshooting
 
