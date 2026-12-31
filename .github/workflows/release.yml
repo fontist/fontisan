@@ -296,7 +296,7 @@ jobs:
       # cancels regularly; it still runs on every PR/push CI run. Skipping it
       # here keeps the release run deterministic without dropping arm64 gem
       # coverage from CI (and shipped-audit checks the published arm64 gem).
-      skip_smoke_platforms: arm64-darwin
+      skip_macos_arm_smoke: true
 
   publish:
     name: Publish gems to RubyGems
