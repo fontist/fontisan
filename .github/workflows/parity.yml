@@ -267,9 +267,6 @@ jobs:
 
       - name: Install the java gem and rspec
         run: |
-          # moxml 0.6.91 added a teptris dependency whose source gem cannot
-          # build on JRuby; pin the last release that installs there.
-          gem install --no-document moxml -v 0.6.90
           gem install --no-document --conservative pkg/fontisan-*-java.gem rspec
           gem unpack pkg/fontisan-*-java.gem --target "$RUNNER_TEMP/unpacked"
           mkdir -p lib/fontisan/ffi
@@ -387,7 +384,6 @@ jobs:
           java-version: "21"
 
       - run: |
-          gem install --no-document moxml -v 0.6.90
           gem install --no-document --conservative pkg/fontisan-*-java.gem
           cd "$RUNNER_TEMP"
           ruby "$GITHUB_WORKSPACE/scripts/tier_fallback.rb" ffi "$GITHUB_WORKSPACE/corpus"

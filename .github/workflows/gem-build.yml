@@ -416,9 +416,6 @@ jobs:
 
       - name: Install the java gem
         run: |
-          # moxml 0.6.91 added a teptris dependency whose source gem cannot
-          # build on JRuby; pin the last release that installs there.
-          gem install --no-document moxml -v 0.6.90
           gem install --no-document --conservative pkg/fontisan-*-java.gem
           if gem list -i brotli >/dev/null; then echo "brotli is installed"; exit 1; fi
 
