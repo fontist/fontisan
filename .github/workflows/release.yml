@@ -13,6 +13,7 @@
 name: release
 
 permissions:
+  actions: read
   contents: write
   id-token: write
   pull-requests: write
@@ -163,8 +164,16 @@ jobs:
       - name: Determine and bump version
         id: version
         env:
-          GH_TOKEN: ${{ github.token }}
+          # The bump PR must be authored by the org PAT (fontist-ci): the
+          # required cla/ribose check does not report on GITHUB_TOKEN/bot PRs,
+          # so a bot-authored bump PR can never satisfy the required check.
+          GH_TOKEN: ${{ secrets.FONTIST_CI_PAT_TOKEN }}
         run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::FONTIST_CI_PAT_TOKEN is required to open the release bump PR"
+            exit 1
+          fi
+
           git config user.name "omnizip-ci"
           git config user.email "omnizip@ribose.com"
 
@@ -198,10 +207,11 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           else
             # Dispatch-bump: the version bump lands as a PR (main is
-            # protected against direct pushes), auto-merge lands it once
-            # the PR's CI is green, and THAT merge triggers this workflow's
-            # push path — which publishes. This run only prepares the
-            # bump; its build and publish jobs skip (release=false).
+            # protected against direct pushes). The PAT-authored merge pushes
+            # version.rb to main and triggers this workflow's push path,
+            # which tags and publishes; this dispatch run only prepares and
+            # merges the bump PR (release=false, so build/publish are skipped
+            # here and the push-triggered run is the single publisher).
             echo "release=false" >> "$GITHUB_OUTPUT"
             if [ "${{ inputs.bump_type }}" = "custom" ]; then
               VERSION_ARG="${{ inputs.custom_version }}"
@@ -218,58 +228,42 @@ jobs:
             {
               echo "Version bump to ${VERSION} for release (#173 native-gem releases)."
               echo ""
-              echo "Merging publishes: the merge triggers the release workflow's push path, which tags this commit and builds the source gem plus every platform gem (the parsanol-ruby flow)."
+              echo "Merging publishes: the merged version bump triggers the release workflow's push path, which tags this commit and builds the source gem plus every platform gem (the parsanol-ruby flow)."
             } > /tmp/bump-pr-body.md
             PR_URL=$(gh pr create \
               --title "Release: bump fontisan to ${VERSION}" \
               --body-file /tmp/bump-pr-body.md \
               --head "$BRANCH")
-            echo "Bump PR: $PR_URL (auto-merge enabled; waiting for its CI + merge)"
-            # Tolerate the already-mergeable case: when the PR has no
-            # pending checks, the enable-auto-merge mutation fails with
-            # "Pull request is in clean status" BECAUSE GitHub merged it
-            # immediately — an error payload that must not kill the
-            # release after the bump landed.
-            if ! gh pr merge --auto --squash "$PR_URL"; then
-              gh pr view "${PR_URL##*/}" --json state,mergeable --jq '"\(.state) mergeable=\(.mergeable)"'
-              if [ "$(gh pr view "${PR_URL##*/}" --json state --jq .state)" = "OPEN" ] &&
-                 [ "$(gh pr view "${PR_URL##*/}" --json mergeable --jq .mergeable)" = "MERGEABLE" ]; then
-                gh pr merge "${PR_URL##*/}" --squash
-              fi
-            fi
+            PR_NUMBER=${PR_URL##*/}
+            echo "Bump PR: $PR_URL; waiting for it to become mergeable and merging"
 
-            # Wait for the auto-merge to land. The merge's push cannot
-            # trigger this workflow (GITHUB_TOKEN events are suppressed),
-            # so this run continues the release itself: tag the merged
-            # head and proceed downstream on the merge commit.
-            PR_NUMBER=$(basename "$PR_URL")
-            for _ in $(seq 1 120); do
+            # Auto-merge is disabled on this repository. Poll instead: the
+            # required cla/ribose check runs asynchronously on the PAT-authored
+            # PR, and mergeable is UNKNOWN for a short window after creation.
+            MERGED=0
+            for i in $(seq 1 120); do
               STATE=$(gh pr view "$PR_NUMBER" --json state --jq .state)
-              [ "$STATE" = "MERGED" ] && break
-              [ "$STATE" = "CLOSED" ] && {
-                echo "Bump PR was closed without merging"
+              if [ "$STATE" = "MERGED" ]; then
+                MERGED=1
+                break
+              fi
+              if [ "$STATE" = "CLOSED" ]; then
+                echo "::error::Bump PR was closed without merging"
                 exit 1
-              }
-              sleep 30
+              fi
+              if gh pr merge --squash "$PR_NUMBER" >/tmp/merge.out 2>&1; then
+                MERGED=1
+                echo "Merged bump PR $PR_NUMBER"
+                break
+              fi
+              echo "Attempt $i: $(tail -n 1 /tmp/merge.out)"
+              sleep 15
             done
-            [ "$STATE" = "MERGED" ] || {
-              echo "Timed out waiting for the bump PR to merge (60m)"
+            if [ "$MERGED" != "1" ]; then
+              echo "::error::Timed out waiting for the bump PR to merge (30m)"
               exit 1
-            }
-
-            git fetch origin main
-            git checkout -q main
-            git pull -q origin main
-            SHA=$(git rev-parse HEAD)
-            TAG="v${VERSION}"
-            git tag -a "$TAG" -m "Release $VERSION" "$SHA"
-            git push origin "$TAG"
-            {
-              echo "version=$VERSION"
-              echo "tag=$TAG"
-              echo "sha=$SHA"
-              echo "release=true"
-            } >> "$GITHUB_OUTPUT"
+            fi
+            echo "Bump PR merged; the push-triggered release run will tag and publish ${VERSION}."
           fi
 
       - name: Push version bump commit and tag
@@ -298,16 +292,47 @@ jobs:
     uses: ./.github/workflows/gem-build.yml
     with:
       ref: ${{ needs.prepare-version.outputs.sha }}
+      # arm64-darwin is the only smoke leg GitHub's macOS arm64 runner pool
+      # cancels regularly; it still runs on every PR/push CI run. Skipping it
+      # here keeps the release run deterministic without dropping arm64 gem
+      # coverage from CI (and shipped-audit checks the published arm64 gem).
+      skip_smoke_platforms: arm64-darwin
 
   publish:
     name: Publish gems to RubyGems
     needs: [prepare-version, build]
-    if: needs.prepare-version.outputs.release == 'true'
+    if: always() && needs.prepare-version.outputs.release == 'true'
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.prepare-version.outputs.sha }}
+
+      - name: Verify the release build outcome
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jobs=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs?per_page=100")
+          echo "$jobs" | jq -r '.jobs[] | [.name, .conclusion, (.runner_name // ""), (.steps | length)] | @tsv' | sort
+          if ! echo "$jobs" | jq -e '.jobs[] | select(.name == "Prepare version" and .conclusion == "success")' >/dev/null; then
+            echo "::error::Prepare version did not succeed"
+            exit 1
+          fi
+          bad=$(echo "$jobs" | jq -r '
+            [.jobs[]
+             | select(.name | startswith("Build and smoke all gems / "))
+             | select(
+                 ((.name | test("^Build and smoke all gems / (Build |ci-data|Source gem without)")) and .conclusion != "success")
+                 or ((.name | test("^Build and smoke all gems / Smoke ")) and (.conclusion != "success")
+                     and (.conclusion != "skipped")
+                     and (((.conclusion == "cancelled" and (.runner_name // "") == "" and (.steps | length) == 0)) | not))
+               )
+            ] | length')
+          if [ "$bad" != "0" ]; then
+            echo "::error::Release build validation failed: $bad build/smoke job(s) failed; refusing to publish"
+            exit 1
+          fi
 
       - uses: ruby/setup-ruby@v1
         with:
