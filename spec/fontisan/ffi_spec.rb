@@ -4,6 +4,67 @@ require "spec_helper"
 require "tmpdir"
 require "fileutils"
 
+module FfiSpecAbi
+  # A real ABI implementation (not a mock): it serves one canned result block
+  # through the same C structs the engine writes, and records what the client
+  # passed to it. The client calls these methods exactly as it calls the
+  # loaded library's.
+  class RecordingAbi
+    attr_reader :observed, :result_freed, :out, :request
+
+    def initialize(payload, magic: Fontisan::Ffi::Client::MAGIC)
+      @payload = payload.b
+      @message = FFI::MemoryPointer.new(:uint8, 1)
+      @payload_memory = FFI::MemoryPointer.new(:uint8, [@payload.bytesize, 1].max)
+      @payload_memory.put_bytes(0, @payload)
+      @block = FFI::MemoryPointer.new(:uint8, Fontisan::Ffi::Client::Result.size)
+      result = Fontisan::Ffi::Client::Result.new(@block)
+      result[:header][:magic] = magic
+      result[:header][:abi_version] = Fontisan::Ffi::Client::ABI_VERSION
+      result[:header][:struct_size] = Fontisan::Ffi::Client::Result.size
+      result[:header][:reserved] = 0
+      result[:status] = Fontisan::Ffi::Client::OK
+      result[:error][:code] = 0
+      result[:error][:message] = @message
+      result[:error][:message_len] = 0
+      result[:payload] = @payload_memory
+      result[:payload_len] = @payload.bytesize
+      result[:error_kind] = 0
+      result[:reserved] = 0
+    end
+
+    def block_address = @block.address
+
+    def fontisan_abi_version = Fontisan::Ffi::Client::ABI_VERSION
+
+    def fontisan_cdylib_engine_rev = Fontisan::Native::ENGINE_REV
+
+    def fontisan_call(req, out)
+      @request = req
+      @out = out
+      # The engine can be slow: force a full collection while it "reads" the
+      # request (fontisan#214), then read the request and its input back
+      # through a fresh view of the raw memory.
+      GC.start
+      Java::java.lang.System.gc if defined?(JRUBY_VERSION)
+      view = Fontisan::Ffi::Client::Request.new(req.pointer)
+      input_len = view[:input_len]
+      @observed = {
+        magic: view[:header][:magic], abi_version: view[:header][:abi_version],
+        struct_size: view[:header][:struct_size], op: view[:op], flags: view[:flags],
+        input_len: input_len, input: view[:input].read_bytes(input_len),
+        autorelease: out.autorelease?
+      }
+      out.put_pointer(0, @block)
+      Fontisan::Ffi::Client::OK
+    end
+
+    def fontisan_result_free(pointer)
+      @result_freed = pointer.address
+    end
+  end
+end
+
 # The :ffi tier (fontisan#156 card 2d): the Rust engine's C ABI through the
 # optional `ffi` gem. The parity examples need the built cdylib (point
 # FONTISAN_CDYLIB at it, or `rake cdylib:build`) and are skipped, never
@@ -133,6 +194,52 @@ RSpec.describe Fontisan::Ffi do
       tier("ffi")
       expect { Fontisan::Reference.read(fonts.first) }
         .to raise_error(Fontisan::Engine::TierUnavailable, /ffi tier is not available/)
+    end
+  end
+
+  describe "the call's native memory (fontisan#214)" do
+    before { require "fontisan/ffi/client" }
+
+    let(:input) { (0...5000).map { |i| (i % 251).chr }.join.b }
+
+    def recording_client(payload = "reply".b, magic: Fontisan::Ffi::Client::MAGIC)
+      abi = FfiSpecAbi::RecordingAbi.new(payload, magic: magic)
+      klass = Class.new(Fontisan::Ffi::Client) do
+        define_singleton_method(:bind) { |_path| abi }
+      end
+      [klass.new("lib.so"), abi]
+    end
+
+    it "keeps the request struct and input buffer intact across a GC inside the call" do
+      client, abi = recording_client
+      reply = client.call(1, input, 2)
+
+      expect(abi.observed).to include(
+        magic: Fontisan::Ffi::Client::MAGIC,
+        abi_version: Fontisan::Ffi::Client::ABI_VERSION,
+        struct_size: Fontisan::Ffi::Client::Request.size,
+        op: 1, flags: 2, input_len: input.bytesize, input: input
+      )
+      expect(reply.payload).to eq("reply")
+      expect(abi.result_freed).to eq(abi.block_address)
+    end
+
+    it "owns the native buffers: autorelease off during the call, freed after it" do
+      client, abi = recording_client
+      client.call(1, input, 0)
+
+      expect(abi.observed[:autorelease]).to be(false)
+      if defined?(JRUBY_VERSION)
+        # JRuby's freed pointer refuses access; on MRI free() is a no-op on
+        # the view, so this half runs on the VM the bug was in.
+        expect { abi.out.autorelease? }.to raise_error(RuntimeError, /freed/)
+      end
+    end
+
+    it "rejects a result block whose header is not the ABI's, and frees it" do
+      client, abi = recording_client(magic: 0)
+      expect { client.call(1, input, 0) }.to raise_error(Fontisan::Error, /malformed result block/)
+      expect(abi.result_freed).to eq(abi.block_address)
     end
   end
 

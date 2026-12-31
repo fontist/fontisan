@@ -212,18 +212,17 @@ jobs:
 
   # JRuby on linux-glibc: the java gem has the cdylib of every platform and no brotli, so
   # the specs run unbundled against the checkout's lib/ with the cdylib copied in.
+  #
+  # A merge gate like every MRI cell: the nondeterministic SIGILL that kept
+  # this cell out of the gate was the FFI client's native request memory
+  # being freed by JRuby's GC mid-call (fontisan#214) - the client now owns
+  # and frees those buffers itself.
   cell-jruby:
     name: linux-glibc / jruby ffi
     needs: gems
     if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     timeout-minutes: 60
-    # The cell fails nondeterministically inside the JVM (SIGILL core dumps
-    # in the corpus specs under the FFI engine, spec diffs in others) - an
-    # engine/JRuby stability investigation of its own; every MRI cell and
-    # the corpus workflow run the same specs green. Not a merge gate while
-    # that is open.
-    continue-on-error: true
     env:
       FONTISAN_ENGINE: ffi
       FONTISAN_ENGINE_STRICT: "1"
