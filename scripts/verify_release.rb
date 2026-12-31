@@ -82,8 +82,8 @@ rescue Fontisan::InvalidFontError => e
   end
 end
 Fontisan::Reference.scan([pfb])
-failures << "t1 scan served_by #{Fontisan::Engine.served_by(:scan)} (want ruby)" unless
-  Fontisan::Engine.served_by(:scan) == :ruby
+failures << "t1 scan served_by #{Fontisan::Engine.served_by(:scan)} (want native)" unless
+  Fontisan::Engine.served_by(:scan) == :native
 begin
   Fontisan::Reference.audit(pfb)
 rescue Fontisan::InvalidFontError
