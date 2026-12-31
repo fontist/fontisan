@@ -194,15 +194,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "flate2"
-version = "1.1.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "626d4928326b646e70f65ed36fc7cf9f206bdb68a0019ee7c6b4709da4e084c4"
-dependencies = [
- "zlib-rs",
-]
-
-[[package]]
 name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -219,12 +210,11 @@ dependencies = [
 
 [[package]]
 name = "fontisan"
-version = "0.1.1"
-source = "git+https://github.com/fontist/fontisan-rs?rev=3f27eb269ec14fb76890ccf3126cc69e451ed03e#3f27eb269ec14fb76890ccf3126cc69e451ed03e"
+version = "0.1.2"
+source = "git+https://github.com/fontist/fontisan-rs?rev=ae085fdfd277acfabcf8e274b5b4fd1c5cd60d0c#ae085fdfd277acfabcf8e274b5b4fd1c5cd60d0c"
 dependencies = [
  "brotli",
  "brotli-decompressor",
- "flate2",
  "miniz_oxide",
  "read-fonts",
  "regex",
@@ -637,9 +627,3 @@ dependencies = [
  "syn 3.0.9",
  "synstructure",
 ]
-
-[[package]]
-name = "zlib-rs"
-version = "0.6.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aa76918995d776d9dd34d371030be228d021137449771493d56e29f77e4148ac"

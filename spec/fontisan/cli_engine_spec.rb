@@ -59,7 +59,7 @@ RSpec.describe "CLI through the engine tiers" do
         with_engine(selection, &)
       end
 
-      %w[ttf otf].each do |target|
+      %w[ttf otf woff].each do |target|
         it "serves `convert --to #{target}` and writes what Ruby writes" do
           Dir.mktmpdir do |dir|
             n = File.join(dir, "n.#{target}")

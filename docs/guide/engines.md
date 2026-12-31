@@ -68,14 +68,14 @@ Fontisan::Engine.served_by(:audit)   # => :native
 
 ## What stays on Ruby
 
-The full capability matrix (a 2026-11 audit of the engine tier, `lib/fontisan/native.rb` / `lib/fontisan/ffi.rb` option gates). Everything not marked "Ruby only" serves from the selected tier, byte-identical to the Ruby tier (the `parity` workflow proves this per platform):
+The full capability matrix (a 2026-11 audit of the engine tier, `lib/fontisan/native.rb` / `lib/fontisan/ffi.rb` option gates). Everything not marked "Ruby only" serves from the selected tier, byte-identical to the Ruby tier except the WOFF2 encode's Brotli stream (see below); the `parity` workflow proves this per platform:
 
 | Operation | native / ffi serve | Ruby only |
 |---|---|---|
 | `read` (metadata/full, lazy) | every format the engine reads, dfont and Type 1 (PFB/PFA) included; a Type 1 file still serves the facade's own measured surface — the loader parses the container, then the read raises the `Type1Font` `NoMethodError` (#192 gap 4, fontisan-rs#18) | |
 | `audit`, `audit_dir` (+ `validate`) | engine-readable files and directories; a Type 1 file serves the same surface, and an `audit_dir` walk serves through the tier with its Type 1 rows handed back to Ruby (each tagged `served_by: "ruby"`) | |
 | `scan` | engine-readable files, including Type 1 (PFB/PFA) rows and non-font error rows | |
-| `convert` to ttf/otf/svg; collections to ttc/otc; to `type1` (PFB) | engine-readable inputs; an `.otc` input carries the caller's source hint (#192 gap 7). Type 1 sources serve too (fontisan-rs#18): PFB/PFA → OTF/TTF are byte-identical to Ruby, and unsupported targets reproduce Ruby's error. To `type1`: every sfnt source serves from the tier, byte-identical to Ruby (`glyf` and CFF, variable sources too) | WOFF and WOFF2 encodes (the engine's DEFLATE is zlib-rs, not the libz the Ruby tier links: measured at the pinned engine rev, every sfnt source decodes to the same tables in a different stream — `TestTTF`: 1404 bytes on the engine, 1416 on Ruby); a single font to a collection format |
+| `convert` | every engine-readable input and target: single fonts to ttf/otf/woff/woff2/svg/type1 (PFB), collections to ttc/otc/woff2/dfont; the WOFF encode is byte-identical to the Ruby tier's libz (the engine's pure-Rust port of zlib 1.3.1's level-6 deflate); an `.otc` input carries the caller's source hint (#192 gap 7). Type 1 sources serve too (fontisan-rs#18): PFB/PFA → OTF/TTF are byte-identical to Ruby, and unsupported targets reproduce Ruby's error. To `type1`: every sfnt source serves from the tier, byte-identical to Ruby (`glyf` and CFF, variable sources too). A single font to a collection target reproduces Ruby's error, and a dfont source reproduces Ruby's errors for every target | |
 | `extract` (collection member) | collections | |
 | `instance` (TTF variable font) | single fonts | |
 | `subset` (web/pdf/minimal) | engine-readable single fonts and collections | |
@@ -83,6 +83,8 @@ The full capability matrix (a 2026-11 audit of the engine tier, `lib/fontisan/na
 | `outline_hashes` | single fonts, dfonts and collections on both tiers; Type 1 serves the facade's `has_table?` surface (#192 gap 4) | |
 
 An SVG font as a *source* is not a format fontisan reads at all (there is no `from: svg` conversion), so it is not a tier question.
+
+The WOFF2 encode is the one byte class that is decoded-exact rather than byte-identical: the engine encodes with the pure-Rust `brotli` encoder, the Ruby tier with the `brotli` gem's C encoder, and the two streams agree on some fonts and differ on others. The decoded tables are identical and the goldens compare them (`decoded-exact`); a brotli-less JRuby has only the engine's encoder.
 
 Also always on Ruby, whichever engine is selected — strict mode does not raise for any of these:
 

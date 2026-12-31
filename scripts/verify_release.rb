@@ -92,6 +92,49 @@ end
 failures << "t1 audit served_by #{Fontisan::Engine.served_by(:audit)} (want native)" unless
   Fontisan::Engine.served_by(:audit) == :native
 
+# 5. #192 close-out: the WOFF encode is byte-identical through the tier, a
+#    single font -> collection target and a collection -> dfont serve too.
+Dir.mktmpdir do |dir|
+  ttf = File.join(fonts, "TestTTF.ttf")
+  ENV["FONTISAN_ENGINE"] = "native"
+  Fontisan::Engine.reset!
+  n = File.join(dir, "n.woff")
+  Fontisan::Reference.convert(ttf, to: :woff, output: n)
+  failures << "woff served_by #{Fontisan::Engine.served_by(:convert)} (want native)" unless
+    Fontisan::Engine.served_by(:convert) == :native
+  ENV["FONTISAN_ENGINE"] = "ruby"
+  Fontisan::Engine.reset!
+  r = File.join(dir, "r.woff")
+  Fontisan::Reference.convert(ttf, to: :woff, output: r)
+  failures << "woff bytes differ from Ruby" unless File.binread(n) == File.binread(r)
+
+  ENV["FONTISAN_ENGINE"] = "native"
+  Fontisan::Engine.reset!
+  got = begin
+    Fontisan::Reference.convert(ttf, to: :ttc, output: File.join(dir, "x.ttc"))
+    nil
+  rescue StandardError => e
+    "#{e.class}: #{e.message}"
+  end
+  unless got == "Fontisan::Error: Conversion failed: Transformation failed: Unsupported output format: ttc"
+    failures << "single -> ttc error #{got.inspect}"
+  end
+  failures << "single -> ttc served_by #{Fontisan::Engine.served_by(:convert)} (want native)" unless
+    Fontisan::Engine.served_by(:convert) == :native
+
+  d = File.join(dir, "t.dfont")
+  Fontisan::Reference.convert(File.join(fonts, "TestTTC.ttc"), to: :dfont, output: d)
+  failures << "collection -> dfont served_by #{Fontisan::Engine.served_by(:convert)} (want native)" unless
+    Fontisan::Engine.served_by(:convert) == :native
+  ENV["FONTISAN_ENGINE"] = "ruby"
+  Fontisan::Engine.reset!
+  rd = File.join(dir, "r.dfont")
+  Fontisan::Reference.convert(File.join(fonts, "TestTTC.ttc"), to: :dfont, output: rd)
+  failures << "collection -> dfont bytes differ from Ruby" unless File.binread(d) == File.binread(rd)
+end
+ENV["FONTISAN_ENGINE"] = "native"
+Fontisan::Engine.reset!
+
 if failures.empty?
   puts "RELEASE CONTENT ASSERTIONS PASS (#{version})"
 else
