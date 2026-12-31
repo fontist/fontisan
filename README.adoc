@@ -110,9 +110,21 @@ Its results are held to the same parity contract as the other faces: they are
 compared against the Ruby-tier goldens in `corpus/` (see
 link:https://github.com/fontist/fontisan/issues/166[fontist/fontisan#166]).
 
-NOTE: The package name on PyPI and the Python version floor are not settled,
-and nothing is published yet. Treat the package as unreleased until the
-maintainers say otherwise.
+The PyPI distribution is `fontisan-python` (import name `fontisan`) with a
+Python floor of 3.9 (owner decision, fontist/fontisan#166).
+
+=== Ruby face
+
+https://github.com/fontist/fontisan-ruby[fontisan-ruby] is the standalone Ruby
+face gem: it carries the `:native` and `:ffi` tiers (their magnus extension and
+C-ABI cdylib) built from the published
+https://crates.io/crates/fontisan[`fontisan` crate] and registers them through
+`Fontisan::Engine.register_tier`. The engine loads `fontisan/ruby` lazily when
+it probes a replaceable tier, so installing the face gem selects its Rust tiers
+while the `ruby` tier in this gem stays the fallback and parity reference.
+
+The `:native` and `:ffi` extensions shipped by this gem's platform gems remain
+the built-in providers until the face gem replaces them.
 
 == Installation
 
