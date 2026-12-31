@@ -22,6 +22,11 @@ on:
         description: "Git ref to check out (release SHA); empty = github.sha"
         required: false
         type: string
+      skip_smoke_platforms:
+        description: "Comma-separated smoke platforms to skip (release only; empty on CI)"
+        required: false
+        type: string
+        default: ""
   workflow_dispatch:
   pull_request:
     paths:
@@ -234,6 +239,12 @@ jobs:
           - { platform: x86_64-darwin, os: macos-15-intel }
           - { platform: x64-mingw-ucrt, os: windows-2025 }
           - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
+        # The release workflow skips the arm64-darwin smoke leg: GitHub's
+        # hosted arm64 macOS runner pool cancels it after a long queue, which
+        # used to fail an otherwise complete release run and force a manual
+        # publish. PR/push runs leave skip_smoke_platforms empty and run all.
+        exclude:
+          - platform: ${{ inputs.skip_smoke_platforms }}
     steps:
       - uses: actions/checkout@v4
         with:
