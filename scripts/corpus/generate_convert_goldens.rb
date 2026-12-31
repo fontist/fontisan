@@ -469,10 +469,12 @@ module ConvertGoldens
     problems
   end
 
-  # Goldens are Ruby's output. A non-Ruby tier (FONTISAN_ENGINE=native|ffi|auto)
-  # compresses with its own zlib/brotli, so for the "decoded-exact" class (woff,
-  # woff2) its compressed size and sha256 may differ; the decoded tables must
-  # not. Every other case is compared exactly, on every tier.
+  # Goldens are Ruby's output. The WOFF encode is byte-identical on every tier
+  # (#192: the engine's pure-Rust zlib 1.3.1 deflate port). A WOFF2 encode's
+  # Brotli stream is implementation-specific (the engine's pure-Rust encoder
+  # vs the Ruby gem's C encoder), so for a woff2 output on a non-Ruby tier the
+  # compressed size and sha256 may differ; the decoded tables must not. Every
+  # other case is compared exactly, on every tier.
   def same_golden?(golden_text, new_text)
     return golden_text == new_text unless compressed_bytes_may_differ?
 
@@ -485,7 +487,10 @@ module ConvertGoldens
 
   def relaxed(golden)
     golden["cases"].each_value do |c|
-      c["output"]&.delete_if { |k, _| %w[sha256 size].include?(k) } if c["class"] == "decoded-exact" && c["outcome"] == "ok"
+      next unless c["class"] == "decoded-exact" && c["outcome"] == "ok"
+      next unless c.dig("output", "format") == "woff2"
+
+      c["output"]&.delete_if { |k, _| %w[sha256 size].include?(k) }
     end
     golden
   end

@@ -161,6 +161,7 @@ jobs:
           spec/corpus/outline_hashes_parity_spec.rb
           spec/corpus/otc_input_parity_spec.rb
           spec/corpus/type1_target_parity_spec.rb
+          spec/corpus/convert_parity_spec.rb
 
   # linux-musl: Alpine, with the C toolchain the brotli and woff2 builds need (not Rust).
   cell-musl:
@@ -207,7 +208,8 @@ jobs:
                 spec/corpus/glyph_ids_parity_spec.rb \
                 spec/corpus/outline_hashes_parity_spec.rb \
                 spec/corpus/otc_input_parity_spec.rb \
-                spec/corpus/type1_target_parity_spec.rb
+                spec/corpus/type1_target_parity_spec.rb \
+                spec/corpus/convert_parity_spec.rb
             '
 
   # JRuby on linux-glibc: the java gem has the cdylib of every platform and no brotli, so
@@ -293,6 +295,7 @@ jobs:
           spec/corpus/outline_hashes_parity_spec.rb
           spec/corpus/otc_input_parity_spec.rb
           spec/corpus/type1_target_parity_spec.rb
+          spec/corpus/convert_parity_spec.rb
 
   # Strict OFF, installed gem, outside the checkout (scripts/tier_fallback.rb).
   fallback:

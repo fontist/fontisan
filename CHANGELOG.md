@@ -30,6 +30,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FontLoader.load/load_collection`, `Scan.call`, `Validation::Runner`
   entry points) select another Context without leaking state across Ractors.
 
+- Engine parity close-out (#192): the WOFF encode serves from the engine
+  byte-identically to the Ruby tier's libz (fontisan-rs ports zlib 1.3.1's
+  level-6 deflate in pure Rust); a single font to a collection target
+  (`ttc`, `otc`, `dfont`) and a dfont source reproduce Ruby's exact errors;
+  collections convert to `dfont`; an outline-less collection member raises
+  Ruby's "Font has neither glyf nor CFF table". The capability matrix in
+  `docs/guide/engines.md` now marks no `convert` surface Ruby-only.
+
 ### Fixed
 
 - A CFF source converted to `type1` (PFB) stays with the Ruby tier. The engine

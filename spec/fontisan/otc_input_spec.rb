@@ -132,7 +132,7 @@ RSpec.describe "an .otc input through the engine tiers" do
 
       it "matches the Ruby tier byte for byte on the other collection targets" do
         Dir.mktmpdir do |dir|
-          %i[ttc woff2].each do |target|
+          %i[ttc woff2 dfont].each do |target|
             engine = File.join(dir, "engine.#{target}")
             reference = File.join(dir, "ruby.#{target}")
             # A fixed timestamp: a WOFF2 encode stamps head.modified, and two

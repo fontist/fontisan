@@ -113,8 +113,9 @@ RSpec.describe ConvertGoldens do
         Fontisan::Engine.reset!
         expect(described_class.verify(tiers)).to be_empty
         counters = Fontisan::Engine.counters
-        # The WOFF encode keeps Ruby (its pure-Rust DEFLATE differs from
-        # libz), so the counters may carry a ruby entry alongside the tier.
+        # Every convert case serves from the tier since #192: the WOFF encode
+        # is byte-identical through the pure-Rust zlib 1.3.1 port, so no case
+        # falls back to Ruby.
         expect(counters.keys - [:ruby]).to eq([tier])
         expect(counters.fetch(tier).keys).to include(:convert, :extract, :instance, :subset)
       end

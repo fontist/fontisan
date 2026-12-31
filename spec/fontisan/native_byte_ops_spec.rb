@@ -4,8 +4,6 @@ require "spec_helper"
 require "tmpdir"
 require "timeout"
 require "fileutils"
-require "zlib"
-require "digest"
 
 # Cards 2f and 2f-ffi: convert, extract, instance and subset through the
 # native and ffi gates. Needs the built extension (`bundle exec rake compile`)
@@ -19,17 +17,10 @@ RSpec.describe "native byte ops" do
   let(:vf) { File.join(fixtures, "fonts", "MonaSansVF", "MonaSansMonoVF[wght].ttf") }
   let(:stamp) { 1_735_689_600 }
 
-  # A WOFF's tables, inflated: what two encoders of the same font must agree on
-  # even when their DEFLATE streams differ.
-  def decoded_tables(woff)
-    num_tables = woff.byteslice(12, 2).unpack1("n")
-    (0...num_tables).to_h do |index|
-      tag, offset, compressed, original = woff.byteslice(44 + (index * 20), 20).unpack("a4NNN")
-      body = woff.byteslice(offset, compressed)
-      inflated = compressed == original ? body : Zlib::Inflate.new(15).inflate(body)
-      [tag, Digest::SHA256.hexdigest(inflated)]
-    end
-  end
+  let(:woff) { File.join(fixtures, "fonttools", "TestWOFF.woff") }
+  let(:woff2) { File.join(fixtures, "fonttools", "TestWOFF2.woff2") }
+  let(:dfont) { File.join(fixtures, "fonttools", "TestDFONT.dfont") }
+  let(:pfb) { File.join(fixtures, "fonts", "type1", "quicksand.pfb") }
 
   def with_engine(selection, strict: true)
     saved = ENV.to_h.slice("FONTISAN_ENGINE", "FONTISAN_ENGINE_STRICT")
@@ -85,23 +76,76 @@ RSpec.describe "native byte ops" do
           end
         end
 
-        it "keeps a WOFF encode of an sfnt source with Ruby, whose bytes differ from the engine's" do
+        it "writes the WOFF encode byte-identically to Ruby, served by the tier" do
           Dir.mktmpdir do |dir|
-            reference = File.join(dir, "r.woff")
-            ruby { Fontisan::Reference.convert(ttf, output: reference, to: :woff) }
-            tier do
-              Fontisan::Reference.convert(ttf, output: File.join(dir, "n.woff"), to: :woff)
-              expect(Fontisan::Engine.served_by(:convert)).to eq(:ruby)
+            [ttf, otf, woff2].each_with_index do |input, index|
+              n = tier do
+                Fontisan::Reference.convert(input, to: :woff, output: File.join(dir, "n#{index}.woff"))
+                  .tap { expect(Fontisan::Engine.served_by(:convert)).to eq(name) }
+              end
+              r = ruby { Fontisan::Reference.convert(input, to: :woff, output: File.join(dir, "r#{index}.woff")) }
+              expect(File.binread(File.join(dir, "n#{index}.woff")))
+                .to eq(File.binread(File.join(dir, "r#{index}.woff")))
+              expect(n.data.except(:output_path)).to eq(r.data.except(:output_path))
             end
-            expect(File.binread(File.join(dir, "n.woff"))).to eq(File.binread(reference))
+          end
+        end
 
-            # The engine's own encode, past the gate: the same decoded tables
-            # in a different DEFLATE stream (zlib-rs, where the Ruby tier links
-            # libz). The day these bytes equal Ruby's, the gate opens.
-            engine = File.join(dir, "e.woff")
-            mod.call(:convert, ttf, output: engine, to: :woff, timestamp: stamp)
-            expect(File.binread(engine)).not_to eq(File.binread(reference))
-            expect(decoded_tables(File.binread(engine))).to eq(decoded_tables(File.binread(reference)))
+        it "serves a single font to a collection target with Ruby's exact error" do
+          Dir.mktmpdir do |dir|
+            [[ttf, :ttc], [ttf, :otc], [ttf, :dfont],
+             [otf, :ttc], [otf, :otc], [otf, :dfont],
+             [woff, :ttc], [woff, :otc], [woff, :dfont],
+             [woff2, :ttc], [woff2, :otc], [woff2, :dfont],
+             [pfb, :ttc], [pfb, :otc], [pfb, :dfont]].each do |input, to|
+              want = ruby do
+                Fontisan::Reference.convert(input, to: to, output: File.join(dir, "r.#{to}"))
+              rescue StandardError => e
+                [e.class, e.message]
+              end
+              tier do
+                got = begin
+                  Fontisan::Reference.convert(input, to: to, output: File.join(dir, "n.#{to}"))
+                rescue StandardError => e
+                  [e.class, e.message]
+                end
+                expect(Fontisan::Engine.served_by(:convert)).to eq(name)
+                expect(got).to eq(want), "#{File.basename(input)} -> #{to}"
+              end
+            end
+          end
+        end
+
+        it "serves a dfont source's convert errors exactly as Ruby raises them" do
+          Dir.mktmpdir do |dir|
+            %i[ttf otf woff woff2 svg type1 ttc otc dfont].each do |to|
+              want = ruby do
+                Fontisan::Reference.convert(dfont, to: to, output: File.join(dir, "r.#{to}"))
+              rescue StandardError => e
+                [e.class, e.message]
+              end
+              tier do
+                got = begin
+                  Fontisan::Reference.convert(dfont, to: to, output: File.join(dir, "n.#{to}"))
+                rescue StandardError => e
+                  [e.class, e.message]
+                end
+                expect(Fontisan::Engine.served_by(:convert)).to eq(name)
+                expect(got).to eq(want), "dfont -> #{to}"
+              end
+            end
+          end
+        end
+
+        it "converts a collection to dfont by the tier and matches Ruby" do
+          Dir.mktmpdir do |dir|
+            n = tier do
+              Fontisan::Reference.convert(ttc, to: :dfont, output: File.join(dir, "n.dfont"))
+                .tap { expect(Fontisan::Engine.served_by(:convert)).to eq(name) }
+            end
+            r = ruby { Fontisan::Reference.convert(ttc, to: :dfont, output: File.join(dir, "r.dfont")) }
+            expect(File.binread(File.join(dir, "n.dfont"))).to eq(File.binread(File.join(dir, "r.dfont")))
+            expect(n.data.except(:output_path)).to eq(r.data.except(:output_path))
           end
         end
 
