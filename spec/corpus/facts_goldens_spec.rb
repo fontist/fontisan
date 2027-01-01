@@ -59,6 +59,20 @@ RSpec.describe FactsGoldens do # rubocop:disable RSpec/SpecFilePathFormat
     expect(names["axis_midpoints"].first["name"]).to eq("SourceSans3Upright_550wght")
   end
 
+  it "serves through the resolved tier when one is forced" do
+    selected = Fontisan::Engine.setup!.selection
+    skip "no forced tier" if selected == :auto
+
+    entries = described_class.entries("ci")
+    ttf = described_class.font_path(entries.find { |e| e["id"] == "source-sans-3-regular-ttf" })
+    Fontisan::Reference.facts(ttf)
+    expect(Fontisan::Engine.served_by(:facts)).to eq(selected)
+
+    vf = described_class.font_path(entries.find { |e| e["id"] == "source-sans-3-vf-upright-ttf" })
+    Fontisan::Reference.instance_postscript_name(vf, coords: { "wght" => 550 })
+    expect(Fontisan::Engine.served_by(:instance_postscript_name)).to eq(selected)
+  end
+
   it "records unreadable formats as an error outcome" do
     doc = JSON.parse(File.read(described_class.golden_path("ci", "fonttools-test-t1-pfb")))
     expect(doc["faces"]["error"]["class"]).to eq("Fontisan::InvalidFontError")

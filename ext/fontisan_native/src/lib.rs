@@ -194,6 +194,7 @@ fn to_value(ruby: &Ruby, json: &Json) -> Result<Value, Error> {
         Json::Bool(true) => ruby.qtrue().as_value(),
         Json::Bool(false) => ruby.qfalse().as_value(),
         Json::Int(i) => i.into_value_with(ruby),
+        Json::Float(v) => v.into_value_with(ruby),
         Json::Str(s) => ruby.str_new(s).as_value(),
         Json::Arr(items) => {
             let array = ruby.ary_new_capa(items.len());
@@ -460,6 +461,79 @@ fn native_glyph_ids(ruby: &Ruby, path: String, codepoints: Vec<u32>, name: Strin
     )
 }
 
+// --- face facts (wave-2, ops 17/18) ---------------------------------------
+
+/// `Font::load` failure for the face-facts ops: the Type 1 sentinel raises the
+/// same `has_table?` surface the Ruby tier's `Reference.facts` hits, since the
+/// facts read the font's tables first.
+fn facts_load_error(e: &fontisan::sfnt::Error) -> Fail {
+    if e.class == fontisan::sfnt::ErrorClass::Facade && e.message == "type1 parsed" {
+        Fail::simple(
+            "Fontisan::InvalidFontError",
+            "Malformed font data (NoMethodError): undefined method 'has_table?' for an instance of Fontisan::Type1Font",
+        )
+    } else {
+        Fail::from_doc(&read::error_json(e))
+    }
+}
+
+/// Per-face facts: the engine's canonical face-facts documents (the
+/// `Reference.facts` per-face schema: names, traits, kind/PANOSE, group, line
+/// and vertical metrics, features, variation axes, coverage), one per face.
+fn native_facts(ruby: &Ruby, path: String) -> Result<RArray, Error> {
+    let docs = finish(
+        ruby,
+        nogvl(move || {
+            let bytes = read_file(&path)?;
+            let count = sfnt::face_count(&bytes).ok_or_else(|| {
+                Fail::simple(
+                    "Fontisan::InvalidFontError",
+                    "Unknown font format. Expected TTF, OTF, TTC, OTC, WOFF, WOFF2, PFB, or PFA file.",
+                )
+            })?;
+            let mut docs = Vec::with_capacity(count);
+            for index in 0..count {
+                let font = sfnt::Font::load(&bytes, index, Options::default())
+                    .map_err(|e| facts_load_error(&e))?;
+                docs.push(font.face_facts_json());
+            }
+            Ok(docs)
+        }),
+    )?;
+    rows(ruby, &docs)
+}
+
+/// The Adobe TN 5902 instance PostScript name of face `index` at `coords`
+/// (axis tag => user value); nil for a static font.
+fn native_instance_postscript_name(
+    ruby: &Ruby,
+    path: String,
+    index: usize,
+    coords: Vec<(String, f64)>,
+) -> Result<Value, Error> {
+    let found = finish(
+        ruby,
+        nogvl(move || {
+            let mut axes = Vec::with_capacity(coords.len());
+            for (tag, value) in &coords {
+                let tag: [u8; 4] = tag
+                    .as_bytes()
+                    .try_into()
+                    .map_err(|_| Fail::simple("ArgumentError", format!("bad axis tag {tag:?}")))?;
+                axes.push((tag, *value as f32));
+            }
+            let bytes = read_file(&path)?;
+            let font = sfnt::Font::load(&bytes, index, Options::default())
+                .map_err(|e| facts_load_error(&e))?;
+            Ok(font.instance_postscript_name(&axes))
+        }),
+    )?;
+    Ok(match found {
+        Some(name) => ruby.str_new(&name).as_value(),
+        None => ruby.qnil().as_value(),
+    })
+}
+
 // --- probes --------------------------------------------------------------
 
 /// Seeded failure for the specs: panics inside the released section.
@@ -507,6 +581,8 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     native.define_singleton_method("native_subset", function!(native_subset, 4))?;
     native.define_singleton_method("native_glyph_ids", function!(native_glyph_ids, 3))?;
     native.define_singleton_method("native_outline_hashes", function!(native_outline_hashes, 2))?;
+    native.define_singleton_method("native_facts", function!(native_facts, 1))?;
+    native.define_singleton_method("native_instance_postscript_name", function!(native_instance_postscript_name, 3))?;
     native.define_singleton_method("native_selftest_panic", function!(native_selftest_panic, 0))?;
     native.define_singleton_method("native_selftest_block", function!(native_selftest_block, 1))?;
     Ok(())

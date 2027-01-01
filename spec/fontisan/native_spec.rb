@@ -161,6 +161,37 @@ RSpec.describe Fontisan::Native do
       end
     end
 
+    it "serves facts and instance_postscript_name with the Ruby tier's output" do
+      vf = File.expand_path("../fixtures/fonts/MonaSansVF/MonaSansVF[wght,opsz].ttf", __dir__)
+      calls = {
+        facts: -> { Fontisan::Reference.facts(ttf) },
+        facts_collection: -> { Fontisan::Reference.facts(ttc) },
+        facts_variable: -> { Fontisan::Reference.facts(vf) },
+        instance_postscript_name: lambda {
+          Fontisan::Reference.instance_postscript_name(vf, coords: { "wght" => 550 })
+        },
+        instance_postscript_name_default: -> { Fontisan::Reference.instance_postscript_name(vf) },
+        instance_postscript_name_static: -> { Fontisan::Reference.instance_postscript_name(ttf) },
+      }
+      expected = ruby_result { calls.transform_values(&:call) }
+      with_engine("native") do
+        calls.each do |name, call|
+          operation = name.to_s.start_with?("facts") ? :facts : :instance_postscript_name
+          expect(call.call).to eq(expected.fetch(name)), name.to_s
+          expect(Fontisan::Engine.served_by(operation)).to eq(:native), name.to_s
+        end
+      end
+    end
+
+    it "declines instance_postscript_name coordinates the wire cannot carry exactly" do
+      vf = File.expand_path("../fixtures/fonts/MonaSansVF/MonaSansVF[wght,opsz].ttf", __dir__)
+      expect(described_class.supports_options?(:instance_postscript_name, { coords: { "wght" => 550 } }, vf)).to be(true)
+      expect(described_class.supports_options?(:instance_postscript_name, { coords: { "wght" => 550.1 } }, vf)).to be(false)
+      expect(described_class.supports_options?(:instance_postscript_name, { coords: { "weight" => 550 } }, vf)).to be(false)
+      expect(described_class.supports_options?(:facts, {}, vf)).to be(true)
+      expect(described_class.supports_options?(:facts, { mode: :full }, vf)).to be(false)
+    end
+
     it "still serves a real collection natively" do
       expect(described_class.supports?(:read, ttc)).to be(true)
     end

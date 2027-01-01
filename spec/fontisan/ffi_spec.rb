@@ -284,6 +284,30 @@ RSpec.describe Fontisan::Ffi do
       end
     end
 
+    it "serves facts and instance_postscript_name through the ABI like Ruby" do
+      font = fonts.find { |f| f.end_with?("TestTTF.ttf") }
+      vf = File.expand_path("../fixtures/fonts/MonaSansVF/MonaSansVF[wght,opsz].ttf", __dir__)
+      tier("ruby")
+      expected = {
+        facts: Fontisan::Reference.facts(font),
+        facts_vf: Fontisan::Reference.facts(vf),
+        ps: Fontisan::Reference.instance_postscript_name(vf, coords: { "wght" => 550 }),
+        ps_static: Fontisan::Reference.instance_postscript_name(font),
+      }
+      tier("ffi")
+      expect(Fontisan::Reference.facts(font)).to eq(expected[:facts])
+      expect(Fontisan::Engine.served_by(:facts)).to eq(:ffi)
+      expect(Fontisan::Reference.facts(vf)).to eq(expected[:facts_vf])
+      expect(Fontisan::Engine.served_by(:facts)).to eq(:ffi)
+      expect(Fontisan::Reference.instance_postscript_name(vf, coords: { "wght" => 550 })).to eq(expected[:ps])
+      expect(Fontisan::Engine.served_by(:instance_postscript_name)).to eq(:ffi)
+      expect(Fontisan::Reference.instance_postscript_name(font)).to eq(expected[:ps_static])
+      expect(Fontisan::Engine.served_by(:instance_postscript_name)).to eq(:ffi)
+      expect(described_class.supports_options?(:instance_postscript_name, { coords: { "wght" => 550 } }, vf)).to be(true)
+      expect(described_class.supports_options?(:instance_postscript_name, { coords: { "wght" => 550.1 } }, vf)).to be(false)
+      expect(described_class.supports_options?(:facts, {}, vf)).to be(true)
+    end
+
     it "gives identical audit_dir entries, tagging each by the tier that audited it" do
       dir = Dir.mktmpdir("ffi-audit-dir")
       fonts.each { |f| FileUtils.cp(f, dir) unless File.basename(f).match?(/\Amalformed-(truncated|bad-checksum)/) }

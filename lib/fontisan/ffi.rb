@@ -37,7 +37,8 @@ module Fontisan
 
     LIBRARY = "fontisan_cdylib"
     OPERATIONS = %i[read audit audit_dir scan convert extract instance subset
-                    glyph_ids outline_hashes].freeze
+                    glyph_ids outline_hashes facts
+                    instance_postscript_name].freeze
 
     OP_CONVERT = 1
     OP_EXTRACT = 2
@@ -49,6 +50,8 @@ module Fontisan
     OP_AUDIT_DIR = 11
     OP_GLYPH_IDS = 12
     OP_OUTLINE_HASHES = 4
+    OP_FACE_FACTS = 17
+    OP_INSTANCE_PSNAME = 18
     FLAG_METADATA = 1
     FLAG_LAZY = 2
     FLAG_VALIDATE = 1
@@ -95,6 +98,7 @@ module Fontisan
         case operation
         when *ByteOps::BYTE_OPERATIONS then path.is_a?(String) && File.file?(path)
         when :audit_dir then path.nil? || File.directory?(path)
+        when :facts, :instance_postscript_name then path.is_a?(String) && File.file?(path)
         else path.nil? || File.file?(path)
         end
       end
@@ -109,6 +113,8 @@ module Fontisan
         end
         return glyph_ids_options?(options, path) if operation == :glyph_ids
         return outline_hashes_options?(options, path) if operation == :outline_hashes
+        return options.empty? if operation == :facts
+        return psname_options?(options, path) if operation == :instance_postscript_name
 
         OPERATIONS.include?(operation)
       end
@@ -246,6 +252,68 @@ module Fontisan
         input = File.binread(path)
         target = input.byteslice(4, 4) == "OTTO" ? :otf : :ttf
         byte_op(OP_CONVERT, [ByteOps::TARGET_CODES.fetch(target), 0, 0].pack("NNq>") + input)
+      end
+
+      # Per-face facts (ABI 3, OP_FACE_FACTS): one canonical face-facts
+      # document per face, already in the Reference.facts schema (font units
+      # rounded to integers, raw 16.16 axes); the Ruby side normalises the
+      # JSON object keys to the canonical sorted form.
+      def serve_facts(path)
+        path = File.path(path)
+        count = facts_face_count(path)
+        return ruby(:facts, path) if count.nil?
+
+        bytes = load_font_bytes(path)
+        Array.new(count) do |index|
+          input = [index, 0, 0, 0].pack("NNNN") + bytes
+          reply = client.call(OP_FACE_FACTS, input, 0)
+          Reference.normalize(facts_reply(reply))
+        end
+      end
+
+      # The face count of the file: Ruby's own loader decides it (a collection
+      # header read), so the engine's per-face calls match Reference.facts;
+      # a file Ruby's loader cannot count stays with the Ruby tier (a WOFF2
+      # collection on a brotli-less platform raises the same error there).
+      def facts_face_count(path)
+        Reference.__send__(:face_count, path)
+      rescue StandardError, ScriptError
+        # A WOFF2 collection on a brotli-less platform: the member count is a
+        # header field (collection directory: version u32, numFonts u32 at
+        # byte 52), no decompression needed; the engine decodes each face.
+        dir = File.binread(path, 56).to_s
+        return nil unless dir.start_with?("wOF2") && dir.byteslice(4, 4) == "ttcf" && dir.bytesize >= 56
+
+        dir.byteslice(52, 4).unpack1("N")
+      end
+
+      def facts_reply(reply)
+        case reply.status
+        when Client::OK then JSON.parse(reply.payload)
+        when Client::READ_FAILED then raise_reported(JSON.parse(reply.message))
+        else raise Fontisan::Error, "fontisan ffi status #{reply.status}: #{reply.message}"
+        end
+      end
+
+      # The TN 5902 instance PostScript name (ABI 3, OP_INSTANCE_PSNAME):
+      # u32 BE face index, u32 BE coord count, the (4-byte tag, i32 BE 16.16
+      # value) coordinates, then the font bytes.
+      def serve_instance_postscript_name(path, coords: {}, index: 0)
+        path = File.path(path)
+        axes = coords.map do |tag, value|
+          tag.to_s.b + [(Float(value) * FIXED_ONE).round].pack("l>")
+        end
+        input = [index, axes.size].pack("NN") + axes.join + load_font_bytes(path)
+        reply = client.call(OP_INSTANCE_PSNAME, input, 0)
+        case reply.status
+        when Client::OK
+          name = reply.payload.to_s.dup.force_encoding(Encoding::UTF_8)
+          name.empty? ? nil : name
+        when Client::READ_FAILED
+          raise_reported(JSON.parse(reply.message))
+        else
+          raise Fontisan::Error, "fontisan ffi status #{reply.status}: #{reply.message}"
+        end
       end
 
       # The payload of a byte operation; a failure is raised as the Ruby
