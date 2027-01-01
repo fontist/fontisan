@@ -358,4 +358,16 @@ RSpec.describe Fontisan::Variation::Instancing::ColrInstancer do
       end
     end
   end
+
+  it "bounds shared paint DAGs by the node budget instead of expanding them" do
+    node = [32].pack("C") + u24(8) + [3].pack("C") + u24(8)
+    solid = [2].pack("C") + u16(0) + i16(0x4000)
+    header = "\x00".b * COLRV1_INSTANCER_HEADER_LEN
+    header[0, 2] = u16(1)
+    header[14, 4] = u32(34)
+    bgl = u32(1) + u16(1) + u32(10)
+    colr = header + bgl + (node * 17) + solid
+    expect { resolve(colr, [0.5]) }
+      .to raise_error(Fontisan::CorruptedTableError, /node budget of 65536/)
+  end
 end

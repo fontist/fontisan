@@ -97,4 +97,34 @@ RSpec.describe "Reference.read COLR section" do
       expect(face.data).not_to have_key("colr")
     end
   end
+
+  # COLR v1 whose base glyph paint is a 2^levels-1 node diamond DAG: every
+  # PaintComposite points both source and backdrop at the next node.
+  def diamond_colr_bytes(levels)
+    header = [1, 0, 0, 0, 0, 34, 0, 0, 0, 0].pack("nnNNnN5")
+    bgl = [1].pack("N") + [1].pack("n") + [10].pack("N")
+    node = [32].pack("C") + offset24(8) + [3].pack("C") + offset24(8)
+    solid = [2].pack("C") + [0].pack("n") + [0x4000].pack("s>")
+    header + bgl + (node * levels) + solid
+  end
+
+  it "bounds shared paint DAGs by the node budget instead of expanding them" do
+    bytes = diamond_colr_bytes(17)
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "diamond.ttf")
+      base = Fontisan::FontLoader.load(ttf_path).table_data.dup
+      base["COLR"] = bytes
+      File.binwrite(path, Fontisan::FontWriter.write_font(base))
+      face = Fontisan::Reference.read(path, mode: :full, lazy: false).first
+      expect(face.data["colr"]).to eq(
+        "error" => "Fontisan::CorruptedTableError",
+      )
+    end
+
+    # The parser caches by offset, so validation walks the 18 distinct nodes
+    # once (no exponential blowup).
+    colr = Fontisan::Tables::Colr.read(bytes)
+    expect(colr.validate_references(num_glyphs: 6, palette_entries: 2))
+      .to be_empty
+  end
 end
