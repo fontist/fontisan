@@ -1,0 +1,988 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [
+          {
+            "default_raw": 6553600,
+            "max_raw": 8192000,
+            "min_raw": 4915200,
+            "name_id": 256,
+            "tag": "wdth"
+          },
+          {
+            "default_raw": 13107200,
+            "max_raw": 58982400,
+            "min_raw": 13107200,
+            "name_id": 257,
+            "tag": "wght"
+          },
+          {
+            "default_raw": 0,
+            "max_raw": 6553600,
+            "min_raw": 0,
+            "name_id": 258,
+            "tag": "opsz"
+          },
+          {
+            "default_raw": 0,
+            "max_raw": 65536,
+            "min_raw": 0,
+            "name_id": 259,
+            "tag": "ital"
+          }
+        ],
+        "coverage": {
+          "codepoints": 568
+        },
+        "features": {
+          "stylistic_sets": {
+            "1": "Square dots",
+            "10": "J with bowl",
+            "2": "Wider uppercase I",
+            "3": "Lowercase l with tail",
+            "4": "Lowercase l with top serif",
+            "5": "Double-storey a",
+            "6": "Double-storey g",
+            "7": "Square G",
+            "8": "Tabular zero with straight bar",
+            "9": "Q with diagonal arm"
+          },
+          "tags": [
+            "aalt",
+            "case",
+            "ccmp",
+            "dnom",
+            "frac",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "ordn",
+            "pnum",
+            "rlig",
+            "sinf",
+            "ss01",
+            "ss02",
+            "ss03",
+            "ss04",
+            "ss05",
+            "ss06",
+            "ss07",
+            "ss08",
+            "ss09",
+            "ss10",
+            "subs",
+            "sups",
+            "tnum"
+          ]
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "variable",
+          "panose": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "line_metrics": {
+          "ascent": 1090,
+          "cap_height": 729,
+          "descent": -320,
+          "leading": 0,
+          "typo_ascent": 1090,
+          "units_per_em": 1000,
+          "x_height": 517
+        },
+        "named_instance_count": 160,
+        "names": {
+          "family": "Mona Sans VF",
+          "family_aliases": [
+            "Mona Sans VF"
+          ],
+          "full_name": "Mona Sans VF",
+          "legacy_family": "Mona Sans VF",
+          "legacy_family_split": false,
+          "legacy_style": "Regular",
+          "postscript_name": "MonaSansVF-Regular",
+          "style": "Regular",
+          "style_aliases": [
+            "Regular"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": true,
+        "vertical": {
+          "declared_em_box": [
+            865,
+            -136
+          ],
+          "em_box": [
+            865,
+            -136
+          ],
+          "em_box_source": "cap_height",
+          "icf_box": [
+            815,
+            -86
+          ],
+          "ideographic_em_box": null
+        }
+      }
+    ]
+  },
+  "file": "MonaSansVF[wdth,wght,opsz,ital].ttf",
+  "font_sha256": "ade8e0e711f2798266e12f02b271aba1c345c5a38be4e98cb72d198248ccc8a7",
+  "id": "mona-sans-vf-all-axes",
+  "instance_postscript_names": {
+    "ok": [
+      {
+        "axis_midpoints": [
+          {
+            "name": "MonaSansVF-Regular",
+            "tag": "wdth"
+          },
+          {
+            "name": "MonaSansVF_550wght",
+            "tag": "wght"
+          },
+          {
+            "name": "MonaSansVF_50opsz",
+            "tag": "opsz"
+          },
+          {
+            "name": "MonaSansVF_0.5ital",
+            "tag": "ital"
+          }
+        ],
+        "default": "MonaSansVF-Regular",
+        "index": 0,
+        "named": [
+          {
+            "index": 0,
+            "name": "MonaSansVF-DisplayCondensedExtraLight",
+            "name_id": 260
+          },
+          {
+            "index": 1,
+            "name": "MonaSansVF-DisplayCondensedLight",
+            "name_id": 262
+          },
+          {
+            "index": 2,
+            "name": "MonaSansVF-DisplayCondensed",
+            "name_id": 264
+          },
+          {
+            "index": 3,
+            "name": "MonaSansVF-DisplayCondensedMedium",
+            "name_id": 266
+          },
+          {
+            "index": 4,
+            "name": "MonaSansVF-DisplayCondensedSemiBold",
+            "name_id": 268
+          },
+          {
+            "index": 5,
+            "name": "MonaSansVF-DisplayCondensedBold",
+            "name_id": 270
+          },
+          {
+            "index": 6,
+            "name": "MonaSansVF-DisplayCondensedExtraBold",
+            "name_id": 272
+          },
+          {
+            "index": 7,
+            "name": "MonaSansVF-DisplayCondensedBlack",
+            "name_id": 274
+          },
+          {
+            "index": 8,
+            "name": "MonaSansVF-DisplaySemiCondensedExtraLight",
+            "name_id": 276
+          },
+          {
+            "index": 9,
+            "name": "MonaSansVF-DisplaySemiCondensedLight",
+            "name_id": 278
+          },
+          {
+            "index": 10,
+            "name": "MonaSansVF-DisplaySemiCondensed",
+            "name_id": 280
+          },
+          {
+            "index": 11,
+            "name": "MonaSansVF-DisplaySemiCondensedMedium",
+            "name_id": 282
+          },
+          {
+            "index": 12,
+            "name": "MonaSansVF-DisplaySemiCondensedSemiBold",
+            "name_id": 284
+          },
+          {
+            "index": 13,
+            "name": "MonaSansVF-DisplaySemiCondensedBold",
+            "name_id": 286
+          },
+          {
+            "index": 14,
+            "name": "MonaSansVF-DisplaySemiCondensedExtraBold",
+            "name_id": 288
+          },
+          {
+            "index": 15,
+            "name": "MonaSansVF-DisplaySemiCondensedBlack",
+            "name_id": 290
+          },
+          {
+            "index": 16,
+            "name": "MonaSansVF-DisplayExtraLight",
+            "name_id": 292
+          },
+          {
+            "index": 17,
+            "name": "MonaSansVF-DisplayLight",
+            "name_id": 294
+          },
+          {
+            "index": 18,
+            "name": "MonaSansVF-Display",
+            "name_id": 296
+          },
+          {
+            "index": 19,
+            "name": "MonaSansVF-DisplayMedium",
+            "name_id": 298
+          },
+          {
+            "index": 20,
+            "name": "MonaSansVF-DisplaySemiBold",
+            "name_id": 300
+          },
+          {
+            "index": 21,
+            "name": "MonaSansVF-DisplayBold",
+            "name_id": 302
+          },
+          {
+            "index": 22,
+            "name": "MonaSansVF-DisplayExtraBold",
+            "name_id": 304
+          },
+          {
+            "index": 23,
+            "name": "MonaSansVF-DisplayBlack",
+            "name_id": 306
+          },
+          {
+            "index": 24,
+            "name": "MonaSansVF-DisplaySemiExpandedExtraLight",
+            "name_id": 308
+          },
+          {
+            "index": 25,
+            "name": "MonaSansVF-DisplaySemiExpandedLight",
+            "name_id": 310
+          },
+          {
+            "index": 26,
+            "name": "MonaSansVF-DisplaySemiExpanded",
+            "name_id": 312
+          },
+          {
+            "index": 27,
+            "name": "MonaSansVF-DisplaySemiExpandedMedium",
+            "name_id": 314
+          },
+          {
+            "index": 28,
+            "name": "MonaSansVF-DisplaySemiExpandedSemiBold",
+            "name_id": 316
+          },
+          {
+            "index": 29,
+            "name": "MonaSansVF-DisplaySemiExpandedBold",
+            "name_id": 318
+          },
+          {
+            "index": 30,
+            "name": "MonaSansVF-DisplaySemiExpandedExtraBold",
+            "name_id": 320
+          },
+          {
+            "index": 31,
+            "name": "MonaSansVF-DisplaySemiExpandedBlack",
+            "name_id": 322
+          },
+          {
+            "index": 32,
+            "name": "MonaSansVF-DisplayExpandedExtraLight",
+            "name_id": 324
+          },
+          {
+            "index": 33,
+            "name": "MonaSansVF-DisplayExpandedLight",
+            "name_id": 326
+          },
+          {
+            "index": 34,
+            "name": "MonaSansVF-DisplayExpanded",
+            "name_id": 328
+          },
+          {
+            "index": 35,
+            "name": "MonaSansVF-DisplayExpandedMedium",
+            "name_id": 330
+          },
+          {
+            "index": 36,
+            "name": "MonaSansVF-DisplayExpandedSemiBold",
+            "name_id": 332
+          },
+          {
+            "index": 37,
+            "name": "MonaSansVF-DisplayExpandedBold",
+            "name_id": 334
+          },
+          {
+            "index": 38,
+            "name": "MonaSansVF-DisplayExpandedExtraBold",
+            "name_id": 336
+          },
+          {
+            "index": 39,
+            "name": "MonaSansVF-DisplayExpandedBlack",
+            "name_id": 338
+          },
+          {
+            "index": 40,
+            "name": "MonaSansVF-CondensedExtraLight",
+            "name_id": 340
+          },
+          {
+            "index": 41,
+            "name": "MonaSansVF-CondensedLight",
+            "name_id": 342
+          },
+          {
+            "index": 42,
+            "name": "MonaSansVF-Condensed",
+            "name_id": 344
+          },
+          {
+            "index": 43,
+            "name": "MonaSansVF-CondensedMedium",
+            "name_id": 346
+          },
+          {
+            "index": 44,
+            "name": "MonaSansVF-CondensedSemiBold",
+            "name_id": 348
+          },
+          {
+            "index": 45,
+            "name": "MonaSansVF-CondensedBold",
+            "name_id": 350
+          },
+          {
+            "index": 46,
+            "name": "MonaSansVF-CondensedExtraBold",
+            "name_id": 352
+          },
+          {
+            "index": 47,
+            "name": "MonaSansVF-CondensedBlack",
+            "name_id": 354
+          },
+          {
+            "index": 48,
+            "name": "MonaSansVF-SemiCondensedExtraLight",
+            "name_id": 356
+          },
+          {
+            "index": 49,
+            "name": "MonaSansVF-SemiCondensedLight",
+            "name_id": 358
+          },
+          {
+            "index": 50,
+            "name": "MonaSansVF-SemiCondensed",
+            "name_id": 360
+          },
+          {
+            "index": 51,
+            "name": "MonaSansVF-SemiCondensedMedium",
+            "name_id": 362
+          },
+          {
+            "index": 52,
+            "name": "MonaSansVF-SemiCondensedSemiBold",
+            "name_id": 364
+          },
+          {
+            "index": 53,
+            "name": "MonaSansVF-SemiCondensedBold",
+            "name_id": 366
+          },
+          {
+            "index": 54,
+            "name": "MonaSansVF-SemiCondensedExtraBold",
+            "name_id": 368
+          },
+          {
+            "index": 55,
+            "name": "MonaSansVF-SemiCondensedBlack",
+            "name_id": 370
+          },
+          {
+            "index": 56,
+            "name": "MonaSansVF-ExtraLight",
+            "name_id": 372
+          },
+          {
+            "index": 57,
+            "name": "MonaSansVF-Light",
+            "name_id": 374
+          },
+          {
+            "index": 58,
+            "name": "MonaSansVF-Regular",
+            "name_id": 2
+          },
+          {
+            "index": 59,
+            "name": "MonaSansVF-Medium",
+            "name_id": 376
+          },
+          {
+            "index": 60,
+            "name": "MonaSansVF-SemiBold",
+            "name_id": 378
+          },
+          {
+            "index": 61,
+            "name": "MonaSansVF-Bold",
+            "name_id": 380
+          },
+          {
+            "index": 62,
+            "name": "MonaSansVF-ExtraBold",
+            "name_id": 382
+          },
+          {
+            "index": 63,
+            "name": "MonaSansVF-Black",
+            "name_id": 384
+          },
+          {
+            "index": 64,
+            "name": "MonaSansVF-SemiExpandedExtraLight",
+            "name_id": 386
+          },
+          {
+            "index": 65,
+            "name": "MonaSansVF-SemiExpandedLight",
+            "name_id": 388
+          },
+          {
+            "index": 66,
+            "name": "MonaSansVF-SemiExpanded",
+            "name_id": 390
+          },
+          {
+            "index": 67,
+            "name": "MonaSansVF-SemiExpandedMedium",
+            "name_id": 392
+          },
+          {
+            "index": 68,
+            "name": "MonaSansVF-SemiExpandedSemiBold",
+            "name_id": 394
+          },
+          {
+            "index": 69,
+            "name": "MonaSansVF-SemiExpandedBold",
+            "name_id": 396
+          },
+          {
+            "index": 70,
+            "name": "MonaSansVF-SemiExpandedExtraBold",
+            "name_id": 398
+          },
+          {
+            "index": 71,
+            "name": "MonaSansVF-SemiExpandedBlack",
+            "name_id": 400
+          },
+          {
+            "index": 72,
+            "name": "MonaSansVF-ExpandedExtraLight",
+            "name_id": 402
+          },
+          {
+            "index": 73,
+            "name": "MonaSansVF-ExpandedLight",
+            "name_id": 404
+          },
+          {
+            "index": 74,
+            "name": "MonaSansVF-Expanded",
+            "name_id": 406
+          },
+          {
+            "index": 75,
+            "name": "MonaSansVF-ExpandedMedium",
+            "name_id": 408
+          },
+          {
+            "index": 76,
+            "name": "MonaSansVF-ExpandedSemiBold",
+            "name_id": 410
+          },
+          {
+            "index": 77,
+            "name": "MonaSansVF-ExpandedBold",
+            "name_id": 412
+          },
+          {
+            "index": 78,
+            "name": "MonaSansVF-ExpandedExtraBold",
+            "name_id": 414
+          },
+          {
+            "index": 79,
+            "name": "MonaSansVF-ExpandedBlack",
+            "name_id": 416
+          },
+          {
+            "index": 80,
+            "name": "MonaSansVF-CondensedExtraLightItalic",
+            "name_id": 418
+          },
+          {
+            "index": 81,
+            "name": "MonaSansVF-CondensedLightItalic",
+            "name_id": 420
+          },
+          {
+            "index": 82,
+            "name": "MonaSansVF-CondensedItalic",
+            "name_id": 422
+          },
+          {
+            "index": 83,
+            "name": "MonaSansVF-CondensedMediumItalic",
+            "name_id": 424
+          },
+          {
+            "index": 84,
+            "name": "MonaSansVF-CondensedSemiBoldItalic",
+            "name_id": 426
+          },
+          {
+            "index": 85,
+            "name": "MonaSansVF-CondensedBoldItalic",
+            "name_id": 428
+          },
+          {
+            "index": 86,
+            "name": "MonaSansVF-CondensedExtraBoldItalic",
+            "name_id": 430
+          },
+          {
+            "index": 87,
+            "name": "MonaSansVF-CondensedBlackItalic",
+            "name_id": 432
+          },
+          {
+            "index": 88,
+            "name": "MonaSansVF-SemiCondensedExtraLightItalic",
+            "name_id": 434
+          },
+          {
+            "index": 89,
+            "name": "MonaSansVF-SemiCondensedLightItalic",
+            "name_id": 436
+          },
+          {
+            "index": 90,
+            "name": "MonaSansVF-SemiCondensedItalic",
+            "name_id": 438
+          },
+          {
+            "index": 91,
+            "name": "MonaSansVF-SemiCondensedMediumItalic",
+            "name_id": 440
+          },
+          {
+            "index": 92,
+            "name": "MonaSansVF-SemiCondensedSemiBoldItalic",
+            "name_id": 442
+          },
+          {
+            "index": 93,
+            "name": "MonaSansVF-SemiCondensedBoldItalic",
+            "name_id": 444
+          },
+          {
+            "index": 94,
+            "name": "MonaSansVF-SemiCondensedExtraBoldItalic",
+            "name_id": 446
+          },
+          {
+            "index": 95,
+            "name": "MonaSansVF-SemiCondensedBlackItalic",
+            "name_id": 448
+          },
+          {
+            "index": 96,
+            "name": "MonaSansVF-ExtraLightItalic",
+            "name_id": 450
+          },
+          {
+            "index": 97,
+            "name": "MonaSansVF-LightItalic",
+            "name_id": 452
+          },
+          {
+            "index": 98,
+            "name": "MonaSansVF-Italic",
+            "name_id": 259
+          },
+          {
+            "index": 99,
+            "name": "MonaSansVF-MediumItalic",
+            "name_id": 455
+          },
+          {
+            "index": 100,
+            "name": "MonaSansVF-SemiBoldItalic",
+            "name_id": 457
+          },
+          {
+            "index": 101,
+            "name": "MonaSansVF-BoldItalic",
+            "name_id": 459
+          },
+          {
+            "index": 102,
+            "name": "MonaSansVF-ExtraBoldItalic",
+            "name_id": 461
+          },
+          {
+            "index": 103,
+            "name": "MonaSansVF-BlackItalic",
+            "name_id": 463
+          },
+          {
+            "index": 104,
+            "name": "MonaSansVF-ExpandedExtraLightItalic",
+            "name_id": 465
+          },
+          {
+            "index": 105,
+            "name": "MonaSansVF-ExpandedLightItalic",
+            "name_id": 467
+          },
+          {
+            "index": 106,
+            "name": "MonaSansVF-ExpandedItalic",
+            "name_id": 469
+          },
+          {
+            "index": 107,
+            "name": "MonaSansVF-ExpandedMediumItalic",
+            "name_id": 471
+          },
+          {
+            "index": 108,
+            "name": "MonaSansVF-ExpandedSemiBoldItalic",
+            "name_id": 473
+          },
+          {
+            "index": 109,
+            "name": "MonaSansVF-ExpandedBoldItalic",
+            "name_id": 475
+          },
+          {
+            "index": 110,
+            "name": "MonaSansVF-ExpandedExtraBoldItalic",
+            "name_id": 477
+          },
+          {
+            "index": 111,
+            "name": "MonaSansVF-ExpandedBlackItalic",
+            "name_id": 479
+          },
+          {
+            "index": 112,
+            "name": "MonaSansVF-SemiExpandedExtraLightItalic",
+            "name_id": 481
+          },
+          {
+            "index": 113,
+            "name": "MonaSansVF-SemiExpandedLightItalic",
+            "name_id": 483
+          },
+          {
+            "index": 114,
+            "name": "MonaSansVF-SemiExpandedItalic",
+            "name_id": 485
+          },
+          {
+            "index": 115,
+            "name": "MonaSansVF-SemiExpandedMediumItalic",
+            "name_id": 487
+          },
+          {
+            "index": 116,
+            "name": "MonaSansVF-SemiExpandedSemiBoldItalic",
+            "name_id": 489
+          },
+          {
+            "index": 117,
+            "name": "MonaSansVF-SemiExpandedBoldItalic",
+            "name_id": 491
+          },
+          {
+            "index": 118,
+            "name": "MonaSansVF-SemiExpandedExtraBoldItalic",
+            "name_id": 493
+          },
+          {
+            "index": 119,
+            "name": "MonaSansVF-SemiExpandedBlackItalic",
+            "name_id": 495
+          },
+          {
+            "index": 120,
+            "name": "MonaSansVF-DisplayCondensedExtraLightItalic",
+            "name_id": 497
+          },
+          {
+            "index": 121,
+            "name": "MonaSansVF-DisplayCondensedLightItalic",
+            "name_id": 499
+          },
+          {
+            "index": 122,
+            "name": "MonaSansVF-DisplayCondensedItalic",
+            "name_id": 501
+          },
+          {
+            "index": 123,
+            "name": "MonaSansVF-DisplayCondensedMediumItalic",
+            "name_id": 503
+          },
+          {
+            "index": 124,
+            "name": "MonaSansVF-DisplayCondensedSemiBoldItalic",
+            "name_id": 505
+          },
+          {
+            "index": 125,
+            "name": "MonaSansVF-DisplayCondensedBoldItalic",
+            "name_id": 507
+          },
+          {
+            "index": 126,
+            "name": "MonaSansVF-DisplayCondensedExtraBoldItalic",
+            "name_id": 509
+          },
+          {
+            "index": 127,
+            "name": "MonaSansVF-DisplayCondensedBlackItalic",
+            "name_id": 511
+          },
+          {
+            "index": 128,
+            "name": "MonaSansVF-DisplaySemiCondensedExtraLightItalic",
+            "name_id": 513
+          },
+          {
+            "index": 129,
+            "name": "MonaSansVF-DisplaySemiCondensedLightItalic",
+            "name_id": 515
+          },
+          {
+            "index": 130,
+            "name": "MonaSansVF-DisplaySemiCondensedItalic",
+            "name_id": 517
+          },
+          {
+            "index": 131,
+            "name": "MonaSansVF-DisplaySemiCondensedMediumItalic",
+            "name_id": 519
+          },
+          {
+            "index": 132,
+            "name": "MonaSansVF-DisplaySemiCondensedSemiBoldItalic",
+            "name_id": 521
+          },
+          {
+            "index": 133,
+            "name": "MonaSansVF-DisplaySemiCondensedBoldItalic",
+            "name_id": 523
+          },
+          {
+            "index": 134,
+            "name": "MonaSansVF-DisplaySemiCondensedExtraBoldItalic",
+            "name_id": 525
+          },
+          {
+            "index": 135,
+            "name": "MonaSansVF-DisplaySemiCondensedBlackItalic",
+            "name_id": 527
+          },
+          {
+            "index": 136,
+            "name": "MonaSansVF-DisplayExtraLightItalic",
+            "name_id": 529
+          },
+          {
+            "index": 137,
+            "name": "MonaSansVF-DisplayLightItalic",
+            "name_id": 531
+          },
+          {
+            "index": 138,
+            "name": "MonaSansVF-DisplayItalic",
+            "name_id": 533
+          },
+          {
+            "index": 139,
+            "name": "MonaSansVF-DisplayMediumItalic",
+            "name_id": 535
+          },
+          {
+            "index": 140,
+            "name": "MonaSansVF-DisplaySemiBoldItalic",
+            "name_id": 537
+          },
+          {
+            "index": 141,
+            "name": "MonaSansVF-DisplayBoldItalic",
+            "name_id": 539
+          },
+          {
+            "index": 142,
+            "name": "MonaSansVF-DisplayExtraBoldItalic",
+            "name_id": 541
+          },
+          {
+            "index": 143,
+            "name": "MonaSansVF-DisplayBlackItalic",
+            "name_id": 543
+          },
+          {
+            "index": 144,
+            "name": "MonaSansVF-DisplaySemiExpandedExtraLightItalic",
+            "name_id": 545
+          },
+          {
+            "index": 145,
+            "name": "MonaSansVF-DisplaySemiExpandedLightItalic",
+            "name_id": 547
+          },
+          {
+            "index": 146,
+            "name": "MonaSansVF-DisplaySemiExpandedItalic",
+            "name_id": 549
+          },
+          {
+            "index": 147,
+            "name": "MonaSansVF-DisplaySemiExpandedMediumItalic",
+            "name_id": 551
+          },
+          {
+            "index": 148,
+            "name": "MonaSansVF-DisplaySemiExpandedSemiBoldItalic",
+            "name_id": 553
+          },
+          {
+            "index": 149,
+            "name": "MonaSansVF-DisplaySemiExpandedBoldItalic",
+            "name_id": 555
+          },
+          {
+            "index": 150,
+            "name": "MonaSansVF-DisplaySemiExpandedExtraBoldItalic",
+            "name_id": 557
+          },
+          {
+            "index": 151,
+            "name": "MonaSansVF-DisplaySemiExpandedBlackItalic",
+            "name_id": 559
+          },
+          {
+            "index": 152,
+            "name": "MonaSansVF-DisplayExpandedExtraLightItalic",
+            "name_id": 561
+          },
+          {
+            "index": 153,
+            "name": "MonaSansVF-DisplayExpandedLightItalic",
+            "name_id": 563
+          },
+          {
+            "index": 154,
+            "name": "MonaSansVF-DisplayExpandedItalic",
+            "name_id": 565
+          },
+          {
+            "index": 155,
+            "name": "MonaSansVF-DisplayExpandedMediumItalic",
+            "name_id": 567
+          },
+          {
+            "index": 156,
+            "name": "MonaSansVF-DisplayExpandedSemiBoldItalic",
+            "name_id": 569
+          },
+          {
+            "index": 157,
+            "name": "MonaSansVF-DisplayExpandedBoldItalic",
+            "name_id": 571
+          },
+          {
+            "index": 158,
+            "name": "MonaSansVF-DisplayExpandedExtraBoldItalic",
+            "name_id": 573
+          },
+          {
+            "index": 159,
+            "name": "MonaSansVF-DisplayExpandedBlackItalic",
+            "name_id": 575
+          }
+        ]
+      }
+    ]
+  },
+  "schema": 1,
+  "tier": "ci"
+}

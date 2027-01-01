@@ -1,0 +1,94 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 6920
+        },
+        "features": {
+          "stylistic_sets": {},
+          "tags": []
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "serif",
+          "format": "truetype",
+          "panose": [
+            2,
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "line_metrics": {
+          "ascent": 856,
+          "cap_height": 712,
+          "descent": -150,
+          "leading": 0,
+          "typo_ascent": 856,
+          "units_per_em": 1000,
+          "x_height": 502
+        },
+        "named_instance_count": 0,
+        "names": {
+          "family": "Noto Serif Tangut",
+          "family_aliases": [
+            "Noto Serif Tangut"
+          ],
+          "full_name": "Noto Serif Tangut Regular",
+          "legacy_family": "Noto Serif Tangut",
+          "legacy_family_split": false,
+          "legacy_style": "Regular",
+          "postscript_name": "NotoSerifTangut-Regular",
+          "style": "Regular",
+          "style_aliases": [
+            "Regular"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            856,
+            -144
+          ],
+          "em_box": [
+            856,
+            -144
+          ],
+          "em_box_source": "cap_height",
+          "icf_box": [
+            806,
+            -94
+          ],
+          "ideographic_em_box": null
+        }
+      }
+    ]
+  },
+  "file": "NotoSerifTangut-Regular.ttf",
+  "font_sha256": "edcc5b7727fa4d1345d2fca93305c8b90ad88d4975152d4aed79564c9117db91",
+  "id": "noto-serif-tangut-regular",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}

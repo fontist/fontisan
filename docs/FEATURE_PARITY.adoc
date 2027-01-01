@@ -239,6 +239,65 @@ full reference.
 
 link:VALIDATION.adoc[Validation Guide] → full reference.
 
+== Per-face font facts (DesignCraft / fontisan-rs parity)
+
+fontisan exposes the pure per-face facts that Arrolio's Rust and Ruby stacks
+both need, split with DesignCraft `crates/fonts`: fontisan-rs and Ruby
+fontisan own the per-face facts; fontist owns discovery, catalog, scoped-font
+and fallback policy.
+
+[cols="1,2,3", options="header"]
+|===
+| Fact | Ruby | Rust (fontisan-rs)
+
+| Names (typographic/legacy/WWS, localized aliases, legacy split, style
+  normalisation and weight/italic traits)
+| `Fontisan::Face.names`, `Face.traits`, `Face.norm`, `Face.base_style`,
+  `Face.same_style?`, `Face.style_weight`, `Face.style_italic?`
+| `sfnt::names::{FaceNames, norm, base_style, same_style, style_weight,
+  style_italic}`
+
+| Kind, PANOSE and menu group / native CJK family
+| `Face.kind`, `Face.panose_distance`, `Face.group`
+| `sfnt::kind`, `sfnt::group`
+
+| Line metrics
+| `Face.line_metrics`
+| `Font::line_metrics`
+
+| Vertical metrics (`vmtx`/`VORG`), em box (`BASE`), ICF box
+| `Face.v_advance`, `Face.v_origin`, `Face.em_box`,
+  `Face.declared_em_box`, `Face.ideographic_em_box`, `Face.icf_box`,
+  `Tables::Vhea` / `Vmtx` / `Vorg` / `Base`
+| `Font::v_advance`, `v_origin`, `em_box`, `declared_em_box`,
+  `ideographic_em_box`, `icf_box`
+
+| Feature inventory and stylistic set names (`ss01`..`ss20`)
+| `Face.features`
+| `Font::features`
+
+| Instance PostScript name (Adobe TN #5902)
+| `Face.instance_postscript_name`, `Reference.instance_postscript_name`
+| `Font::instance_postscript_name`
+
+| Character coverage and glyph mapping
+| `Face.covers?`, `Face.glyph_for`, `Face.chars`, `Face.char_for_glyph`,
+  `Face.codepoint_count`
+| `Font::glyph_for`, `cmap::Cmap`
+
+| Layout resolution facts (script, language system, features, lookups)
+| `Face.shape_table_info`, `Tables::Meta`
+| `sfnt::shape::{ShapeOptions, ShapeTableInfo}`
+
+| Canonical per-face facts document
+| `Reference.facts` (rounded font-unit integers)
+| `OP_FACE_FACTS` (op 17; `f64` font units)
+|===
+
+The full bidi/script/glyph-run text-shaping layer (`shape_text`,
+`shape_text_vertical`) lives in fontisan-rs; Ruby exposes the per-face layout
+resolution facts and leaves the text layer to the Rust tier.
+
 == What fontisan does NOT replace
 
 For honesty:

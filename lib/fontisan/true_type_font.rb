@@ -74,6 +74,11 @@ module Fontisan
         "CBDT" => Tables::Cbdt,
         "CBLC" => Tables::Cblc,
         "sbix" => Tables::Sbix,
+        Constants::VHEA_TAG => Tables::Vhea,
+        Constants::VMTX_TAG => Tables::Vmtx,
+        Constants::VORG_TAG => Tables::Vorg,
+        Constants::BASE_TAG => Tables::Base,
+        Constants::META_TAG => Tables::Meta,
       }[tag]
     end
   end

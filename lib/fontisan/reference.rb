@@ -69,11 +69,13 @@ module Fontisan
 
     # Typed results (see fontisan/reference/values.rb).
     %w[AuditAxis AuditDirRow AuditReport CmapDigest ConvertResult ErrorInfo
-       FvarAxis FvarData FvarInstance HmtxMetrics LayoutData LayoutTable
-       MetadataFace NameRecord OutlineHashes OutlineSummary PostData ReadFace
-       ScanErrors ScanIssue ScanNames ScanRow ScanValidation TableDigest
-       TableInfo TableListFace ValidationIssue ValidationSummary Value
-       VariationData VariableInstance].each do |name|
+       FaceAxis FaceCoverage FaceFacts FaceFeatures FaceGroup FaceKind
+       FaceLineMetrics FaceNames FaceTraits FaceVertical FvarAxis FvarData
+       FvarInstance HmtxMetrics LayoutData LayoutTable MetadataFace NameRecord
+       OutlineHashes OutlineSummary PostData ReadFace ScanErrors ScanIssue
+       ScanNames ScanRow ScanValidation TableDigest TableInfo TableListFace
+       ValidationIssue ValidationSummary Value VariationData
+       VariableInstance].each do |name|
       autoload name.to_sym, "fontisan/reference/values"
     end
 
@@ -260,6 +262,54 @@ module Fontisan
         normalize(Scan.call(paths))
       end
 
+      # Per-face font facts: names (WWS, localized aliases, legacy family
+      # split), style traits, kind/PANOSE/menu group, line and vertical
+      # metrics (em box, BASE, ICF), feature inventory with stylistic set
+      # names, and character coverage.
+      #
+      # Metric values are font units rounded to the nearest integer (half away
+      # from zero); canonical documents carry no floats.
+      #
+      # @param path [String]
+      # @return [Array<FaceFacts>] one typed face per face in the file
+      def facts(path)
+        path = path_arg(path)
+        malformed_font do
+          format = FontLoader.detect_format(path)&.to_s
+          count = face_count(path)
+          faces = Array.new(count) do |index|
+            font = FontLoader.load(path, font_index: index, mode: :full,
+                                         lazy: true)
+            begin
+              facts_face(font, index, format)
+            ensure
+              font.close if font.respond_to?(:close)
+            end
+          end
+          normalize(faces)
+        end
+      end
+
+      # The TN 5902 PostScript name of a variable font's instance at +coords+,
+      # or nil for a static face (the default point gets `name` ID 6).
+      #
+      # @param path [String]
+      # @param coords [Hash{String=>Numeric}] axis tag => user value
+      # @param index [Integer] face index within a collection
+      # @return [String, nil]
+      def instance_postscript_name(path, coords: {}, index: 0)
+        path = path_arg(path)
+        malformed_font do
+          font = FontLoader.load(path, font_index: index, mode: :full,
+                                       lazy: true)
+          begin
+            Fontisan::Face.instance_postscript_name(font, coords)
+          ensure
+            font.close if font.respond_to?(:close)
+          end
+        end
+      end
+
       # Convert a font file to another format.
       #
       # @param path [String]
@@ -376,6 +426,8 @@ module Fontisan
         when :read then Array(result).map { |face| ReadFace.new(face) }
         when :metadata then Array(result).map { |face| MetadataFace.new(face) }
         when :tables then Array(result).map { |face| TableListFace.new(face) }
+        when :facts then Array(result).map { |face| FaceFacts.new(face) }
+        when :instance_postscript_name then result
         when :audit then Array(result).map { |report| AuditReport.new(report) }
         when :audit_dir then Array(result).map { |row| AuditDirRow.new(row) }
         when :scan then Array(result).map { |row| ScanRow.new(row) }
@@ -484,6 +536,89 @@ module Fontisan
 
       def table_list_face(font, index, format)
         { index: index, format: format, tables: table_entries(font) }
+      end
+
+      # ---- facts ---------------------------------------------------------
+
+      def facts_face(font, index, format)
+        names = Fontisan::Face.names(font)
+        traits = Fontisan::Face.traits(font)
+        kind = Fontisan::Face.kind(font)
+        group = Fontisan::Face.group(font, names ? names.family : "")
+        line = Fontisan::Face.line_metrics(font)
+        em_box, em_source = Fontisan::Face.em_box_with_source(font)
+        features = Fontisan::Face.features(font)
+        fvar = Fontisan::Face.table(font, "fvar")
+        {
+          index: index,
+          format: format,
+          names: names && face_names_data(names),
+          traits: { weight: traits.weight, italic: traits.italic },
+          kind: { format: kind.format, class: kind.class, panose: kind.panose },
+          group: { group: group.group, native: group.native },
+          line_metrics: line && face_line_data(line),
+          vertical: {
+            em_box: em_box.map { |v| canonical_units(v) },
+            em_box_source: em_source,
+            declared_em_box: Fontisan::Face.declared_em_box(font)&.map { |v| canonical_units(v) },
+            ideographic_em_box: Fontisan::Face.ideographic_em_box(font)&.map { |v| canonical_units(v) },
+            icf_box: Fontisan::Face.icf_box(font).map { |v| canonical_units(v) }
+          },
+          features: {
+            tags: features.tags,
+            stylistic_sets: features.stylistic_sets.to_h { |k, v| [k.to_s, v] }
+          },
+          variable: !fvar.nil?,
+          axes: fvar ? face_axes_data(fvar) : [],
+          named_instance_count: fvar ? fvar.instances.length : 0,
+          coverage: { codepoints: Fontisan::Face.codepoint_count(font) }
+        }
+      end
+
+      def face_axes_data(fvar)
+        fvar.axes.map do |axis|
+          {
+            tag: axis.axis_tag.to_s,
+            min_raw: axis.min_value_raw.to_i,
+            default_raw: axis.default_value_raw.to_i,
+            max_raw: axis.max_value_raw.to_i,
+            name_id: axis.axis_name_id.to_i
+          }
+        end
+      end
+
+      def face_names_data(names)
+        {
+          family: names.family,
+          style: names.style,
+          legacy_family: names.legacy_family,
+          legacy_style: names.legacy_style,
+          legacy_family_split: names.legacy_family_split,
+          wws: names.wws,
+          family_aliases: names.family_aliases,
+          style_aliases: names.style_aliases,
+          full_name: names.full_name,
+          postscript_name: names.postscript_name
+        }
+      end
+
+      def face_line_data(line)
+        {
+          units_per_em: canonical_units(line.units_per_em),
+          ascent: canonical_units(line.ascent),
+          descent: canonical_units(line.descent),
+          leading: canonical_units(line.leading),
+          typo_ascent: canonical_units(line.typo_ascent),
+          cap_height: canonical_units(line.cap_height),
+          x_height: canonical_units(line.x_height)
+        }
+      end
+
+      # Font units in canonical documents are integers, rounded half away
+      # from zero when a metric is fractional (e.g. a cap-height centred em
+      # box).
+      def canonical_units(value)
+        value.nil? ? nil : value.round
       end
 
       def table_entries(font)

@@ -30,6 +30,8 @@ is recorded in the row/entry. A non-path argument raises `TypeError`.
 | `instance(path, coords:, timestamp: nil)` | binary String (`Instancer#instance`); `timestamp` ignored |
 | `glyph_ids(path, unicodes:, text:)` | sorted unique gids; raises `Fontisan::Error` "None of the requested characters exist in &lt;basename&gt;" |
 | `subset(path, unicodes:, text:, profile: "web", timestamp: nil, layout_subset: true)` | binary String; gids then `Subset::Builder`; layout-aware for web unless `layout_subset: false`; `timestamp` ignored |
+| `facts(path)` | Array of `FaceFacts` (one per face): `index`, `format`, `names`, `traits`, `kind`, `group`, `line_metrics`, `vertical`, `features`, `variable`, `axes`, `named_instance_count`, `coverage` |
+| `instance_postscript_name(path, coords: {}, index: 0)` | String: the Adobe TN #5902 PostScript name for the instance at `coords` (axis tag => user value), or nil for a static face |
 
 `Engine.scan` and `Engine.audit_dir` return the same `ScanRow` / `AuditDirRow`
 objects with `served_by` set.
@@ -116,6 +118,89 @@ Computed from the raw table bytes by `Fontisan::Reference::TableDigests`. A
   `format, axis_index, flags, value_name_id` plus `value_raw` /
   `nominal_raw, range_min_raw, range_max_raw` / `value_raw, linked_value_raw`
   (Fixed 16.16 integers); format 4 with `axis_values` (`axis_index, value`).
+
+## `facts` face
+
+Per-face font facts, mirroring the fontisan-rs `face_facts` document (C ABI
+`OP_FACE_FACTS`, op code 17) and DesignCraft `crates/fonts`:
+
+- `index` (face index within the file), `format` (file format: `ttf`, `otf`,
+  `ttc`, `woff`, ...).
+- `names` (null when the font has no readable family name): `family`
+  (typographic ID 16 else legacy ID 1), `style` (typographic ID 17 else legacy
+  ID 2, `"Regular"` when absent), `legacy_family` (ID 1), `legacy_style` (ID 2),
+  `legacy_family_split` (ID 1 and ID 16 disagree in a language they share),
+  `wws` (`[family, style]` from IDs 21/22 when they differ from
+  `family`/`style`, else null), `family_aliases` (localized IDs 16 and 1, sorted
+  unique), `style_aliases` (localized IDs 17 and 2; only 17 on a legacy family
+  split), `full_name` (ID 4, English or first), `postscript_name` (ID 6,
+  English or first). English-or-first ranking and strings follow the Rust
+  engine's read-fonts/skrifa rules.
+- `traits`: `weight` (OS/2 `usWeightClass`, else 700 from head.macStyle bold,
+  else the style name's implied weight) and `italic` (OS/2 fsSelection
+  ITALIC/OBLIQUE, head.macStyle italic, post italic angle, or the style name).
+- `kind`: `format` (`truetype` / `opentype` / `variable` / `color`; colour
+  tables win over `fvar`, which wins over CFF/CFF2, else TrueType), `class`
+  (`serif` / `slab_serif` / `sans_serif` / `script` / `monospaced` /
+  `decorative` / `symbol` / `other`) and `panose` (10 OS/2 PANOSE bytes, all
+  zero when absent). Classification comes from PANOSE, then the OS/2 IBM
+  family class, then the family name, then the `l`/`I` outline's serifs.
+- `group`: `group` (`western` / `japanese` / `chinese_simplified` /
+  `chinese_traditional` / `korean`) and `native` (the CJK family name in the
+  group's language when it differs from the English family, else null). The
+  group comes from the `meta` `dlng`/`slng` tags, the name table's languages,
+  the OS/2 code pages (a pan-CJK family's region tag in its family name breaks
+  ties), then character coverage.
+- `line_metrics` (null without a readable `head` table): `units_per_em`,
+  `ascent`, `descent`, `leading` (OS/2 typo metrics when `USE_TYPO_METRICS` is
+  set, else hhea, else OS/2 typo/win); `typo_ascent` (OS/2 `sTypoAscender` when
+  plausible, else `ascent`); `cap_height` and `x_height` (OS/2 values when
+  plausible, else measured from `H`/`I`/`E`/`T` and `x`/`z`/`v` outlines, else
+  0.72 and 0.5 of `ascent`).
+- `vertical`: `em_box` (`[top, bottom]` font units, y up), `em_box_source`
+  (`ideographic` / `cap_height` / `assumed`), `declared_em_box` (null for the
+  assumed fallback), `ideographic_em_box` (null when not the font's own), and
+  `icf_box` (the ideographic character face box). The em box is `BASE`
+  `idtp`/`ideo` (Han script, then Kana, then `DFLT`, then first script), else a
+  CJK font's one-em OS/2 typo ascender/descender, else centred on the cap
+  height, else 0.88 em above the baseline; the ICF box is `BASE` `icft`/`icfb`
+  (one alone mirrored inside the em box), else the em box inset by 5%.
+- `features`: `tags` (sorted union of the GSUB and GPOS FeatureList tags) and
+  `stylistic_sets` (`{"1": name, ...}` for `ss01`..`ss20` whose FeatureParams
+  uiNameID resolves to a non-empty name-table string).
+- `variable` (the font has an `fvar` table), `axes` (for a variable face: each
+  `{tag, min_raw, default_raw, max_raw, name_id}` with the 16.16 Fixed user
+  values as raw integers; the Rust FFI JSON renders these as user-unit floats
+  `min`/`default`/`max`), `named_instance_count`.
+- `coverage`: `codepoints`, the number of mapped, non-`.notdef` codepoints.
+
+Font-unit metric values (`line_metrics`, `em_box`, `declared_em_box`,
+`ideographic_em_box`, `icf_box`) are integers, rounded half away from zero
+when the computed value is fractional (e.g. a cap-height centred em box). The
+Rust FFI/JSON face-facts document carries the same values as `f64`; a tier
+serving the canonical Ruby document rounds them the same way. Object keys are
+sorted bytewise as everywhere in the canonical form.
+
+`Fontisan::Face` exposes the same facts for a loaded font:
+`Face.names`, `Face.traits`, `Face.kind`, `Face.panose_distance`, `Face.group`,
+`Face.line_metrics`, `Face.em_box` / `em_box_with_source` / `declared_em_box` /
+`ideographic_em_box` / `icf_box`, `Face.v_advance(gid)` / `v_origin(gid)`,
+`Face.features`, `Face.instance_postscript_name(font, coords)`,
+`Face.covers?` / `glyph_for` / `chars` / `char_for_glyph`, and
+`Face.shape_table_info(font, table:)` (the `ShapeTableInfo` script, language
+system, features and lookups of the GSUB/GPOS shaper).
+
+## `instance_postscript_name`
+
+The Adobe TN #5902 PostScript name of a variable font's instance at `coords`
+(`{axis_tag => user_value}`; absent axes use their defaults). A named instance's
+own `postScriptNameID` wins (characters a PostScript name cannot hold dropped,
+at most 63 characters); otherwise the family prefix (name ID 25, else ID 16,
+else ID 1, ASCII letters and digits only) joined to the instance subfamily by a
+hyphen (shortened with a digest when past 63 characters). A point no named
+instance covers is named by its axis values (`AndreVar_900wght_5.5wdth`). The
+default point gets the file's `name` ID 6; a static face returns nil. The C ABI
+equivalent is `OP_INSTANCE_PSNAME` (op code 18).
 
 ## Audit canonical form
 

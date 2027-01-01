@@ -1,0 +1,163 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 1614
+        },
+        "features": {
+          "stylistic_sets": {
+            "1": "Serifed I (▲ i)",
+            "10": "Dotted zero [ 0 ]",
+            "2": "Simple a g l",
+            "3": "Simple a",
+            "4": "Simple g",
+            "5": "Simple l (▼ L)",
+            "6": "Serifed a",
+            "7": "Centered ogoneks [ Ą Ę ą ę ų ] (Na-Dené)",
+            "8": "N-shaped Eng [ Ŋ ] (Sami)",
+            "9": "Capital figures"
+          },
+          "tags": [
+            "aalt",
+            "c2sc",
+            "case",
+            "ccmp",
+            "cv01",
+            "cv02",
+            "cv03",
+            "cv04",
+            "cv05",
+            "cv06",
+            "cv07",
+            "cv08",
+            "cv09",
+            "cv10",
+            "cv11",
+            "cv12",
+            "cv13",
+            "cv14",
+            "cv15",
+            "cv16",
+            "cv17",
+            "cv18",
+            "cv19",
+            "dlig",
+            "dnom",
+            "frac",
+            "hlig",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "onum",
+            "ordn",
+            "pnum",
+            "salt",
+            "sinf",
+            "size",
+            "smcp",
+            "ss01",
+            "ss02",
+            "ss03",
+            "ss04",
+            "ss05",
+            "ss06",
+            "ss07",
+            "ss08",
+            "ss09",
+            "ss10",
+            "subs",
+            "sups",
+            "titl",
+            "zero"
+          ]
+        },
+        "format": "woff",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "opentype",
+          "panose": [
+            2,
+            11,
+            5,
+            3,
+            3,
+            4,
+            3,
+            2,
+            2,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 1000,
+          "cap_height": 660,
+          "descent": -326,
+          "leading": 0,
+          "typo_ascent": 1000,
+          "units_per_em": 1000,
+          "x_height": 486
+        },
+        "named_instance_count": 0,
+        "names": {
+          "family": "Source Sans 3",
+          "family_aliases": [
+            "Source Sans 3"
+          ],
+          "full_name": "Source Sans 3",
+          "legacy_family": "Source Sans 3",
+          "legacy_family_split": false,
+          "legacy_style": "Regular",
+          "postscript_name": "SourceSans3-Regular",
+          "style": "Regular",
+          "style_aliases": [
+            "Regular"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            830,
+            -170
+          ],
+          "em_box": [
+            830,
+            -170
+          ],
+          "em_box_source": "ideographic",
+          "icf_box": [
+            780,
+            -120
+          ],
+          "ideographic_em_box": [
+            830,
+            -170
+          ]
+        }
+      }
+    ]
+  },
+  "file": "SourceSans3-Regular.otf.woff",
+  "font_sha256": "1e4d7d425e9ace7d40defb608000157205b82b5edb2f966bbcd04b55d674b719",
+  "id": "source-sans-3-regular-otf-woff",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}

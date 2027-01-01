@@ -1,0 +1,205 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [
+          {
+            "default_raw": 26214400,
+            "max_raw": 58982400,
+            "min_raw": 6553600,
+            "name_id": 256,
+            "tag": "wght"
+          },
+          {
+            "default_raw": 6553600,
+            "max_raw": 6553600,
+            "min_raw": 4096000,
+            "name_id": 257,
+            "tag": "wdth"
+          }
+        ],
+        "coverage": {
+          "codepoints": 2965
+        },
+        "features": {
+          "stylistic_sets": {
+            "3": "florin symbol",
+            "4": "Titling Alternates I and J for titling and all cap settings",
+            "6": "Accented Greek SC",
+            "7": "iota adscript"
+          },
+          "tags": [
+            "aalt",
+            "c2sc",
+            "case",
+            "ccmp",
+            "dnom",
+            "frac",
+            "kern",
+            "liga",
+            "lnum",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "onum",
+            "ordn",
+            "pnum",
+            "rtlm",
+            "salt",
+            "sinf",
+            "smcp",
+            "ss03",
+            "ss04",
+            "ss06",
+            "ss07",
+            "subs",
+            "sups",
+            "tnum",
+            "zero"
+          ]
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "variable",
+          "panose": [
+            2,
+            11,
+            5,
+            2,
+            4,
+            5,
+            4,
+            2,
+            2,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 1069,
+          "cap_height": 714,
+          "descent": -293,
+          "leading": 0,
+          "typo_ascent": 1069,
+          "units_per_em": 1000,
+          "x_height": 536
+        },
+        "named_instance_count": 9,
+        "names": {
+          "family": "Noto Sans",
+          "family_aliases": [
+            "Noto Sans"
+          ],
+          "full_name": "Noto Sans Regular",
+          "legacy_family": "Noto Sans",
+          "legacy_family_split": false,
+          "legacy_style": "Regular",
+          "postscript_name": "NotoSans-Regular",
+          "style": "Regular",
+          "style_aliases": [
+            "Regular"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": true,
+        "vertical": {
+          "declared_em_box": [
+            857,
+            -143
+          ],
+          "em_box": [
+            857,
+            -143
+          ],
+          "em_box_source": "cap_height",
+          "icf_box": [
+            807,
+            -93
+          ],
+          "ideographic_em_box": null
+        }
+      }
+    ]
+  },
+  "file": "NotoSans[wdth,wght].ttf",
+  "font_sha256": "511cc04b442ffcc3b24d65c2cc780bdffaf482b20ba0aebdc8f27b37017ff0f5",
+  "id": "noto-sans-vf-wdth-wght",
+  "instance_postscript_names": {
+    "ok": [
+      {
+        "axis_midpoints": [
+          {
+            "name": "NotoSans-Medium",
+            "tag": "wght"
+          },
+          {
+            "name": "NotoSans_81.25wdth",
+            "tag": "wdth"
+          }
+        ],
+        "default": "NotoSans-Regular",
+        "index": 0,
+        "named": [
+          {
+            "index": 0,
+            "name": "NotoSans-Thin",
+            "name_id": 297
+          },
+          {
+            "index": 1,
+            "name": "NotoSans-ExtraLight",
+            "name_id": 299
+          },
+          {
+            "index": 2,
+            "name": "NotoSans-Light",
+            "name_id": 301
+          },
+          {
+            "index": 3,
+            "name": "NotoSans-Regular",
+            "name_id": 303
+          },
+          {
+            "index": 4,
+            "name": "NotoSans-Medium",
+            "name_id": 305
+          },
+          {
+            "index": 5,
+            "name": "NotoSans-SemiBold",
+            "name_id": 307
+          },
+          {
+            "index": 6,
+            "name": "NotoSans-Bold",
+            "name_id": 309
+          },
+          {
+            "index": 7,
+            "name": "NotoSans-ExtraBold",
+            "name_id": 311
+          },
+          {
+            "index": 8,
+            "name": "NotoSans-Black",
+            "name_id": 313
+          }
+        ]
+      }
+    ]
+  },
+  "schema": 1,
+  "tier": "ci"
+}

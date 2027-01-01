@@ -1,0 +1,14 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "error": {
+      "class": "Fontisan::InvalidFontError",
+      "message": "Malformed font data (NoMethodError): undefined method 'has_table?' for an instance of Fontisan::Type1Font"
+    }
+  },
+  "file": "TestT1-Regular.pfb",
+  "font_sha256": "ccc479c812b34808de53db44c4dc080461d006e5a51e87a8b0662a57aa802410",
+  "id": "fonttools-test-t1-pfb",
+  "schema": 1,
+  "tier": "ci"
+}

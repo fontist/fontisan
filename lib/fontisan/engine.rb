@@ -33,7 +33,8 @@ module Fontisan
     # Rust native tier first, the FFI tier second, Ruby as the floor.
     AUTO_ORDER = %i[native ffi ruby].freeze
     OPS = %i[read metadata tables outline_hashes audit audit_dir scan convert
-             extract instance glyph_ids subset].freeze
+             extract instance glyph_ids subset facts
+             instance_postscript_name].freeze
     REPLACEABLE_TIERS = %i[native ffi].freeze
     TIER_CONTRACT = %i[available? supports? call].freeze
     FACE_ENTRY = "fontisan/ruby"
@@ -115,6 +116,14 @@ module Fontisan
 
       def subset(*args, **kwargs, &block)
         Engine.gate(:subset, args, kwargs, block)
+      end
+
+      def facts(*args, **kwargs, &block)
+        Engine.gate(:facts, args, kwargs, block)
+      end
+
+      def instance_postscript_name(*args, **kwargs, &block)
+        Engine.gate(:instance_postscript_name, args, kwargs, block)
       end
     end
 
