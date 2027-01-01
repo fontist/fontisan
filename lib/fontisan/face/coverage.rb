@@ -6,7 +6,9 @@ module Fontisan
     # glyph for a character, and the character that draws a glyph.
     #
     # Mirrors DesignCraft `crates/fonts/src/fontdb/face.rs` (`glyph_for`,
-    # `covers`, `chars`, `char_for_glyph`, `is_placeholder`).
+    # `covers`, `chars`, `char_for_glyph`, `is_placeholder`). Mappings come
+    # from the best Unicode cmap subtable (format 12 preferred over format 4),
+    # matching the engine's `Font::glyph_for` and `Font::coverage_ranges`.
     module Coverage
       module_function
 
@@ -74,6 +76,25 @@ module Fontisan
         mappings(font).count { |cp, gid| gid.to_i != 0 && cp >= 0 && cp <= 0x10FFFF }
       end
 
+      # Sorted inclusive codepoint ranges the face maps, adjacent codepoints
+      # merged (the engine's `Font::coverage_ranges`).
+      #
+      # @return [Array<Array(Integer, Integer)>] [[start, end], ...]
+      def ranges(font)
+        mapped = mappings(font).select do |cp, gid|
+          gid.to_i != 0 && cp >= 0 && cp <= 0x10FFFF
+        end
+        merged = []
+        mapped.each_key.sort.each do |cp|
+          if merged.last && merged.last[1] + 1 == cp
+            merged.last[1] = cp
+          else
+            merged << [cp, cp]
+          end
+        end
+        merged
+      end
+
       # System placeholder fonts (LastResort) draw generic boxes rather than
       # the requested character.
       #
@@ -89,7 +110,13 @@ module Fontisan
         return {} unless font.has_table?("cmap")
 
         cmap = font.table("cmap")
-        cmap ? cmap.unicode_mappings : {}
+        return {} unless cmap
+
+        if cmap.respond_to?(:best_unicode_mappings)
+          cmap.best_unicode_mappings || {}
+        else
+          cmap.unicode_mappings || {}
+        end
       rescue StandardError
         {}
       end

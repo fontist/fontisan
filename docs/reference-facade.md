@@ -172,7 +172,11 @@ Per-face font facts, mirroring the fontisan-rs `face_facts` document (C ABI
   `{tag, min_raw, default_raw, max_raw, name_id}` with the 16.16 Fixed user
   values as raw integers; the Rust FFI JSON renders these as user-unit floats
   `min`/`default`/`max`), `named_instance_count`.
-- `coverage`: `codepoints`, the number of mapped, non-`.notdef` codepoints.
+- `coverage`: `codepoints`, the number of mapped, non-`.notdef` codepoints
+  from the best Unicode cmap subtable (format 12 preferred over format 4), and
+  `ranges`, sorted inclusive `[start, end]` codepoint ranges with adjacent
+  codepoints merged. At most 8,192 ranges are emitted; when a face has more,
+  `ranges_truncated` is `true` (absent otherwise).
 
 Font-unit metric values (`line_metrics`, `em_box`, `declared_em_box`,
 `ideographic_em_box`, `icf_box`) are integers, rounded half away from zero
@@ -186,7 +190,8 @@ sorted bytewise as everywhere in the canonical form.
 `Face.line_metrics`, `Face.em_box` / `em_box_with_source` / `declared_em_box` /
 `ideographic_em_box` / `icf_box`, `Face.v_advance(gid)` / `v_origin(gid)`,
 `Face.features`, `Face.instance_postscript_name(font, coords)`,
-`Face.covers?` / `glyph_for` / `chars` / `char_for_glyph`, and
+`Face.covers?` / `glyph_for` / `chars` / `char_for_glyph` /
+`codepoint_count` / `coverage_ranges`, and
 `Face.shape_table_info(font, table:)` (the `ShapeTableInfo` script, language
 system, features and lookups of the GSUB/GPOS shaper).
 

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "spec_helper"
+require "tmpdir"
 
 RSpec.describe "Reference.facts and Reference.instance_postscript_name" do
   let(:mona_path) { fixture_path("fonts/MonaSansVF/MonaSansVF[wght,opsz].ttf") }
@@ -17,7 +18,14 @@ RSpec.describe "Reference.facts and Reference.instance_postscript_name" do
     end
   end
 
-  # rubocop:disable RSpec/MultipleExpectations -- one face, every section.
+  # A one-record (0,4) format 12 cmap over [start, end, startGlyph] groups.
+  def format12_cmap(groups)
+    subtable = [12, 0, 16 + (12 * groups.length), 0, groups.length].pack("nnNNN") +
+      groups.map { |start, finish, gid| [start, finish, gid].pack("NNN") }.join
+    [0, 1].pack("nn") + [0, 4, 12].pack("nnN") + subtable
+  end
+
+  # rubocop:disable-next RSpec/MultipleExpectations -- one face, every section.
   it "returns one typed FaceFacts per face with the canonical sections" do
     faces = Fontisan::Reference.facts(mona_path)
     expect(faces).to all(be_a(Fontisan::Reference::FaceFacts))
@@ -53,8 +61,28 @@ RSpec.describe "Reference.facts and Reference.instance_postscript_name" do
     )
     expect(face.named_instance_count).to eq(16)
     expect(face.coverage.codepoints).to eq(546)
+    expect(face.coverage.ranges.first).to eq([32, 126])
+    expect(face.coverage.ranges.length).to eq(68)
+    expect(face.coverage.ranges.sum { |start, finish| finish - start + 1 }).to eq(546)
+    expect(face.coverage.ranges_truncated?).to be(false)
   end
-  # rubocop:enable RSpec/MultipleExpectations
+
+  it "caps coverage ranges at 8,192 and flags truncation" do
+    groups = (0...8193).map do |i|
+      cp = 0x1000 + (i * 2)
+      [cp, cp, 1]
+    end
+    Dir.mktmpdir("facts-ranges") do |dir|
+      path = File.join(dir, "ranges.ttf")
+      File.binwrite(path, Fontisan::SfntBuilder.build(
+                            flavor: 0x00010000, tables: { "cmap" => format12_cmap(groups) },
+                          ))
+      face = Fontisan::Reference.facts(path).first
+      expect(face.coverage.codepoints).to eq(8193)
+      expect(face.coverage.ranges.length).to eq(8192)
+      expect(face.coverage.ranges_truncated?).to be(true)
+    end
+  end
 
   it "keeps WWS names as a family/style pair when they differ" do
     faces = Fontisan::Reference.facts(fixture_path("fonts/Rupali/Rupali_0.72.ttf"))

@@ -9,10 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Engine pin refreshed to fontisan-rs 0.1.9 (rev fafe809): own-engine
+  complex-script shaping (Arabic joining, mark reordering, Indic reordering,
+  AAT `morx`/`mort`/`kern`), best-Unicode cmap selection (format 12 preferred
+  over format 4), `ShapeLimits` scaling and options, HVAR/VVAR variations and
+  shaping performance work. The C ABI stays ABI 3 ops 17-20; `OP_FACE_FACTS`
+  adds `coverage.ranges` additively: sorted inclusive `[start, end]` codepoint
+  ranges (capped at 8,192, with `coverage.ranges_truncated` when more).
+  `Reference.facts` now carries `coverage.ranges`, and `Fontisan::Face`
+  (`codepoint_count`, `coverage_ranges`, `glyph_for`, `covers?`, `chars`,
+  `char_for_glyph`) reads the best Unicode cmap like the engine, so the Ruby
+  and Rust tiers stay byte-identical. The ci facts goldens carry the ranges.
 - Face facts on the native and FFI engine tiers: `Reference.facts` and
   `Reference.instance_postscript_name` are served through the engine's
-  `OP_FACE_FACTS` (17) and `OP_INSTANCE_PSNAME` (18) operations, built from
-  fontisan-rs 0.1.8 (rev 166afbd); the engine pin is refreshed to 0.1.8.
+  `OP_FACE_FACTS` (17) and `OP_INSTANCE_PSNAME` (18) operations, introduced
+  with fontisan-rs 0.1.8 (rev 166afbd); the engine pin is refreshed to 0.1.9
+  above.
 - Per-face font facts (#576): `Fontisan::Face` (names with WWS/localized
   aliases/legacy family split and style traits, kind/PANOSE/menu group/native
   CJK family, line metrics, vertical metrics with `vmtx`/`VORG`, em box from

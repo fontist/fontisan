@@ -192,6 +192,12 @@ module Fontisan
       Coverage.codepoint_count(font)
     end
 
+    # Sorted inclusive [start, end] codepoint ranges the face maps, adjacent
+    # codepoints merged (fontisan-rs `Font::coverage_ranges`).
+    def coverage_ranges(font)
+      Coverage.ranges(font)
+    end
+
     # The GSUB or GPOS table's resolved script, language system, features and
     # lookups for a shaping request (fontisan-rs `ShapeTableInfo`).
     def shape_table_info(font, table: "GSUB", script: nil, language: nil,
