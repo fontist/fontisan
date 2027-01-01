@@ -7,6 +7,7 @@ RSpec.describe "Reference.facts and Reference.instance_postscript_name" do
   let(:source_sans_path) { font_fixture_path("SourceSans3", "SourceSans3-Regular.otf") }
   let(:ttc_path) { font_fixture_path("DinaRemasterII", "DinaRemasterII.ttc") }
   let(:type1_path) { fixture_path("fonts/type1/quicksand.pfb") }
+  let(:rupali_path) { fixture_path("fonts/Rupali/Rupali_0.72.ttf") }
 
   def assert_no_floats(value)
     case value
@@ -90,6 +91,15 @@ RSpec.describe "Reference.facts and Reference.instance_postscript_name" do
     expect(Fontisan::Reference.instance_postscript_name(mona_path, coords: { "wght" => 700 }))
       .to eq("MonaSansVF_700wght")
     expect(Fontisan::Reference.instance_postscript_name(source_sans_path)).to be_nil
+  end
+
+  it "runs inside a non-main Ractor on the Ruby tier" do
+    ractor = Ractor.new(rupali_path) do |path|
+      faces = Fontisan::Reference.facts(path)
+      [faces.first.names.family, faces.first.line_metrics.ascent,
+       faces.first.vertical.em_box]
+    end
+    expect(ractor.value).to eq(["রূপালী", 1794, [1374, -674]])
   end
 
   it "records the Ruby tier for the new operations" do

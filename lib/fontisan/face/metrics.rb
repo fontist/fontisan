@@ -67,11 +67,13 @@ module Fontisan
         descent = -descent.abs
 
         typo_ascent = plausible(os2&.s_typo_ascender&.to_f, upem) || ascent
-        declared_cap = os2&.s_cap_height&.to_f
+        # The OS/2 v2+ height fields are read from the table bytes: the Os2
+        # class's conditional accessors call `super` into BinData, which a
+        # non-main Ractor cannot do.
+        declared_x, declared_cap = os2_v2_heights(font)
         cap_height = plausible(declared_cap, upem) ||
           measured_top(font, ["H", "I", "E", "T"], upem) ||
           (ascent * 0.72)
-        declared_x = os2&.sx_height&.to_f
         x_height = plausible(declared_x, upem) ||
           measured_top(font, ["x", "z", "v"], upem) ||
           (ascent * 0.5)
@@ -115,7 +117,7 @@ module Fontisan
           typo_top = asc if asc - desc == upem && asc.positive? && asc <= upem
         end
         top = typo_top || begin
-          declared = os2_s_cap_height(os2)
+          _, declared = os2_v2_heights(font)
           cap = plausible(declared, upem) || measured_top(font, ["H"], upem)
           cap ? (upem + cap) / 2.0 : nil
         end
@@ -308,12 +310,24 @@ module Fontisan
         0
       end
 
-      def os2_s_cap_height(os2)
-        return nil if os2.nil?
-        return nil if os2.respond_to?(:version) && os2.version.to_i < 2
+      # The OS/2 version 2+ sxHeight and sCapHeight fields, as floats (nil
+      # below version 2 or when the table is too short). Read from the raw
+      # bytes so a non-main Ractor never calls Os2's `super`-based accessors.
+      def os2_v2_heights(font)
+        data = raw_table(font, "OS/2")
+        return [nil, nil] unless data && data.bytesize >= 96
 
-        value = os2.s_cap_height
-        value&.to_f
+        version = u16_at(data, 0) || 0
+        return [nil, nil] if version < 2
+
+        [signed16_at(data, 86)&.to_f, signed16_at(data, 88)&.to_f]
+      end
+
+      def signed16_at(data, offset)
+        return nil if offset + 2 > data.bytesize
+
+        value = data.byteslice(offset, 2).unpack1("n")
+        value >= 0x8000 ? value - 0x10000 : value
       end
 
       # The em box from the `BASE` table's horizontal axis: the Han script's
