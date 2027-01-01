@@ -10,6 +10,8 @@ module Fontisan
     # Adding a new check = one file + one autoload entry here. No edits
     # to {CheckRegistry} or {AuditCommand} required (Open/Closed).
     module Checks
+      autoload :ContextSkippedCheck,
+               "fontisan/audit/checks/context_skipped_check"
       autoload :TableDirectoryCheck, "fontisan/audit/checks/table_directory_check"
       autoload :GlyphNameCheck, "fontisan/audit/checks/glyph_name_check"
       autoload :CmapCheck, "fontisan/audit/checks/cmap_check"

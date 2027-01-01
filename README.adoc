@@ -186,7 +186,7 @@ Font analysis and information::
 Font operations::
 * Generate static font instances from variable fonts
 * Font subsetting with multiple profiles (PDF, web, minimal)
-* Font validation with one unified, profile-driven runner: 19 YAML profiles (default, indexability, usability, production, web, spec_compliance, fontspector, …) shared by the Ruby, native and FFI tiers (see link:docs/VALIDATION.adoc[Validation Guide])
+* Font validation with one unified, profile-driven runner: 21 YAML profiles (default, indexability, usability, production, web, spec_compliance, fontspector, …) shared by the Ruby, native and FFI tiers (see link:docs/VALIDATION.adoc[Validation Guide])
 * Collection management (pack/unpack TTC/OTC/dfont files with table deduplication)
 
 Font format support::
@@ -1190,7 +1190,7 @@ them all. The main ones:
 |`production` |42 |Comprehensive production quality
 |`web` |26 |Web embedding readiness (web-font requirements + `ots_compatibility`, `woff2_validation`)
 |`spec_compliance` |42 |Full OpenType specification compliance
-|`fontspector` |41 |The Fontspector universal checks
+|`fontspector` |229 |Fontspector parity checks (upstream universal + OpenType + Google Fonts union; 153 implemented, 76 context-skipped)
 |===
 
 The other profiles are `basic`, `font_book`, `opentype`, `web_font`,
@@ -1198,6 +1198,12 @@ The other profiles are `basic`, `font_book`, `opentype`, `web_font`,
 `variable`, `hinting`, `spec` and `per_table`. See
 link:docs/guide/validation/profiles.md[Validation Profiles] for their imports
 and requirement counts.
+
+The `fontspector` profile is the 229-check union of upstream Fontspector's
+`opentype` (52), `universal` (130, including `opentype`) and `googlefonts`
+additions (99); 153 checks are implemented and 76 are deliberate per-font
+context skips. See link:docs/VALIDATION.adoc[Fontspector parity] for the
+upstream comparison and skip categories.
 
 === Command-line usage
 

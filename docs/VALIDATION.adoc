@@ -24,7 +24,7 @@ See `docs/validation-unification.md` for the design and
 
 `spec_compliance`:: Full OpenType specification compliance (42 requirements)
 
-`fontspector`:: The Fontspector universal profile (41 audit checks)
+`fontspector`:: The Fontspector parity profile (229 audit checks: 153 implemented, 76 context-skipped)
 
 `default`:: Basic model requirements + the 21 default audit checks (31 requirements; the default)
 
@@ -40,6 +40,10 @@ See `docs/validation-unification.md` for the design and
 
 `structural`, `ots`, `layout`, `variable`, `hinting`, `spec`, `per_table`:: Audit check sub-profiles (3, 1, 4, 1, 1, 12 and 10 checks)
 
+`strict`:: Strict OpenType specification compliance (1 check)
+
+`hint_bytecode`:: Bounded TrueType bytecode and CFF hint validation (1 check)
+
 [source,shell]
 ----
 $ fontisan validate --list
@@ -48,6 +52,44 @@ Available validation profiles:
   ...
   default              - Default validation profile: the basic model requirements plus the default audit checks
 ----
+
+== Fontspector parity
+
+The `fontspector` profile is the fontisan parity surface for upstream
+https://github.com/googlefonts/fontspector[Fontspector], audited against the
+`googlefonts/fontspector` `main` tree at `3e2236c` (`profile-opentype` 1.9.2,
+`profile-universal` 1.10.3, `profile-googlefonts` 1.10.4):
+
+* Upstream `opentype` has 52 checks. `universal` includes `opentype` for 130
+  checks (78 universal-only + 52 OpenType); its crate also registers
+  `fontbureau/ytlc_sanity` without adding it to a profile (the source of the
+  "~131" figure). `googlefonts` includes `universal` and excludes six checks
+  in its profile, so it runs 223 of the 229 union checks.
+* The union of upstream's `opentype`, `universal` and `googlefonts` checks is
+  229 unique check ids: 52 `opentype/*` + 78 universal-only + 99
+  googlefonts-only (87 `googlefonts/*` + 12 others), with no missing or extra
+  ids. The `fontspector` profile carries exactly this union. It keeps the six
+  checks upstream's `googlefonts` profile excludes (`adobefonts/STAT_strings`,
+  `cmap/format_12`, `empty_letters`, `no_mac_entries`,
+  `typographic_family_name`, `vtt_volt_data`) and both
+  `adobefonts/STAT_strings` and `STAT_strings`.
+* 153 of the 229 checks are implemented in both the Ruby and Rust engines. The
+  other 76 are deliberate per-font context skips: Fontspector runs them with
+  inputs the per-font audit does not carry, so they are registered under their
+  verbatim ids and return no issues. They are 40 collection/sibling-font
+  checks, 19 side-car file checks (`DESCRIPTION`, `METADATA.pb`, `LICENSE`),
+  9 project-configuration checks, 4 network checks, 2 filename/repository path
+  checks and 2 checks needing an external shaping/interpolation engine. In
+  Ruby they subclass `Fontisan::Audit::Checks::ContextSkippedCheck`
+  (`.context_skipped?` is true); in Rust the same ids are listed in
+  `audit::fontspector::CONTEXT_SKIPPED`.
+* The profile YAML in `lib/fontisan/validation/profiles/fontspector.yml` is
+  byte-identical to the Rust engine's copy; every check id resolves through
+  `Fontisan::Audit::CheckRegistry`, and the Rust audit output is checked
+  against the Ruby corpus goldens (`fontspector_parity.rs`).
+  `spec/fontisan/validation/profile_spec.rb` pins the 229 / 153 / 76 counts,
+  the upstream composition, every check code, and that the corpus goldens
+  emit only registered check ids and never a context skip.
 
 == Command-line validation
 

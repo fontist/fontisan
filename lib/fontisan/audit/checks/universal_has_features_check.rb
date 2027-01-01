@@ -5,11 +5,7 @@ module Fontisan
     module Checks
       # Fontspector's `has_features` check is config-gated and skips without
       # a project configuration; the audit has none, so it reports no issues.
-      class UniversalHasFeaturesCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class UniversalHasFeaturesCheck < ContextSkippedCheck
         def self.code
           :has_features
         end

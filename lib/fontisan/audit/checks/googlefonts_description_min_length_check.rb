@@ -8,11 +8,7 @@ module Fontisan
       # Fontspector applies this check to DESC side-car files in a
       # collection; the per-font audit has no such file context, so it skips
       # (emits no issues).
-      class GooglefontsDescriptionMinLengthCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsDescriptionMinLengthCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/description/min_length"
         end

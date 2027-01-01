@@ -7,11 +7,7 @@ module Fontisan
       #
       # Fontspector runs this check over a collection of sibling font files; the
       # per-font audit has no collection context, so it skips (emits no issues).
-      class TypographicFamilyNameCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class TypographicFamilyNameCheck < ContextSkippedCheck
         def self.code
           :typographic_family_name
         end

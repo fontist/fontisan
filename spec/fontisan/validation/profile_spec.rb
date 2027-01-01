@@ -1,16 +1,18 @@
 # frozen_string_literal: true
 
+require "json"
 require "spec_helper"
 
 RSpec.describe Fontisan::Validation::Profile do
   describe "the profiles on disk" do
     it "loads every profile YAML with a name and requirements" do
       names = Fontisan::Validation::Runner.profile_names
+      expect(names.size).to eq(21)
       expect(names).to include(
         "basic", "font_book", "opentype", "web_font", "audit_default",
         "fontspector", "structural", "ots", "layout", "variable", "hinting",
-        "spec", "per_table", "indexability", "usability", "production",
-        "spec_compliance", "web", "default", "strict"
+        "hint_bytecode", "spec", "per_table", "indexability", "usability",
+        "production", "spec_compliance", "web", "default", "strict"
       )
       names.each do |name|
         profile = Fontisan::Validation::Runner.profile(name)
@@ -36,12 +38,65 @@ RSpec.describe Fontisan::Validation::Profile do
                                                     "ots_compatibility")
     end
 
-    it "keeps the Fontspector profile at the 229 universal checks" do
+    it "keeps the Fontspector profile at the 229 upstream checks" do
       profile = Fontisan::Validation::Runner.profile(:fontspector)
       expect(profile.requirements.size).to eq(229)
       expect(profile.requirements).to all(
         be_a(Fontisan::Validation::Requirements::CheckRequirement),
       )
+
+      checks = profile.requirements.map(&:check)
+      expect(checks.uniq).to eq(checks)
+      # Upstream composition: opentype 52 + universal-only 78 +
+      # googlefonts-only 99 (87 googlefonts/* + 12 other).
+      expect(checks.grep(%r{\Aopentype/}).size).to eq(52)
+      expect(checks.grep(%r{\Agooglefonts/}).size).to eq(87)
+      expect(checks.grep(%r{\Ashaping/}).size).to eq(2)
+      rest = checks.reject { |c| c.match?(%r{\A(opentype|googlefonts|shaping)/}) }
+      expect(rest.size).to eq(88)
+      # The full upstream union also keeps the six checks upstream's
+      # googlefonts profile excludes, plus generic STAT_strings beside
+      # adobefonts/STAT_strings.
+      expect(checks).to include(
+        "adobefonts/STAT_strings", "STAT_strings", "cmap/format_12",
+        "empty_letters", "no_mac_entries", "typographic_family_name",
+        "vtt_volt_data"
+      )
+    end
+
+    it "partitions the Fontspector checks into 153 implemented and 76 context skips" do
+      classes = Fontisan::Audit::CheckRegistry.for(:fontspector)
+      expect(classes.size).to eq(229)
+      expect(classes.map { |klass| klass.code.to_s })
+        .to eq(Fontisan::Validation::Runner.profile(:fontspector)
+          .requirements.map(&:check))
+
+      skipped, implemented = classes.partition(&:context_skipped?)
+      expect(skipped.size).to eq(76)
+      expect(implemented.size).to eq(153)
+      expect(skipped).to all(be < Fontisan::Audit::Checks::ContextSkippedCheck)
+      expect(implemented).to all(satisfy { |klass| !klass.context_skipped? })
+      expect(skipped.map { |klass| klass.call(nil) }).to all(eq([]))
+    end
+
+    it "emits only registered check ids in the fontspector corpus goldens, never a context skip" do
+      check_ids = Fontisan::Validation::Runner.profile(:fontspector)
+        .requirements.map(&:check)
+      skipped = Fontisan::Audit::CheckRegistry.for(:fontspector)
+        .select(&:context_skipped?).map { |klass| klass.code.to_s }
+      golden_dir = File.expand_path("../../../corpus/goldens/read", __dir__)
+      files = Dir.glob(File.join(golden_dir, "**", "*.json"))
+      expect(files).not_to be_empty
+
+      categories = files.flat_map do |path|
+        doc = JSON.parse(File.read(path))
+        Array(doc.dig("audit", "fontspector", "ok")).flat_map do |face|
+          Array(face["validation_issues"]).map { |issue| issue["category"] }
+        end
+      end
+      expect(categories).not_to be_empty
+      expect(categories - check_ids).to eq([])
+      expect(categories & skipped).to eq([])
     end
 
     it "names a requirement class for every requirement type tag" do

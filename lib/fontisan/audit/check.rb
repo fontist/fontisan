@@ -9,7 +9,9 @@ module Fontisan
     # {Models::ValidationReport::Issue} records. An empty array means
     # the font passed the check.
     #
-    # Subclasses MUST override {.call} and {.code}.
+    # Subclasses MUST override {.call} and {.code}, except deliberate
+    # per-font no-ops which subclass {Checks::ContextSkippedCheck} (it
+    # provides {.call}).
     #
     # Checks are intentionally stateless + side-effect free so they
     # can be composed, run in parallel, and tested in isolation.
@@ -41,6 +43,16 @@ module Fontisan
           message: message,
           location: location,
         )
+      end
+
+      # Whether the check is a deliberate per-font no-op because Fontspector
+      # runs it with context the audit does not carry (sibling fonts,
+      # side-car files, file paths, network, project configuration or an
+      # external engine). See {Checks::ContextSkippedCheck}.
+      #
+      # @return [Boolean]
+      def self.context_skipped?
+        false
       end
     end
   end

@@ -35,12 +35,12 @@ The `requirements` collection is polymorphic on the YAML `type` key
 | `production` | 42 | full |
 | `web` | 26 | full |
 | `spec_compliance` | 42 | full |
-| `fontspector` | 41 | full |
+| `fontspector` | 229 | full |
 
 The complete set also includes `basic`, `font_book`, `opentype`, `web_font`,
-`audit_default`, `structural`, `ots`, `layout`, `variable`, `hinting`, `spec`
-and `per_table`. Run `fontisan validate --list` for the current list with
-descriptions.
+`audit_default`, `structural`, `ots`, `layout`, `variable`, `hinting`,
+`hint_bytecode`, `spec`, `per_table`, `strict` and `default`. Run
+`fontisan validate --list` for the current list with descriptions.
 
 ## Example
 

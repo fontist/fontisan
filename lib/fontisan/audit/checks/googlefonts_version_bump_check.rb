@@ -8,11 +8,7 @@ module Fontisan
       # so no issues are reported.
       #
       # Port of Fontspector's `googlefonts/version_bump` check.
-      class GooglefontsVersionBumpCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsVersionBumpCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/version_bump"
         end

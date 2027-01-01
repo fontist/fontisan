@@ -10,11 +10,7 @@ module Fontisan
       #
       # Port of Fontspector's
       # `googlefonts/repo/dirname_matches_nameid_1` check.
-      class GooglefontsRepoDirnameMatchesNameid1Check < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsRepoDirnameMatchesNameid1Check < ContextSkippedCheck
         def self.code
           :"googlefonts/repo/dirname_matches_nameid_1"
         end

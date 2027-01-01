@@ -511,7 +511,7 @@ module Fontisan
       For collections, validates each font and provides a summary report.
 
       Validation is profile-driven: profiles are YAML data under
-      lib/fontisan/validation/profiles/ (20 profiles; run --list for all).
+      lib/fontisan/validation/profiles/ (21 profiles; run --list for all).
 
       Profiles (-p/--profile):
         default          - Basic model requirements + the 21 default audit checks (default)
@@ -520,7 +520,7 @@ module Fontisan
         production       - Comprehensive quality (42 requirements)
         web              - Web font readiness (web-font requirements + OTS/WOFF2 checks)
         spec_compliance  - OpenType spec compliance (42 requirements)
-        fontspector      - Fontspector universal checks (41 checks)
+        fontspector      - Fontspector parity checks (229 checks: 153 implemented, 76 context-skipped)
         strict           - Strict OpenType specification compliance independent of reference quirks
 
       Collection validation with profiles:

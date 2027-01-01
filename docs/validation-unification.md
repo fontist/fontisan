@@ -42,6 +42,21 @@ same profile data, same requirement types, same messages, same issues.
   (`AUDIT_FLAG_PROFILE`); Ruby is the floor; all three emit the same issues
   (goldens).
 
+## Fontspector parity
+
+The `fontspector` profile is the 229-check union of upstream Fontspector's
+`opentype` (52), universal-only (78) and googlefonts-only (99) check ids
+(`docs/VALIDATION.adoc`, "Fontspector parity"; audited against
+`googlefonts/fontspector` main at `3e2236c`). 153 checks are implemented in
+both the Ruby and Rust engines; the other 76 are deliberate per-font context
+skips (sibling fonts, side-car files, file paths, network, project
+configuration, or an external shaping/interpolation engine). Ruby marks them
+with `Fontisan::Audit::Checks::ContextSkippedCheck` (`.context_skipped?`);
+Rust lists the same ids in `audit::fontspector::CONTEXT_SKIPPED`. The profile
+YAML is byte-identical to the Rust mirror, and
+`spec/fontisan/validation/profile_spec.rb` pins the 229 / 153 / 76 counts, the
+upstream composition and the corpus-golden issue categories.
+
 ## Retired
 
 * `lib/fontisan/validators/` (`Validator`, `BasicValidator`,

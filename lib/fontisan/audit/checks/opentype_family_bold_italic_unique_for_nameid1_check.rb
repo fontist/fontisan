@@ -7,11 +7,7 @@ module Fontisan
       #
       # Fontspector runs this check over a collection of sibling font files; the
       # per-font audit has no collection context, so it skips (emits no issues).
-      class OpentypeFamilyBoldItalicUniqueForNameid1Check < Check
-        def self.call(_font)
-          []
-        end
-
+      class OpentypeFamilyBoldItalicUniqueForNameid1Check < ContextSkippedCheck
         def self.code
           :"opentype/family/bold_italic_unique_for_nameid1"
         end

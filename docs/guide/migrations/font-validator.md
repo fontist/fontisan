@@ -128,9 +128,10 @@ Warnings: 0
 
 ## Validation Requirements
 
-Fontisan validation is profile-driven: 19 YAML profiles built from 17
+Fontisan validation is profile-driven: 21 YAML profiles built from 17
 requirement types (generic model requirements, semantic requirements and the
-audit checks) plus 21 default audit checks and 41 Fontspector universal checks.
+audit checks) plus 21 default audit checks and 229 Fontspector parity checks
+(153 implemented, 76 context-skipped).
 See [Validation Requirements](/guide/validation/helpers) for details.
 
 ## Additional Features

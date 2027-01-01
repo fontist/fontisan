@@ -13,11 +13,7 @@ module Fontisan
       # return no issues rather than emitting approximate warnings. The check
       # remains registered (and grayscale source-checkable) for parity of the
       # profile surface.
-      class InterpolationIssuesCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class InterpolationIssuesCheck < ContextSkippedCheck
         def self.code
           :interpolation_issues
         end

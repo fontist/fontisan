@@ -8,11 +8,7 @@ module Fontisan
       # configuration => Fontspector skips too).
       #
       # Port of Fontspector's `opentype/vendor_id` check.
-      class OpentypeVendorIdCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class OpentypeVendorIdCheck < ContextSkippedCheck
         def self.code
           :"opentype/vendor_id"
         end

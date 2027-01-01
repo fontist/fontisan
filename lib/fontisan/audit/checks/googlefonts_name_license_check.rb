@@ -10,11 +10,7 @@ module Fontisan
       # treats it as a collection check over the font and its sibling
       # OFL.txt/UFL.txt/LICENSE.txt; the per-font audit has no sibling files,
       # so the check skips (no issue), like Fontspector without a license file.
-      class GooglefontsNameLicenseCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsNameLicenseCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/name/license"
         end

@@ -35,7 +35,7 @@ face). One input per invocation.
 
 ## Profiles
 
-Profiles are YAML data under `lib/fontisan/validation/profiles/` (19 profiles;
+Profiles are YAML data under `lib/fontisan/validation/profiles/` (21 profiles;
 `fontisan validate --list` shows all of them). The main ones:
 
 | Profile | Description |
@@ -46,7 +46,7 @@ Profiles are YAML data under `lib/fontisan/validation/profiles/` (19 profiles;
 | `production` | Comprehensive quality (42 requirements) |
 | `web` | Web embedding readiness (26 requirements + OTS/WOFF2 checks) |
 | `spec_compliance` | Full OpenType spec compliance (42 requirements) |
-| `fontspector` | Fontspector universal checks (41 checks) |
+| `fontspector` | Fontspector parity checks (229 checks: 153 implemented, 76 context-skipped) |
 
 See [Validation Profiles](/guide/validation/profiles) for every profile.
 

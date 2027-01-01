@@ -15,7 +15,7 @@ fontisan validate <font> --profile <profile> [options]
 ## Validation Profiles
 
 Profiles are YAML data under `lib/fontisan/validation/profiles/`; run
-`fontisan validate --list` for the full list (19 profiles). The main ones:
+`fontisan validate --list` for the full list (21 profiles). The main ones:
 
 | Profile | Description |
 |---------|-------------|
@@ -25,7 +25,7 @@ Profiles are YAML data under `lib/fontisan/validation/profiles/`; run
 | `production` | Comprehensive production quality |
 | `web` | Web embedding readiness (web-font requirements + OTS/WOFF2 checks) |
 | `spec_compliance` | Full OpenType specification compliance |
-| `fontspector` | Fontspector universal checks |
+| `fontspector` | Fontspector parity checks (229 checks: 153 implemented, 76 context-skipped) |
 
 See [Validation Profiles](/guide/validation/profiles) for all profiles.
 

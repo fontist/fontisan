@@ -9,11 +9,7 @@ module Fontisan
       # reported.
       #
       # Port of Fontspector's `shaping/regression` check.
-      class ShapingRegressionCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class ShapingRegressionCheck < ContextSkippedCheck
         def self.code
           :"shaping/regression"
         end

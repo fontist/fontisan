@@ -5,11 +5,7 @@ module Fontisan
     module Checks
       # Fontspector's `field_values` check is config-gated and skips without
       # a project configuration; the audit has none, so it reports no issues.
-      class UniversalFieldValuesCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class UniversalFieldValuesCheck < ContextSkippedCheck
         def self.code
           :field_values
         end
