@@ -5,7 +5,29 @@
       {
         "axes": [],
         "coverage": {
-          "codepoints": 5
+          "codepoints": 5,
+          "ranges": [
+            [
+              0,
+              0
+            ],
+            [
+              13,
+              13
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              46,
+              46
+            ],
+            [
+              8230,
+              8230
+            ]
+          ]
         },
         "features": {
           "stylistic_sets": {},

@@ -282,16 +282,17 @@ and fallback policy.
 
 | Character coverage and glyph mapping
 | `Face.covers?`, `Face.glyph_for`, `Face.chars`, `Face.char_for_glyph`,
-  `Face.codepoint_count`
-| `Font::glyph_for`, `cmap::Cmap`
+  `Face.codepoint_count`, `Face.coverage_ranges`
+| `Font::glyph_for`, `Font::coverage_ranges`, `cmap::Cmap`
 
 | Layout resolution facts (script, language system, features, lookups)
 | `Face.shape_table_info`, `Tables::Meta`
 | `sfnt::shape::{ShapeOptions, ShapeTableInfo}`
 
 | Canonical per-face facts document
-| `Reference.facts` (rounded font-unit integers)
-| `OP_FACE_FACTS` (op 17; `f64` font units)
+| `Reference.facts` (rounded font-unit integers; `coverage.codepoints` and
+  `coverage.ranges`, capped at 8,192 with `ranges_truncated`)
+| `OP_FACE_FACTS` (op 17; additive `coverage.ranges`, `f64` font units)
 |===
 
 The full bidi/script/glyph-run text-shaping layer (`shape_text`,

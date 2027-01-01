@@ -29,6 +29,21 @@ module Fontisan
       ENC_MS_UNICODE_BMP = 1    # Unicode BMP (UCS-2)
       ENC_MS_UNICODE_UCS4 = 10  # Unicode full repertoire (UCS-4)
 
+      # Encoding-record preference for the best Unicode subtable: format 12
+      # `(3,10)` / `(0,6)` / `(0,4)` over format 4 `(3,1)`, then the remaining
+      # Unicode encodings (fontTools getBestCmap; the engine's
+      # `BEST_PREFERENCE`).
+      BEST_UNICODE_PREFERENCE = [
+        [PLATFORM_MICROSOFT, ENC_MS_UNICODE_UCS4],
+        [PLATFORM_UNICODE, 6],
+        [PLATFORM_UNICODE, 4],
+        [PLATFORM_MICROSOFT, ENC_MS_UNICODE_BMP],
+        [PLATFORM_UNICODE, 3],
+        [PLATFORM_UNICODE, 2],
+        [PLATFORM_UNICODE, 1],
+        [PLATFORM_UNICODE, 0],
+      ].freeze
+
       endian :big
 
       uint16 :version
@@ -40,8 +55,18 @@ module Fontisan
         @unicode_mappings ||= parse_mappings
       end
 
+      # Best Unicode mappings: format 12 is preferred over format 4, then the
+      # encoding preference order (the selection glyph lookup, coverage and
+      # text shaping use). {#unicode_mappings} keeps the read-golden
+      # `(3,10) -> (3,1) -> platform 0` order.
+      def best_unicode_mappings
+        @best_unicode_mappings ||= parse_mappings(best: true)
+      end
+
       # Parse all encoding records and extract Unicode mappings
-      def parse_mappings
+      #
+      # @param best [Boolean] use the fontTools best-subtable selection
+      def parse_mappings(best: false)
         mappings = {}
 
         # Get the full binary data
@@ -50,9 +75,14 @@ module Fontisan
         # Read encoding records
         records = read_encoding_records(data)
 
-        # Try to find the best Unicode subtable
-        # Prefer Microsoft Unicode UCS-4 (format 12), then Unicode BMP (format 4)
-        subtable_data = find_best_unicode_subtable(records, data)
+        # Try to find the best Unicode subtable. The legacy selection prefers
+        # Microsoft Unicode UCS-4 (3,10), then BMP (3,1), then platform 0;
+        # the best selection prefers format 12 over format 4.
+        subtable_data = if best
+                          best_unicode_subtable(records, data)
+                        else
+                          find_best_unicode_subtable(records, data)
+                        end
 
         return mappings unless subtable_data
 
@@ -99,6 +129,29 @@ module Fontisan
         find_ucs4_subtable(records, data) ||
           find_bmp_subtable(records, data) ||
           find_unicode_subtable(records, data)
+      end
+
+      # Best Unicode subtable: a format 12 subtable wins over format 4, then
+      # the [BEST_UNICODE_PREFERENCE] order, then record order.
+      def best_unicode_subtable(records, data)
+        best = nil
+        records.each do |record|
+          subtable = extract_subtable_data(record, data)
+          next unless subtable && subtable.length >= 2
+
+          format = subtable[0, 2].unpack1("n")
+          next unless [4, 12].include?(format)
+
+          rank = [format == 12 ? 0 : 1, preference_rank(record)]
+          best = [rank, subtable] if best.nil? || (rank <=> best[0]).negative?
+        end
+        best&.last
+      end
+
+      # Position of an encoding record in [BEST_UNICODE_PREFERENCE].
+      def preference_rank(record)
+        BEST_UNICODE_PREFERENCE.index([record[:platform_id], record[:encoding_id]]) ||
+          BEST_UNICODE_PREFERENCE.length
       end
 
       # Find Microsoft Unicode UCS-4 subtable (full Unicode)

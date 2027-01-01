@@ -47,6 +47,11 @@ module Fontisan
     # `paint_json` budget and the parser's node budget.
     COLR_READ_NODE_BUDGET = 65_536
 
+    # The engine's `MAX_COVERAGE_RANGES`: the face-facts coverage range cap.
+    # A face with more ranges keeps the first 8,192 and flags
+    # `coverage.ranges_truncated`.
+    MAX_COVERAGE_RANGES = 8_192
+
     VARIATION_DIGESTS = {
       "gvar" => :gvar, "HVAR" => :hvar, "VVAR" => :hvar, "MVAR" => :mvar, "STAT" => :stat
     }.freeze
@@ -562,17 +567,29 @@ module Fontisan
             em_box_source: em_source,
             declared_em_box: Fontisan::Face.declared_em_box(font)&.map { |v| canonical_units(v) },
             ideographic_em_box: Fontisan::Face.ideographic_em_box(font)&.map { |v| canonical_units(v) },
-            icf_box: Fontisan::Face.icf_box(font).map { |v| canonical_units(v) }
+            icf_box: Fontisan::Face.icf_box(font).map { |v| canonical_units(v) },
           },
           features: {
             tags: features.tags,
-            stylistic_sets: features.stylistic_sets.to_h { |k, v| [k.to_s, v] }
+            stylistic_sets: features.stylistic_sets.to_h { |k, v| [k.to_s, v] },
           },
           variable: !fvar.nil?,
           axes: fvar ? face_axes_data(fvar) : [],
           named_instance_count: fvar ? fvar.instances.length : 0,
-          coverage: { codepoints: Fontisan::Face.codepoint_count(font) }
+          coverage: face_coverage_data(font),
         }
+      end
+
+      # Character coverage: mapped codepoint count and inclusive ranges. The
+      # engine caps the range list at MAX_COVERAGE_RANGES and flags truncation.
+      def face_coverage_data(font)
+        ranges = Fontisan::Face.coverage_ranges(font)
+        data = {
+          codepoints: Fontisan::Face.codepoint_count(font),
+          ranges: ranges.first(MAX_COVERAGE_RANGES),
+        }
+        data[:ranges_truncated] = true if ranges.length > MAX_COVERAGE_RANGES
+        data
       end
 
       def face_axes_data(fvar)
@@ -582,7 +599,7 @@ module Fontisan
             min_raw: axis.min_value_raw.to_i,
             default_raw: axis.default_value_raw.to_i,
             max_raw: axis.max_value_raw.to_i,
-            name_id: axis.axis_name_id.to_i
+            name_id: axis.axis_name_id.to_i,
           }
         end
       end
@@ -598,7 +615,7 @@ module Fontisan
           family_aliases: names.family_aliases,
           style_aliases: names.style_aliases,
           full_name: names.full_name,
-          postscript_name: names.postscript_name
+          postscript_name: names.postscript_name,
         }
       end
 
@@ -610,7 +627,7 @@ module Fontisan
           leading: canonical_units(line.leading),
           typo_ascent: canonical_units(line.typo_ascent),
           cap_height: canonical_units(line.cap_height),
-          x_height: canonical_units(line.x_height)
+          x_height: canonical_units(line.x_height),
         }
       end
 
@@ -618,7 +635,7 @@ module Fontisan
       # from zero when a metric is fractional (e.g. a cap-height centred em
       # box).
       def canonical_units(value)
-        value.nil? ? nil : value.round
+        value&.round
       end
 
       def table_entries(font)

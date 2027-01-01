@@ -977,6 +977,17 @@ module Fontisan
       def codepoints
         data["codepoints"]
       end
+
+      # Sorted inclusive [start, end] codepoint ranges (capped at 8,192 in the
+      # canonical document; check {#ranges_truncated?}).
+      def ranges
+        data["ranges"]
+      end
+
+      # Whether the range list was capped at the engine's 8,192 entries.
+      def ranges_truncated?
+        data["ranges_truncated"] == true
+      end
     end
 
     # One face of {.facts}: names, traits, kind/PANOSE/group, line and vertical

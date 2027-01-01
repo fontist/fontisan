@@ -35,6 +35,36 @@ RSpec.describe Fontisan::Face do
     [1, 0, 0, count].pack("NNNN") + recs + data
   end
 
+  # A format 4 subtable with [start, end, idDelta] segments (plus the caller's
+  # 0xFFFF sentinel).
+  def format4(segments)
+    count = segments.length
+    [4, 16 + (8 * count), 0, count * 2, 4, 1, 0].pack("nnnnnnn") +
+      segments.map { |_, finish, _| finish }.pack("n*") +
+      [0].pack("n") +
+      segments.map { |start, _, _| start }.pack("n*") +
+      segments.map { |_, _, delta| delta }.pack("n*") +
+      [0, 0].pack("n*")
+  end
+
+  # A format 12 subtable over [start, end, startGlyph] groups.
+  def format12(groups)
+    [12, 0, 16 + (12 * groups.length), 0, groups.length].pack("nnNNN") +
+      groups.map { |start, finish, gid| [start, finish, gid].pack("NNN") }.join
+  end
+
+  # A cmap table from [platform, encoding, subtable bytes] records.
+  def cmap_table(records)
+    offset = 4 + (records.length * 8)
+    directory = "".b
+    data = "".b
+    records.each do |platform, encoding, subtable|
+      directory << [platform, encoding, offset + data.bytesize].pack("nnN")
+      data << subtable
+    end
+    [0, records.length].pack("nn") + directory + data
+  end
+
   def with_sfnt(tables)
     Dir.mktmpdir("face-spec") do |dir|
       path = File.join(dir, "test.ttf")
@@ -337,11 +367,28 @@ RSpec.describe Fontisan::Face do
     it "reports character coverage and glyph mapping" do
       mona = Fontisan::FontLoader.load(mona_path, mode: :full, lazy: true)
       expect(described_class.codepoint_count(mona)).to eq(546)
+      ranges = described_class.coverage_ranges(mona)
+      expect(ranges.first).to eq([32, 126])
+      expect(ranges.length).to eq(68)
+      expect(ranges.sum { |start, finish| finish - start + 1 }).to eq(546)
       expect(described_class.glyph_for(mona, "A")).to eq(2)
       expect(described_class.char_for_glyph(mona, 2)).to eq("A")
       expect(described_class.covers?(mona, "A")).to be(true)
       expect(described_class.covers?(mona, "中")).to be(false)
       expect(described_class.chars(mona).first).to eq([" ", 1])
+    end
+
+    it "uses the best Unicode cmap (format 12 over format 4) for coverage and glyph lookup" do
+      bmp = format4([[0x41, 0x43, (2 - 0x41) & 0xffff], [0xFFFF, 0xFFFF, 1]])
+      full = format12([[0x41, 0x41, 10], [0x20021, 0x20021, 41_317]])
+      with_sfnt("cmap" => cmap_table([[3, 1, bmp], [0, 4, full]])) do |path|
+        font = Fontisan::FontLoader.load(path, mode: :full, lazy: true)
+        expect(described_class.codepoint_count(font)).to eq(2)
+        expect(described_class.coverage_ranges(font)).to eq([[0x41, 0x41], [0x20021, 0x20021]])
+        expect(described_class.glyph_for(font, "\u{20021}")).to eq(41_317)
+        expect(described_class.covers?(font, "\u{20021}")).to be(true)
+        expect(described_class.covers?(font, "B")).to be(false)
+      end
     end
 
     it "resolves the layout table info from GSUB and GPOS" do

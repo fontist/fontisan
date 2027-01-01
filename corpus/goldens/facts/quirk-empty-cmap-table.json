@@ -5,7 +5,8 @@
       {
         "axes": [],
         "coverage": {
-          "codepoints": 0
+          "codepoints": 0,
+          "ranges": []
         },
         "features": {
           "stylistic_sets": {},
