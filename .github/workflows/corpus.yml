@@ -6,6 +6,7 @@ on:
     paths:
       - "corpus/**"
       - "rakelib/corpus.rake"
+      - "rakelib/corpus_facts.rake"
       - "rakelib/corpus_goldens.rake"
       - "scripts/corpus/**"
       - "scripts/build-woff2.sh"
@@ -16,6 +17,7 @@ on:
     paths:
       - "corpus/**"
       - "rakelib/corpus.rake"
+      - "rakelib/corpus_facts.rake"
       - "rakelib/corpus_goldens.rake"
       - "scripts/corpus/**"
       - "scripts/build-woff2.sh"
@@ -84,6 +86,9 @@ jobs:
       - name: Verify scan goldens (compare only)
         run: bundle exec rake corpus:scan:verify
 
+      - name: Verify facts goldens (compare only)
+        run: bundle exec rake corpus:facts:verify
+
       - name: Verify malformed and convert goldens (compare only)
         run: |
           bundle exec rake corpus:malformed:verify
@@ -92,7 +97,7 @@ jobs:
           OTS_PYTHON: python
 
       - name: Golden specs (verify, determinism, completeness)
-        run: bundle exec rspec --options /dev/null --format progress spec/corpus/verify_spec.rb spec/corpus/determinism_spec.rb spec/corpus/completeness_spec.rb spec/corpus/scan_goldens_spec.rb spec/corpus/malformed_verify_spec.rb spec/corpus/convert_verify_spec.rb
+        run: bundle exec rspec --options /dev/null --format progress spec/corpus/verify_spec.rb spec/corpus/determinism_spec.rb spec/corpus/completeness_spec.rb spec/corpus/scan_goldens_spec.rb spec/corpus/facts_goldens_spec.rb spec/corpus/malformed_verify_spec.rb spec/corpus/convert_verify_spec.rb
         env:
           OTS_PYTHON: python
 
