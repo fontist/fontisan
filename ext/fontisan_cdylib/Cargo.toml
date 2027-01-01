@@ -13,6 +13,6 @@ crate-type = ["cdylib"]
 [workspace]
 
 [dependencies]
-# The fontisan crate is published (0.1.5, 2027-01-01); the gem pins the engine
+# The fontisan crate is published (0.1.8, 2027-01-01); the gem pins the engine
 # rev because build.rs embeds it as FONTISAN_ENGINE_REV.
-fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "c64d0b1eb64125789e21e965c9d2a98237be53a7", features = ["ffi"] }
+fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "166afbda79864fdf66b2d7b52273b15bba13e16e", features = ["ffi"] }

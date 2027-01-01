@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Face facts on the native and FFI engine tiers: `Reference.facts` and
+  `Reference.instance_postscript_name` are served through the engine's
+  `OP_FACE_FACTS` (17) and `OP_INSTANCE_PSNAME` (18) operations, built from
+  fontisan-rs 0.1.8 (rev 166afbd); the engine pin is refreshed to 0.1.8.
 - Per-face font facts (#576): `Fontisan::Face` (names with WWS/localized
   aliases/legacy family split and style traits, kind/PANOSE/menu group/native
   CJK family, line metrics, vertical metrics with `vmtx`/`VORG`, em box from
