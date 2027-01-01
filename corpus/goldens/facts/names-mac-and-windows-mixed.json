@@ -1,0 +1,97 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 5
+        },
+        "features": {
+          "stylistic_sets": {},
+          "tags": []
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "truetype",
+          "panose": [
+            2,
+            11,
+            6,
+            4,
+            4,
+            2,
+            7,
+            8,
+            1,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 750,
+          "cap_height": 700,
+          "descent": -250,
+          "leading": 200,
+          "typo_ascent": 750,
+          "units_per_em": 1000,
+          "x_height": 500
+        },
+        "named_instance_count": 0,
+        "names": {
+          "family": "Mix Étendue",
+          "family_aliases": [
+            "Mix Café (Unicode)",
+            "Mix Café (Windows)",
+            "Mix Caf�",
+            "Mix Étendue"
+          ],
+          "full_name": "Mix Café (Windows) Regular",
+          "legacy_family": "Mix Café (Windows)",
+          "legacy_family_split": true,
+          "legacy_style": "Regular",
+          "postscript_name": "MixCafeWin-Regular",
+          "style": "Gras",
+          "style_aliases": [
+            "Gras"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            850,
+            -150
+          ],
+          "em_box": [
+            850,
+            -150
+          ],
+          "em_box_source": "cap_height",
+          "icf_box": [
+            800,
+            -100
+          ],
+          "ideographic_em_box": null
+        }
+      }
+    ]
+  },
+  "file": "names-mac-and-windows-mixed.ttf",
+  "font_sha256": "df76ae6cae97942a3c8bb39e70b58e9f0332f6445f1a693f55034298b2e381c0",
+  "id": "names-mac-and-windows-mixed",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}

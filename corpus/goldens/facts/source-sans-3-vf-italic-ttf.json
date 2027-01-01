@@ -1,0 +1,217 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [
+          {
+            "default_raw": 13107200,
+            "max_raw": 58982400,
+            "min_raw": 13107200,
+            "name_id": 299,
+            "tag": "wght"
+          }
+        ],
+        "coverage": {
+          "codepoints": 1615
+        },
+        "features": {
+          "stylistic_sets": {
+            "1": "Serifed I (▲ i)",
+            "10": "Dotted zero [ 0 ]",
+            "2": "Simple a g l",
+            "3": "Simple a",
+            "4": "Simple g",
+            "5": "Simple l (▼ L)",
+            "6": "Serifed a",
+            "7": "Centered ogoneks [ Ą Ę ą ę ų ] (Na-Dené)",
+            "8": "N-shaped Eng [ Ŋ ] (Sami)",
+            "9": "Capital figures"
+          },
+          "tags": [
+            "aalt",
+            "case",
+            "ccmp",
+            "cv01",
+            "cv02",
+            "cv03",
+            "cv04",
+            "cv05",
+            "cv06",
+            "cv07",
+            "cv08",
+            "cv09",
+            "cv10",
+            "cv11",
+            "cv12",
+            "cv13",
+            "cv14",
+            "cv15",
+            "cv16",
+            "cv17",
+            "cv18",
+            "cv19",
+            "dlig",
+            "dnom",
+            "frac",
+            "hlig",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "mkmk",
+            "numr",
+            "onum",
+            "ordn",
+            "pnum",
+            "salt",
+            "sinf",
+            "size",
+            "ss01",
+            "ss02",
+            "ss03",
+            "ss04",
+            "ss05",
+            "ss06",
+            "ss07",
+            "ss08",
+            "ss09",
+            "ss10",
+            "subs",
+            "sups",
+            "titl",
+            "zero"
+          ]
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "variable",
+          "panose": [
+            2,
+            11,
+            3,
+            3,
+            3,
+            4,
+            3,
+            9,
+            2,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 1000,
+          "cap_height": 660,
+          "descent": -326,
+          "leading": 0,
+          "typo_ascent": 1000,
+          "units_per_em": 1000,
+          "x_height": 478
+        },
+        "named_instance_count": 7,
+        "names": {
+          "family": "SourceSans3VF",
+          "family_aliases": [
+            "SourceSans3VF"
+          ],
+          "full_name": "SourceSans3VF Italic",
+          "legacy_family": "SourceSans3VF",
+          "legacy_family_split": false,
+          "legacy_style": "Italic",
+          "postscript_name": "SourceSans3VF-ExtraLightItalic",
+          "style": "Italic",
+          "style_aliases": [
+            "Italic"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": true,
+          "weight": 200
+        },
+        "variable": true,
+        "vertical": {
+          "declared_em_box": [
+            830,
+            -170
+          ],
+          "em_box": [
+            830,
+            -170
+          ],
+          "em_box_source": "ideographic",
+          "icf_box": [
+            780,
+            -120
+          ],
+          "ideographic_em_box": [
+            830,
+            -170
+          ]
+        }
+      }
+    ]
+  },
+  "file": "SourceSans3VF-Italic.ttf",
+  "font_sha256": "c34791f4f889af43d84e2f84ebeb02e6eed07058aca21e6729d26e6436d18965",
+  "id": "source-sans-3-vf-italic-ttf",
+  "instance_postscript_names": {
+    "ok": [
+      {
+        "axis_midpoints": [
+          {
+            "name": "SourceSans3Italic_550wght",
+            "tag": "wght"
+          }
+        ],
+        "default": "SourceSans3VF-ExtraLightItalic",
+        "index": 0,
+        "named": [
+          {
+            "index": 0,
+            "name": "SourceSans3VF-ExtraLightItalic",
+            "name_id": 300
+          },
+          {
+            "index": 1,
+            "name": "SourceSans3VF-LightItalic",
+            "name_id": 302
+          },
+          {
+            "index": 2,
+            "name": "SourceSans3VF-Italic",
+            "name_id": 2
+          },
+          {
+            "index": 3,
+            "name": "SourceSans3VF-MediumItalic",
+            "name_id": 305
+          },
+          {
+            "index": 4,
+            "name": "SourceSans3VF-SemiboldItalic",
+            "name_id": 307
+          },
+          {
+            "index": 5,
+            "name": "SourceSans3VF-BoldItalic",
+            "name_id": 309
+          },
+          {
+            "index": 6,
+            "name": "SourceSans3VF-BlackItalic",
+            "name_id": 311
+          }
+        ]
+      }
+    ]
+  },
+  "schema": 1,
+  "tier": "ci"
+}

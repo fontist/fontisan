@@ -173,6 +173,7 @@ module Fontisan
   autoload :SfntSource, "fontisan/sfnt_source"
   autoload :SfntTable, "fontisan/sfnt_table"
   autoload :SfntBuilder, "fontisan/sfnt_builder"
+  autoload :Face, "fontisan/face"
   autoload :Reference, "fontisan/reference"
   autoload :Engine, "fontisan/engine"
   autoload :ByteOps, "fontisan/byte_ops"

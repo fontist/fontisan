@@ -790,6 +790,263 @@ module Fontisan
       end
     end
 
+    # The name facts of a face ({.facts} `names`).
+    class FaceNames < Value
+      def family
+        data["family"]
+      end
+
+      def style
+        data["style"]
+      end
+
+      def legacy_family
+        data["legacy_family"]
+      end
+
+      def legacy_style
+        data["legacy_style"]
+      end
+
+      def legacy_family_split?
+        data["legacy_family_split"]
+      end
+
+      def wws
+        data["wws"]
+      end
+
+      def wws_family
+        wws&.first
+      end
+
+      def wws_style
+        wws&.last
+      end
+
+      def family_aliases
+        data["family_aliases"]
+      end
+
+      def style_aliases
+        data["style_aliases"]
+      end
+
+      def full_name
+        data["full_name"]
+      end
+
+      def postscript_name
+        data["postscript_name"]
+      end
+    end
+
+    # One variation axis of a variable face ({.facts} `axes`): tag, the
+    # 16.16 Fixed min/default/max user values and the axis name id.
+    class FaceAxis < Value
+      def tag
+        data["tag"]
+      end
+
+      def min_raw
+        data["min_raw"]
+      end
+
+      def default_raw
+        data["default_raw"]
+      end
+
+      def max_raw
+        data["max_raw"]
+      end
+
+      def name_id
+        data["name_id"]
+      end
+    end
+
+    # The style traits of a face ({.facts} `traits`).
+    class FaceTraits < Value
+      def weight
+        data["weight"]
+      end
+
+      def italic?
+        data["italic"]
+      end
+    end
+
+    # The kind of a face ({.facts} `kind`): format, class and PANOSE numbers.
+    class FaceKind < Value
+      def format
+        data["format"]
+      end
+
+      def class
+        data["class"]
+      end
+
+      def panose
+        data["panose"]
+      end
+    end
+
+    # The menu group of a face ({.facts} `group`).
+    class FaceGroup < Value
+      def group
+        data["group"]
+      end
+
+      def native
+        data["native"]
+      end
+
+      def native_family
+        data["native"]
+      end
+    end
+
+    # The line metrics of a face ({.facts} `line_metrics`), in font units.
+    class FaceLineMetrics < Value
+      def units_per_em
+        data["units_per_em"]
+      end
+
+      def ascent
+        data["ascent"]
+      end
+
+      def descent
+        data["descent"]
+      end
+
+      def leading
+        data["leading"]
+      end
+
+      def typo_ascent
+        data["typo_ascent"]
+      end
+
+      def cap_height
+        data["cap_height"]
+      end
+
+      def x_height
+        data["x_height"]
+      end
+    end
+
+    # The vertical metrics and ideographic boxes of a face ({.facts}
+    # `vertical`), in font units, y up.
+    class FaceVertical < Value
+      def em_box
+        data["em_box"]
+      end
+
+      def em_box_source
+        data["em_box_source"]
+      end
+
+      def declared_em_box
+        data["declared_em_box"]
+      end
+
+      def ideographic_em_box
+        data["ideographic_em_box"]
+      end
+
+      def icf_box
+        data["icf_box"]
+      end
+    end
+
+    # The feature inventory of a face ({.facts} `features`).
+    class FaceFeatures < Value
+      def tags
+        data["tags"]
+      end
+
+      def stylistic_sets
+        data["stylistic_sets"]
+      end
+    end
+
+    # The character coverage summary of a face ({.facts} `coverage`).
+    class FaceCoverage < Value
+      def codepoints
+        data["codepoints"]
+      end
+    end
+
+    # One face of {.facts}: names, traits, kind/PANOSE/group, line and vertical
+    # metrics, features and coverage.
+    class FaceFacts < Value
+      def index
+        data["index"]
+      end
+
+      def format
+        data["format"]
+      end
+
+      def names
+        wrap(data["names"], FaceNames)
+      end
+
+      def family
+        names&.family
+      end
+
+      def style
+        names&.style
+      end
+
+      def postscript_name
+        names&.postscript_name
+      end
+
+      def traits
+        wrap(data["traits"], FaceTraits)
+      end
+
+      def kind
+        wrap(data["kind"], FaceKind)
+      end
+
+      def group
+        wrap(data["group"], FaceGroup)
+      end
+
+      def line_metrics
+        wrap(data["line_metrics"], FaceLineMetrics)
+      end
+
+      def vertical
+        wrap(data["vertical"], FaceVertical)
+      end
+
+      def features
+        wrap(data["features"], FaceFeatures)
+      end
+
+      def variable?
+        data["variable"]
+      end
+
+      def axes
+        wrap_list(data["axes"], FaceAxis)
+      end
+
+      def named_instance_count
+        data["named_instance_count"]
+      end
+
+      def coverage
+        wrap(data["coverage"], FaceCoverage)
+      end
+    end
+
     # The result of {.convert}: the ConvertCommand result fields.
     class ConvertResult < Value
       def success?

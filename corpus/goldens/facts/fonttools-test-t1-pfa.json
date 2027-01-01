@@ -1,0 +1,14 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "error": {
+      "class": "Fontisan::InvalidFontError",
+      "message": "Unknown font format. Expected TTF, OTF, TTC, OTC, WOFF, WOFF2, PFB, or PFA file."
+    }
+  },
+  "file": "TestT1-Regular.pfa",
+  "font_sha256": "4231be15444404469e74678c0c3746325c521a2878686f970ea215e54f1982dc",
+  "id": "fonttools-test-t1-pfa",
+  "schema": 1,
+  "tier": "ci"
+}

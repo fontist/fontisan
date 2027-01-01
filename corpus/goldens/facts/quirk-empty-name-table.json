@@ -1,0 +1,79 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 5
+        },
+        "features": {
+          "stylistic_sets": {},
+          "tags": []
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "truetype",
+          "panose": [
+            2,
+            11,
+            6,
+            4,
+            4,
+            2,
+            7,
+            8,
+            1,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 750,
+          "cap_height": 700,
+          "descent": -250,
+          "leading": 200,
+          "typo_ascent": 750,
+          "units_per_em": 1000,
+          "x_height": 500
+        },
+        "named_instance_count": 0,
+        "names": null,
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            850,
+            -150
+          ],
+          "em_box": [
+            850,
+            -150
+          ],
+          "em_box_source": "cap_height",
+          "icf_box": [
+            800,
+            -100
+          ],
+          "ideographic_em_box": null
+        }
+      }
+    ]
+  },
+  "file": "quirk-empty-name-table.ttf",
+  "font_sha256": "48f7c85a50a99ea13cad2a074d5bb87b11801bf9af9e9511492c3ddd0d083086",
+  "id": "quirk-empty-name-table",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}

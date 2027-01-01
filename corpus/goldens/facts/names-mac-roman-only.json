@@ -1,0 +1,94 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 5
+        },
+        "features": {
+          "stylistic_sets": {},
+          "tags": []
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "truetype",
+          "panose": [
+            2,
+            11,
+            6,
+            4,
+            4,
+            2,
+            7,
+            8,
+            1,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 750,
+          "cap_height": 700,
+          "descent": -250,
+          "leading": 200,
+          "typo_ascent": 750,
+          "units_per_em": 1000,
+          "x_height": 500
+        },
+        "named_instance_count": 0,
+        "names": {
+          "family": "Caf� �n�c�de",
+          "family_aliases": [
+            "Caf� �n�c�de"
+          ],
+          "full_name": "Caf� �n�c�de Regular",
+          "legacy_family": "Caf� �n�c�de",
+          "legacy_family_split": false,
+          "legacy_style": "Regular",
+          "postscript_name": "CafeUnicode-Regular",
+          "style": "Regular",
+          "style_aliases": [
+            "Regular"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            850,
+            -150
+          ],
+          "em_box": [
+            850,
+            -150
+          ],
+          "em_box_source": "cap_height",
+          "icf_box": [
+            800,
+            -100
+          ],
+          "ideographic_em_box": null
+        }
+      }
+    ]
+  },
+  "file": "names-mac-roman-only.ttf",
+  "font_sha256": "a863c10c6fed83cad09f12d816ee67d6c801188ee9890d5e0bf38498d0bf7ecf",
+  "id": "names-mac-roman-only",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}

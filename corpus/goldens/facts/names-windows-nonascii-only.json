@@ -1,0 +1,99 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 5
+        },
+        "features": {
+          "stylistic_sets": {},
+          "tags": []
+        },
+        "format": "ttf",
+        "group": {
+          "group": "japanese",
+          "native": "テスト"
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "truetype",
+          "panose": [
+            2,
+            11,
+            6,
+            4,
+            4,
+            2,
+            7,
+            8,
+            1,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 750,
+          "cap_height": 700,
+          "descent": -250,
+          "leading": 200,
+          "typo_ascent": 750,
+          "units_per_em": 1000,
+          "x_height": 500
+        },
+        "named_instance_count": 0,
+        "names": {
+          "family": "テストフォント Тест",
+          "family_aliases": [
+            "Test Schrift ÄÖÜß",
+            "テスト",
+            "テストフォント Тест"
+          ],
+          "full_name": "テストフォント Тест Regular",
+          "legacy_family": "テストフォント Тест",
+          "legacy_family_split": false,
+          "legacy_style": "Regular",
+          "postscript_name": "TestNonAscii-Regular",
+          "style": "Regular",
+          "style_aliases": [
+            "Regular"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            750,
+            -250
+          ],
+          "em_box": [
+            750,
+            -250
+          ],
+          "em_box_source": "ideographic",
+          "icf_box": [
+            700,
+            -200
+          ],
+          "ideographic_em_box": [
+            750,
+            -250
+          ]
+        }
+      }
+    ]
+  },
+  "file": "names-windows-nonascii-only.ttf",
+  "font_sha256": "110a7c634f735d0b16bf2dba2134ec1dae4814a1266a6e63179f7c511fff5d6c",
+  "id": "names-windows-nonascii-only",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}

@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Per-face font facts (#576): `Fontisan::Face` (names with WWS/localized
+  aliases/legacy family split and style traits, kind/PANOSE/menu group/native
+  CJK family, line metrics, vertical metrics with `vmtx`/`VORG`, em box from
+  `BASE` and the ICF box, feature inventory with `ss01`..`ss20` names, TN 5902
+  instance PostScript names, character coverage and `ShapeTableInfo` layout
+  resolution), the new `vhea`/`vmtx`/`VORG`/`BASE`/`meta` table parsers, and
+  the path-based `Reference.facts` / `Reference.instance_postscript_name`
+  operations with parity goldens (`corpus/goldens/facts`).
 - Unified, model-driven validation (`Fontisan::Validation::Runner`, #452):
   19 YAML profiles (`default`, `production`, `web`, `fontspector`,
   `spec_compliance`, …) byte-identical to the Rust engine's profile data,

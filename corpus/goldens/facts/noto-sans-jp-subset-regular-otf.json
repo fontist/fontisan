@@ -1,0 +1,121 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 16732
+        },
+        "features": {
+          "stylistic_sets": {},
+          "tags": [
+            "aalt",
+            "ccmp",
+            "dlig",
+            "fwid",
+            "halt",
+            "hist",
+            "hwid",
+            "jp78",
+            "jp83",
+            "jp90",
+            "kern",
+            "liga",
+            "locl",
+            "mark",
+            "nlck",
+            "palt",
+            "pwid",
+            "ruby",
+            "vert",
+            "vhal",
+            "vkrn",
+            "vpal",
+            "vrt2"
+          ]
+        },
+        "format": "otf",
+        "group": {
+          "group": "japanese",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "opentype",
+          "panose": [
+            2,
+            11,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "line_metrics": {
+          "ascent": 1160,
+          "cap_height": 733,
+          "descent": -288,
+          "leading": 0,
+          "typo_ascent": 880,
+          "units_per_em": 1000,
+          "x_height": 543
+        },
+        "named_instance_count": 0,
+        "names": {
+          "family": "Noto Sans JP",
+          "family_aliases": [
+            "Noto Sans JP"
+          ],
+          "full_name": "Noto Sans JP",
+          "legacy_family": "Noto Sans JP",
+          "legacy_family_split": false,
+          "legacy_style": "Regular",
+          "postscript_name": "NotoSansJP-Regular",
+          "style": "Regular",
+          "style_aliases": [
+            "Regular"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            880,
+            -120
+          ],
+          "em_box": [
+            880,
+            -120
+          ],
+          "em_box_source": "ideographic",
+          "icf_box": [
+            834,
+            -74
+          ],
+          "ideographic_em_box": [
+            880,
+            -120
+          ]
+        }
+      }
+    ]
+  },
+  "file": "NotoSansJP-Regular.otf",
+  "font_sha256": "dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073",
+  "id": "noto-sans-jp-subset-regular-otf",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}

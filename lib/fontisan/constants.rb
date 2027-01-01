@@ -147,6 +147,12 @@ module Fontisan
     CBDT_TAG = "CBDT"
     CBLC_TAG = "CBLC"
     SBIX_TAG = "sbix"
+    # Vertical text and baseline tables (wave-2 face facts)
+    VHEA_TAG = "vhea"
+    VMTX_TAG = "vmtx"
+    VORG_TAG = "VORG"
+    BASE_TAG = "BASE"
+    META_TAG = "meta"
 
     # Magic number used for font file checksum adjustment calculation.
     # This constant is used in conjunction with the file checksum to compute

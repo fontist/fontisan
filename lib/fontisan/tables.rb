@@ -16,6 +16,7 @@ module Fontisan
     autoload :CblcIndexSubTableHeader,
              "fontisan/tables/cblc_index_subtable_header"
     autoload :CblcSbitLineMetrics, "fontisan/tables/cblc_sbit_line_metrics"
+    autoload :Base, "fontisan/tables/base"
     autoload :Cbdt, "fontisan/tables/cbdt"
     autoload :Cblc, "fontisan/tables/cblc"
     autoload :Cff, "fontisan/tables/cff"
@@ -49,6 +50,7 @@ module Fontisan
     autoload :LocaTable, "fontisan/tables/loca_table"
     autoload :Maxp, "fontisan/tables/maxp"
     autoload :MaxpTable, "fontisan/tables/maxp_table"
+    autoload :Meta, "fontisan/tables/meta"
     autoload :Mvar, "fontisan/tables/mvar"
     autoload :Name, "fontisan/tables/name"
     autoload :NameRecord, "fontisan/tables/name"
@@ -64,6 +66,9 @@ module Fontisan
     autoload :Svg, "fontisan/tables/svg"
     autoload :VariationAxisRecord, "fontisan/tables/fvar"
     autoload :VariationCommon, "fontisan/tables/variation_common"
+    autoload :Vhea, "fontisan/tables/vhea"
+    autoload :Vmtx, "fontisan/tables/vmtx"
+    autoload :Vorg, "fontisan/tables/vorg"
     autoload :Vvar, "fontisan/tables/vvar"
   end
 end

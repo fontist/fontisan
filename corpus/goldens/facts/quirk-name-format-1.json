@@ -1,0 +1,95 @@
+{
+  "comparison_class": "exact",
+  "faces": {
+    "ok": [
+      {
+        "axes": [],
+        "coverage": {
+          "codepoints": 5
+        },
+        "features": {
+          "stylistic_sets": {},
+          "tags": []
+        },
+        "format": "ttf",
+        "group": {
+          "group": "western",
+          "native": null
+        },
+        "index": 0,
+        "kind": {
+          "class": "sans_serif",
+          "format": "truetype",
+          "panose": [
+            2,
+            11,
+            6,
+            4,
+            4,
+            2,
+            7,
+            8,
+            1,
+            4
+          ]
+        },
+        "line_metrics": {
+          "ascent": 750,
+          "cap_height": 700,
+          "descent": -250,
+          "leading": 200,
+          "typo_ascent": 750,
+          "units_per_em": 1000,
+          "x_height": 500
+        },
+        "named_instance_count": 0,
+        "names": {
+          "family": "\u0001\n~Format ",
+          "family_aliases": [
+            "\u0001\n~Format ",
+            "larFormat E"
+          ],
+          "full_name": "larFormat One Regu",
+          "legacy_family": "\u0001\n~Format ",
+          "legacy_family_split": false,
+          "legacy_style": "OneRegu",
+          "postscript_name": "larFormatOne-Regu",
+          "style": "OneRegu",
+          "style_aliases": [
+            "OneRegu"
+          ],
+          "wws": null
+        },
+        "traits": {
+          "italic": false,
+          "weight": 400
+        },
+        "variable": false,
+        "vertical": {
+          "declared_em_box": [
+            850,
+            -150
+          ],
+          "em_box": [
+            850,
+            -150
+          ],
+          "em_box_source": "cap_height",
+          "icf_box": [
+            800,
+            -100
+          ],
+          "ideographic_em_box": null
+        }
+      }
+    ]
+  },
+  "file": "quirk-name-format-1.ttf",
+  "font_sha256": "289eb6bc2416300f597522897273bc11fe9831a42cbcbf7056ffe035278c6ed6",
+  "id": "quirk-name-format-1",
+  "instance_postscript_names": {
+    "ok": []
+  },
+  "schema": 1,
+  "tier": "ci"
+}
