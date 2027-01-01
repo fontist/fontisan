@@ -46,6 +46,34 @@ Base glyphs:
 ----
 ====
 
+==== COLR version 1 paint graphs
+
+COLR version 1 replaces the flat layer list with a directed acyclic graph of
+paint tables (formats 1-32: solid and gradient fills, `PaintGlyph`,
+`PaintColrLayers`, transforms, `PaintComposite`, and their `PaintVar*` /
+`VarColorLine` / `VarAffine2x3` variation forms). `Tables::Colr` parses the v1
+header, `BaseGlyphList`, `LayerList`, `ClipList` (ClipBox formats 1 and 2) and
+resolves the paint graph:
+
+[source,ruby]
+----
+colr = Fontisan::Tables::Colr.read(font.table_data["COLR"])
+colr.version                      # => 1
+colr.paint_for_glyph(glyph_id)    # => resolved Paint tree
+colr.paint_for_layer(index)       # => resolved LayerList paint
+colr.clip_box_for_glyph(glyph_id) # => ClipBox or nil
+colr.validate_references(num_glyphs: font.table("maxp").num_glyphs,
+                         palette_entries: font.table("CPAL").num_palette_entries)
+----
+
+`validate_references` reports glyph and palette indices out of range, unsorted
+or overlapping records, unresolved paints and `varIndexBase` overflows; the
+`strict` validation profile runs it through `strict_spec` (`colr.*`
+locations). Static instancing resolves the COLR v1 variation data at the
+instance location and rewrites the table statically; `Reference.read` carries
+the parsed table in its `colr` section. See the
+link:guide/color-fonts/colr-cpal.md[COLR/CPAL guide] for details.
+
 === sbix color bitmap glyphs
 
 Apple's sbix table embeds raster images (PNG, JPG) for color glyphs.

@@ -100,6 +100,50 @@ cpal = font.tables['CPAL']
 end
 ```
 
+## COLR Version 1 (Paint Graphs)
+
+`Tables::Colr` also parses COLR version 1: the header offsets,
+`BaseGlyphList`, `LayerList`, `ClipList` (ClipBox formats 1 and 2), the
+variation-store offsets, and paint formats 1-32 (solid and gradient fills,
+`PaintGlyph`, `PaintColrLayers`, transforms, `PaintComposite`, and their
+`PaintVar*` / `VarColorLine` / `VarAffine2x3` variation forms).
+
+```ruby
+colr = Fontisan::Tables::Colr.read(font.table_data["COLR"])
+
+colr.version                      # => 1
+colr.has_color_glyph?(glyph_id)   # v0 layers or a v1 base glyph paint
+colr.paint_for_glyph(glyph_id)    # => resolved paint tree (nil if none)
+colr.paint_for_layer(index)       # => resolved LayerList paint
+colr.clip_box_for_glyph(glyph_id) # => ClipBox or nil
+```
+
+Paint nodes expose their decoded, raw-integer fields (`PaintSolid#palette_index`,
+`PaintLinearGradient#x0`, `PaintComposite#source_paint` / `#backdrop_paint`,
+...) and `children` for traversal.
+
+### Validation
+
+`validate_references(num_glyphs:, palette_entries:)` reports glyph IDs at or
+past `maxp.numGlyphs`, palette indices at or past `CPAL.numPaletteEntries`
+(`0xFFFF` is the text foreground colour), unsorted or overlapping records,
+unresolved paints and `varIndexBase` overflows. The `strict` validation
+profile runs it through `strict_spec` (`colr.glyph_id`, `colr.palette_index`,
+`colr.var_index`, `colr.paint`, `colr.clip`, `colr.order`).
+
+### Instancing
+
+Static instancing (`Reference.instance`, `fontisan instance`, on the Ruby,
+native and FFI tiers) resolves the COLR v1 variation data - `PaintVar*`
+alpha / coordinates / transforms, `VarColorLine` stops, `VarAffine2x3`
+matrices and `ClipBoxFormat2` boxes - at the instance location and rewrites
+the table as a static version 1 table with no variation store. The Ruby tier
+and the engine tiers produce byte-identical COLR tables.
+
+`Reference.read` includes the parsed table in its `colr` section when the
+COLR table is available (version, colour glyph IDs, records, resolved paint
+graphs and clip boxes, variation-offset flags), identically on every tier.
+
 ## Conversion
 
 ### Preserve COLR/CPAL

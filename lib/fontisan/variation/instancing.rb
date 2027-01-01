@@ -12,6 +12,7 @@ module Fontisan
       autoload :Cff2CharstringWriter,
                "fontisan/variation/instancing/cff2_charstring_writer"
       autoload :Cff2Instancer, "fontisan/variation/instancing/cff2_instancer"
+      autoload :ColrInstancer, "fontisan/variation/instancing/colr_instancer"
       autoload :CvarReader, "fontisan/variation/instancing/cvar_reader"
       autoload :FeatureVariationResolver,
                "fontisan/variation/instancing/feature_variation_resolver"

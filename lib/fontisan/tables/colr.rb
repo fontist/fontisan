@@ -937,6 +937,7 @@ module Fontisan
         @clip_list = nil
         @base_glyph_paints = {}
         @base_glyph_paint_records_by_glyph = {}
+        @layer_paints = {}
 
         parse_header
         validate_header!
@@ -982,6 +983,31 @@ module Fontisan
         return nil unless version == 1
 
         @base_glyph_paints[glyph_id]
+      end
+
+      # Get the parsed paint graph for a LayerList entry (COLR v1)
+      #
+      # Returns nil for COLR v0 tables or an out-of-range index. The entry is
+      # resolved on demand under the same depth, cycle and node-count guards
+      # as the base glyph paint graphs.
+      #
+      # @param index [Integer] LayerList index
+      # @return [Paint, nil] Root paint node for the layer
+      def paint_for_layer(index)
+        return nil unless version == 1 && index >= 0
+        return nil if index >= layer_list_offsets.length
+
+        @layer_paints ||= {}
+        return @layer_paints[index] if @layer_paints.key?(index)
+
+        absolute = layer_list_offset + layer_list_offsets[index]
+        @paint_cache = {}
+        @paint_node_count = 0
+        begin
+          @layer_paints[index] = parse_paint_at(absolute, depth: 0, stack: {})
+        ensure
+          @paint_cache = nil
+        end
       end
 
       # Look up the BaseGlyphPaintRecord for a glyph (COLR v1)
@@ -1063,6 +1089,231 @@ module Fontisan
         end
 
         true
+      end
+
+      # Validate COLR structure and its references against +num_glyphs+
+      # (maxp.numGlyphs) and +palette_entries+ (CPAL.numPaletteEntries, nil
+      # when there is no readable CPAL).
+      #
+      # Reports glyph IDs at or past num_glyphs, palette indices at or past
+      # palette_entries (0xFFFF is the text foreground colour and valid), base
+      # glyph layer ranges past the layer records, base glyph / base glyph
+      # paint / clip records not in increasing glyph ID order, paint graphs and
+      # LayerList entries that fail to resolve, varIndexBase sequences that
+      # overflow u32, and malformed or overlapping clip ranges. Exact
+      # duplicates are reported once. Message text and locations mirror the
+      # Rust engine's `Colr::validate_references`.
+      #
+      # @param num_glyphs [Integer] maxp.numGlyphs
+      # @param palette_entries [Integer, nil] CPAL.numPaletteEntries
+      # @return [Array<Hash>] each { location:, message: } for a problem found;
+      #   locations are colr.glyph_id, colr.palette_index, colr.var_index,
+      #   colr.paint, colr.clip and colr.order (the strict_spec locations)
+      def validate_references(num_glyphs:, palette_entries: nil)
+        ReferenceValidator.new(self, num_glyphs, palette_entries).run
+      end
+
+      # Validates the COLR references of one table (used by
+      # {#validate_references}).
+      class ReferenceValidator
+        # Paint varIndexBase field counts (COLR v1 base/sequence scheme).
+        VAR_FIELD_COUNTS = {
+          3 => 1, 5 => 6, 7 => 6, 9 => 4, 13 => 6, 15 => 2, 17 => 2, 19 => 4,
+          21 => 1, 23 => 3, 25 => 1, 27 => 3, 29 => 2, 31 => 4
+        }.freeze
+
+        def initialize(colr, num_glyphs, palette_entries)
+          @colr = colr
+          @num_glyphs = num_glyphs
+          @palette_entries = palette_entries
+          @issues = []
+          @seen = {}
+          # Paint offsets already walked: the parser caches by offset, so a
+          # shared paint node is one object reachable from several paths.
+          @visited_paints = {}
+        end
+
+        # @return [Array<Hash>] the issues found
+        def run
+          validate_base_glyph_records
+          validate_layer_records
+          validate_v1 if @colr.version == 1
+          @issues
+        end
+
+        private
+
+        def push(location, message)
+          key = [location, message]
+          return if @seen[key]
+
+          @seen[key] = true
+          @issues << { location: location, message: message }
+        end
+
+        def glyph(glyph_id, what)
+          return if glyph_id < @num_glyphs
+
+          push("colr.glyph_id",
+               "COLR: #{what}: glyph #{glyph_id} >= numGlyphs #{@num_glyphs}")
+        end
+
+        def palette(palette_index, what)
+          return if palette_index == 0xFFFF
+          return if @palette_entries.nil? || palette_index < @palette_entries
+
+          push("colr.palette_index",
+               "COLR: #{what}: palette index #{palette_index} >= " \
+               "numPaletteEntries #{@palette_entries}")
+        end
+
+        def var_index(base, count, what)
+          return if base.nil? || base == 0xFFFF_FFFF || count.zero?
+          return if base + (count - 1) <= 0xFFFF_FFFF
+
+          push("colr.var_index",
+               "COLR: #{what}: varIndexBase #{base} + #{count} overflows u32")
+        end
+
+        def validate_base_glyph_records
+          prev = nil
+          @colr.base_glyph_records.each_with_index do |record, index|
+            what = "baseGlyphRecords[#{index}]"
+            glyph(record.glyph_id, what)
+            if prev && record.glyph_id <= prev
+              push("colr.order",
+                   "COLR: #{what}: glyph #{record.glyph_id} is not in " \
+                   "increasing glyph ID order")
+            end
+            prev = record.glyph_id
+            finish = record.first_layer_index + record.num_layers
+            next unless finish > @colr.layer_records.length
+
+            push("colr.paint",
+                 "COLR: #{what}: layer range #{record.first_layer_index}.." \
+                 "#{finish} exceeds #{@colr.layer_records.length} layer records")
+          end
+        end
+
+        def validate_layer_records
+          @colr.layer_records.each_with_index do |layer, index|
+            what = "layerRecords[#{index}]"
+            glyph(layer.glyph_id, what)
+            palette(layer.palette_index, what)
+          end
+        end
+
+        def validate_v1
+          validate_base_glyph_paint_records
+          validate_layer_list
+          validate_clip_list
+        end
+
+        def validate_base_glyph_paint_records
+          prev = nil
+          @colr.base_glyph_paint_records.each_with_index do |record, index|
+            what = "baseGlyphPaintRecords[#{index}]"
+            glyph(record.glyph_id, what)
+            if prev && record.glyph_id <= prev
+              push("colr.order",
+                   "COLR: #{what}: glyph #{record.glyph_id} is not in " \
+                   "increasing glyph ID order")
+            end
+            prev = record.glyph_id
+            begin
+              walk_paint(@colr.paint_for_glyph(record.glyph_id),
+                         record.glyph_id, 0)
+            rescue StandardError => e
+              push("colr.paint",
+                   "COLR: glyph #{record.glyph_id} paint: #{e.message}")
+            end
+          end
+        end
+
+        def validate_layer_list
+          @colr.layer_list_offsets.each_index do |index|
+            @colr.paint_for_layer(index)
+          rescue StandardError => e
+            push("colr.paint",
+                 "COLR: LayerList[#{index}] paint: #{e.message}")
+          end
+        end
+
+        def validate_clip_list
+          clip_list = @colr.clip_list
+          return unless clip_list
+
+          prev = nil
+          clip_list.clips.each_with_index do |record, index|
+            if record.start_glyph_id > record.end_glyph_id
+              push("colr.clip",
+                   "COLR: ClipList[#{index}]: range #{record.start_glyph_id}.." \
+                   "#{record.end_glyph_id} is reversed")
+            end
+            if prev
+              prev_start, prev_end = prev
+              if record.start_glyph_id < prev_start
+                push("colr.order",
+                     "COLR: ClipList[#{index}]: startGlyphID " \
+                     "#{record.start_glyph_id} is not in increasing order")
+              elsif record.start_glyph_id <= prev_end
+                push("colr.clip",
+                     "COLR: ClipList[#{index}]: range " \
+                     "#{record.start_glyph_id}..#{record.end_glyph_id} " \
+                     "overlaps the previous range #{prev_start}..#{prev_end}")
+              end
+            end
+            box = record.clip_box
+            if box && box.format == 2
+              var_index(box.var_index_base, 4, "ClipList[#{index}] ClipBox")
+            end
+            prev = [record.start_glyph_id, record.end_glyph_id]
+          end
+        end
+
+        def walk_color_line(line, what)
+          line.stops.each_with_index do |stop, index|
+            stop_what = "#{what} stop #{index}"
+            palette(stop.palette_index, stop_what)
+            var_index(stop.var_index_base, 2, stop_what)
+          end
+        end
+
+        def walk_paint(paint, base_gid, depth)
+          return if depth > Colr::MAX_PAINT_DEPTH
+          return unless paint
+          return if @visited_paints[paint.offset]
+
+          @visited_paints[paint.offset] = true
+          what = "glyph #{base_gid} paint format #{paint.format}"
+          count = VAR_FIELD_COUNTS[paint.format]
+          var_index(paint.var_index_base, count, what) if count
+          case paint
+          when Colr::PaintColrLayers
+            paint.layers.each do |layer|
+              walk_paint(layer, base_gid, depth + 1)
+            end
+          when Colr::PaintSolid
+            palette(paint.palette_index, what)
+          when Colr::PaintLinearGradient, Colr::PaintRadialGradient,
+               Colr::PaintSweepGradient
+            walk_color_line(paint.color_line, what)
+          when Colr::PaintGlyph
+            glyph(paint.glyph_id, what)
+            walk_paint(paint.paint, base_gid, depth + 1)
+          when Colr::PaintColrGlyph
+            glyph(paint.glyph_id, what)
+          when Colr::PaintTransform, Colr::PaintTranslate, Colr::PaintScale,
+               Colr::PaintScaleAroundCenter, Colr::PaintScaleUniform,
+               Colr::PaintScaleUniformAroundCenter, Colr::PaintRotate,
+               Colr::PaintRotateAroundCenter, Colr::PaintSkew,
+               Colr::PaintSkewAroundCenter
+            walk_paint(paint.paint, base_gid, depth + 1)
+          when Colr::PaintComposite
+            walk_paint(paint.source_paint, base_gid, depth + 1)
+            walk_paint(paint.backdrop_paint, base_gid, depth + 1)
+          end
+        end
       end
 
       private

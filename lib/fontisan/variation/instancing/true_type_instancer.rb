@@ -36,6 +36,7 @@ module Fontisan
           apply_cvar(out)
           apply_mvar(out)
           LayoutInstancer.new(out, @norm).resolve!
+          ColrInstancer.new(out, @norm).resolve!
           write_glyf_loca(out, glyphs)
           write_hmtx(out, glyphs)
           update_head_hhea(out, glyphs)

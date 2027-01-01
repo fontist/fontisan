@@ -44,6 +44,15 @@ Variable fonts can define named instances - predefined points in the design spac
 
 Generate static font instances from variable fonts at specific variation coordinates.
 
+Static instancing resolves and drops the variation data: `gvar` outlines,
+`HVAR` metrics, `cvar` and `MVAR` deltas, `GDEF`/`GPOS` variation stores,
+`GSUB`/`GPOS` FeatureVariations and CFF2 blends. COLR v1 colour glyph variation
+data is resolved too: `PaintVar*` paints, `VarColorLine` stops, `VarAffine2x3`
+transforms and `ClipBoxFormat2` boxes get their scaled delta at the instance
+location and the COLR table is rewritten as a static version 1 table with no
+`DeltaSetIndexMap` / `ItemVariationStore` (the Ruby tier and the engine tiers
+produce byte-identical tables).
+
 === Using the CLI
 
 ==== Generate instance at specific coordinates

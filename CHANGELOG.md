@@ -37,6 +37,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   collections convert to `dfont`; an outline-less collection member raises
   Ruby's "Font has neither glyf nor CFF table". The capability matrix in
   `docs/guide/engines.md` now marks no `convert` surface Ruby-only.
+- COLR v1 colour glyphs: `Tables::Colr` parses the v1 header, BaseGlyphList,
+  LayerList, ClipList (ClipBox formats 1/2) and Paint formats 1-32 including
+  `PaintVar*` / `VarColorLine` / `VarAffine2x3` variation references;
+  `paint_for_glyph` and `paint_for_layer` expose the resolved paint graph and
+  `validate_references` reports out-of-range glyph and palette references,
+  ordering / overlap problems, unresolved paints and `varIndexBase` overflows
+  (the `strict` validation profile surfaces them through `strict_spec`).
+  Static instancing resolves the COLR v1 variation data and rewrites the table
+  as a static version 1 table; `Reference.read` carries the parsed table in a
+  `colr` section when the COLR table is available, identically on the Ruby,
+  native and FFI tiers.
 
 ### Fixed
 

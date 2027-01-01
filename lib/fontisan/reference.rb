@@ -43,6 +43,10 @@ module Fontisan
 
     FIXED_ONE = 65_536
 
+    # Paint node + color stop budget for the COLR read section, the Rust
+    # `paint_json` budget and the parser's node budget.
+    COLR_READ_NODE_BUDGET = 65_536
+
     VARIATION_DIGESTS = {
       "gvar" => :gvar, "HVAR" => :hvar, "VVAR" => :hvar, "MVAR" => :mvar, "STAT" => :stat
     }.freeze
@@ -682,7 +686,7 @@ module Fontisan
       end
 
       def read_face(font, index, sha, format, mode, lazy)
-        {
+        face = {
           index: index,
           format: format,
           mode: mode.to_s,
@@ -699,6 +703,9 @@ module Fontisan
           layout: layout_data(font),
           variation: variation_data(font),
         }
+        colr = colr_data(font)
+        face[:colr] = colr unless colr.nil?
+        face
       end
 
       # Digest of the per-glyph horizontal metrics as Tables::Hmtx#metric_for
@@ -755,6 +762,206 @@ module Fontisan
             features: scripts.to_h { |s| [s, by_script.fetch(s, [])] },
           }]
         end
+      end
+
+      # COLR table inspection: version, color glyph IDs, v0 records, resolved
+      # v1 paint graphs and clip boxes, plus the variation-offset flags.
+      # nil when the font has no COLR table or the loading mode gates it out;
+      # {error: class} when the table cannot be parsed.
+      def colr_data(font)
+        table = available_table(font, "COLR")
+        return nil unless table
+
+        budget = [COLR_READ_NODE_BUDGET]
+        {
+          version: table.version,
+          num_color_glyphs: table.num_color_glyphs,
+          color_glyph_ids: table.color_glyph_ids,
+          base_glyph_records: table.base_glyph_records.map do |record|
+            {
+              glyph_id: record.glyph_id,
+              first_layer_index: record.first_layer_index,
+              num_layers: record.num_layers,
+            }
+          end,
+          layer_records: table.layer_records.map do |record|
+            { glyph_id: record.glyph_id,
+              palette_index: record.palette_index }
+          end,
+          base_glyph_paint_records: table.base_glyph_paint_records.map do |record|
+            {
+              glyph_id: record.glyph_id,
+              paint: paint_data(table.paint_for_glyph(record.glyph_id),
+                                budget),
+            }
+          end,
+          clip_list: clip_list_data(table.clip_list),
+          has_var_index_map: table.has_var_index_map?,
+          has_item_variation_store: table.has_item_variation_store?,
+        }
+      rescue StandardError => e
+        { error: e.class.name }
+      end
+
+      # One resolved COLR v1 paint node, with raw integer fields (the same
+      # shape the Rust engine emits for the colr read section). Each node and
+      # color stop charges the shared budget; an exhausted budget raises the
+      # parse error class like the Rust parser's node budget.
+      def paint_data(paint, budget)
+        return nil unless paint
+
+        budget[0] -= 1
+        raise CorruptedTableError, "COLR paint graph exceeds node budget" if budget[0].negative?
+
+        data = case paint
+               when Tables::Colr::PaintColrLayers
+                 {
+                   format: paint.format,
+                   num_layers: paint.num_layers,
+                   first_layer_index: paint.first_layer_index,
+                   layers: paint.layers.map { |layer| paint_data(layer, budget) },
+                 }
+               when Tables::Colr::PaintSolid
+                 {
+                   format: paint.format,
+                   palette_index: paint.palette_index,
+                   alpha_raw: paint.alpha_raw,
+                 }
+               when Tables::Colr::PaintLinearGradient
+                 {
+                   format: paint.format,
+                   color_line: color_line_data(paint.color_line, budget),
+                   x0: paint.x0, y0: paint.y0, x1: paint.x1,
+                   y1: paint.y1, x2: paint.x2, y2: paint.y2
+                 }
+               when Tables::Colr::PaintRadialGradient
+                 {
+                   format: paint.format,
+                   color_line: color_line_data(paint.color_line, budget),
+                   x0: paint.x0, y0: paint.y0, radius0: paint.radius0,
+                   x1: paint.x1, y1: paint.y1, radius1: paint.radius1
+                 }
+               when Tables::Colr::PaintSweepGradient
+                 {
+                   format: paint.format,
+                   color_line: color_line_data(paint.color_line, budget),
+                   center_x: paint.center_x, center_y: paint.center_y,
+                   start_angle_raw: paint.start_angle_raw,
+                   end_angle_raw: paint.end_angle_raw
+                 }
+               when Tables::Colr::PaintGlyph
+                 { format: paint.format, glyph_id: paint.glyph_id,
+                   paint: paint_data(paint.paint, budget) }
+               when Tables::Colr::PaintColrGlyph
+                 { format: paint.format, glyph_id: paint.glyph_id,
+                   paint: paint_data(paint.paint, budget) }
+               when Tables::Colr::PaintTransform
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   transform: affine_data(paint.transform) }
+               when Tables::Colr::PaintTranslate
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   dx: paint.dx, dy: paint.dy }
+               when Tables::Colr::PaintScale
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   scale_x_raw: paint.scale_x_raw,
+                   scale_y_raw: paint.scale_y_raw }
+               when Tables::Colr::PaintScaleAroundCenter
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   scale_x_raw: paint.scale_x_raw,
+                   scale_y_raw: paint.scale_y_raw,
+                   center_x: paint.center_x, center_y: paint.center_y }
+               when Tables::Colr::PaintScaleUniform
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   scale_raw: paint.scale_raw }
+               when Tables::Colr::PaintScaleUniformAroundCenter
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   scale_raw: paint.scale_raw,
+                   center_x: paint.center_x, center_y: paint.center_y }
+               when Tables::Colr::PaintRotate
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   angle_raw: paint.angle_raw }
+               when Tables::Colr::PaintRotateAroundCenter
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   angle_raw: paint.angle_raw,
+                   center_x: paint.center_x, center_y: paint.center_y }
+               when Tables::Colr::PaintSkew
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   x_skew_angle_raw: paint.x_skew_angle_raw,
+                   y_skew_angle_raw: paint.y_skew_angle_raw }
+               when Tables::Colr::PaintSkewAroundCenter
+                 { format: paint.format, paint: paint_data(paint.paint, budget),
+                   x_skew_angle_raw: paint.x_skew_angle_raw,
+                   y_skew_angle_raw: paint.y_skew_angle_raw,
+                   center_x: paint.center_x, center_y: paint.center_y }
+               when Tables::Colr::PaintComposite
+                 { format: paint.format,
+                   source: paint_data(paint.source_paint, budget),
+                   composite_mode: paint.composite_mode,
+                   backdrop: paint_data(paint.backdrop_paint, budget) }
+               end
+        if data && paint.variable? && !data.key?(:var_index_base) &&
+            !data.key?(:transform)
+          data[:var_index_base] = paint.var_index_base
+        end
+        data
+      end
+
+      def color_line_data(line, budget)
+        budget[0] -= line.stops.length
+        raise CorruptedTableError, "COLR paint graph exceeds node budget" if budget[0].negative?
+
+        {
+          extend_mode: line.extend_mode,
+          stops: line.stops.map do |stop|
+            data = {
+              stop_offset_raw: stop.stop_offset_raw,
+              palette_index: stop.palette_index,
+              alpha_raw: stop.alpha_raw,
+            }
+            data[:var_index_base] = stop.var_index_base if stop.variable?
+            data
+          end,
+        }
+      end
+
+      def affine_data(transform)
+        data = {
+          xx_raw: transform.xx_raw,
+          yx_raw: transform.yx_raw,
+          xy_raw: transform.xy_raw,
+          yy_raw: transform.yy_raw,
+          dx_raw: transform.dx_raw,
+          dy_raw: transform.dy_raw,
+        }
+        data[:var_index_base] = transform.var_index_base if transform.variable?
+        data
+      end
+
+      def clip_list_data(clip_list)
+        return nil unless clip_list
+
+        {
+          format: clip_list.format,
+          clips: clip_list.clips.map do |record|
+            {
+              start_glyph_id: record.start_glyph_id,
+              end_glyph_id: record.end_glyph_id,
+              clip_box: clip_box_data(record.clip_box),
+            }
+          end,
+        }
+      end
+
+      def clip_box_data(box)
+        return nil unless box
+
+        data = {
+          format: box.format,
+          x_min: box.x_min, y_min: box.y_min,
+          x_max: box.x_max, y_max: box.y_max
+        }
+        data[:var_index_base] = box.var_index_base if box.variable?
+        data
       end
 
       # Parsed digests of the variation tables, from the raw table bytes

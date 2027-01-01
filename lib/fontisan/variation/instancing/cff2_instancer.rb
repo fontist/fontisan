@@ -52,6 +52,7 @@ module Fontisan
           MvarApplier.new(@tables["MVAR"]).apply(out, @norm) if @tables["MVAR"]
           update_head_hhea(out)
           LayoutInstancer.new(out, @norm).resolve!
+          ColrInstancer.new(out, @norm).resolve!
           update_os2(out)
           update_name(out)
           out

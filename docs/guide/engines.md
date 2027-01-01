@@ -72,12 +72,12 @@ The full capability matrix (a 2026-11 audit of the engine tier, `lib/fontisan/na
 
 | Operation | native / ffi serve | Ruby only |
 |---|---|---|
-| `read` (metadata/full, lazy) | every format the engine reads, dfont and Type 1 (PFB/PFA) included; a Type 1 file still serves the facade's own measured surface — the loader parses the container, then the read raises the `Type1Font` `NoMethodError` (#192 gap 4, fontisan-rs#18) | |
+| `read` (metadata/full, lazy) | every format the engine reads, dfont and Type 1 (PFB/PFA) included; a Type 1 file still serves the facade's own measured surface — the loader parses the container, then the read raises the `Type1Font` `NoMethodError` (#192 gap 4, fontisan-rs#18); COLR fonts carry the parsed table in the `colr` section (version, colour glyph IDs, v0 records, resolved v1 paint graphs and clip boxes), identically on the Ruby and engine tiers | |
 | `audit`, `audit_dir` (+ `validate`) | engine-readable files and directories; a Type 1 file serves the same surface, and an `audit_dir` walk serves through the tier with its Type 1 rows handed back to Ruby (each tagged `served_by: "ruby"`) | |
 | `scan` | engine-readable files, including Type 1 (PFB/PFA) rows and non-font error rows | |
 | `convert` | every engine-readable input and target: single fonts to ttf/otf/woff/woff2/svg/type1 (PFB), collections to ttc/otc/woff2/dfont; the WOFF encode is byte-identical to the Ruby tier's libz (the engine's pure-Rust port of zlib 1.3.1's level-6 deflate); an `.otc` input carries the caller's source hint (#192 gap 7). Type 1 sources serve too (fontisan-rs#18): PFB/PFA → OTF/TTF are byte-identical to Ruby, and unsupported targets reproduce Ruby's error. To `type1`: every sfnt source serves from the tier, byte-identical to Ruby (`glyf` and CFF, variable sources too). A single font to a collection target reproduces Ruby's error, and a dfont source reproduces Ruby's errors for every target | |
 | `extract` (collection member) | collections | |
-| `instance` (TTF variable font) | single fonts | |
+| `instance` (TTF variable font) | single fonts; COLR v1 variation data (`PaintVar*`, `VarColorLine`, `VarAffine2x3`, variable clip boxes) is resolved and the table rewritten statically, byte-identical to the Ruby tier | |
 | `subset` (web/pdf/minimal) | engine-readable single fonts and collections | |
 | `glyph_ids` | single fonts, dfonts and collections on both tiers; Type 1 serves the facade's `table` surface (#192 gap 4) | |
 | `outline_hashes` | single fonts, dfonts and collections on both tiers; Type 1 serves the facade's `has_table?` surface (#192 gap 4) | |
