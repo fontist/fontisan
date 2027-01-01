@@ -194,7 +194,6 @@ fn to_value(ruby: &Ruby, json: &Json) -> Result<Value, Error> {
         Json::Bool(true) => ruby.qtrue().as_value(),
         Json::Bool(false) => ruby.qfalse().as_value(),
         Json::Int(i) => i.into_value_with(ruby),
-        Json::Float(v) => v.into_value_with(ruby),
         Json::Str(s) => ruby.str_new(s).as_value(),
         Json::Arr(items) => {
             let array = ruby.ary_new_capa(items.len());
@@ -582,7 +581,10 @@ fn init(ruby: &Ruby) -> Result<(), Error> {
     native.define_singleton_method("native_glyph_ids", function!(native_glyph_ids, 3))?;
     native.define_singleton_method("native_outline_hashes", function!(native_outline_hashes, 2))?;
     native.define_singleton_method("native_facts", function!(native_facts, 1))?;
-    native.define_singleton_method("native_instance_postscript_name", function!(native_instance_postscript_name, 3))?;
+    native.define_singleton_method(
+        "native_instance_postscript_name",
+        function!(native_instance_postscript_name, 3),
+    )?;
     native.define_singleton_method("native_selftest_panic", function!(native_selftest_panic, 0))?;
     native.define_singleton_method("native_selftest_block", function!(native_selftest_block, 1))?;
     Ok(())
