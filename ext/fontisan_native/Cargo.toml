@@ -10,11 +10,11 @@ description = "The :native tier of the fontisan gem: the fontisan-rs engine thro
 crate-type = ["cdylib"]
 
 [dependencies]
-# The fontisan crate is published (0.1.1, 2026-12-30); the gem still pins the
+# The fontisan crate is published (0.1.5, 2027-01-01); the gem still pins the
 # engine rev because build.rs embeds it as FONTISAN_ENGINE_REV. The rev must be
 # a commit on fontist/fontisan-rs; keep it equal to the rev in
 # ext/fontisan_cdylib/Cargo.toml.
-fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "ae085fdfd277acfabcf8e274b5b4fd1c5cd60d0c" }
+fontisan = { git = "https://github.com/fontist/fontisan-rs", rev = "c64d0b1eb64125789e21e965c9d2a98237be53a7" }
 magnus = "=0.9.5"
 # 0.9.127 is the version of the workspace-patched rb-sys git rev (abec4877),
 # which carries Ruby 4.1 support; crates.io's 0.9.130 predates it.
