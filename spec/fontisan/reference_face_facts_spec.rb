@@ -102,11 +102,15 @@ RSpec.describe "Reference.facts and Reference.instance_postscript_name" do
     expect(ractor.value).to eq(["রূপালী", 1794, [1374, -674]])
   end
 
-  it "records the Ruby tier for the new operations" do
+  it "records the tier that served the new operations" do
     Fontisan::Engine.reset!
+    facts_tier = Fontisan::Engine.resolve(:facts, source_sans_path)
     Fontisan::Reference.facts(source_sans_path)
-    expect(Fontisan::Engine.served_by(:facts)).to eq(:ruby)
-    Fontisan::Reference.instance_postscript_name(mona_path, coords: { "wght" => 550 })
-    expect(Fontisan::Engine.served_by(:instance_postscript_name)).to eq(:ruby)
+    expect(Fontisan::Engine.served_by(:facts)).to eq(facts_tier)
+
+    options = { coords: { "wght" => 550 } }
+    ps_tier = Fontisan::Engine.resolve(:instance_postscript_name, mona_path, options)
+    Fontisan::Reference.instance_postscript_name(mona_path, **options)
+    expect(Fontisan::Engine.served_by(:instance_postscript_name)).to eq(ps_tier)
   end
 end

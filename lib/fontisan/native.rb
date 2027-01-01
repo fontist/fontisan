@@ -33,7 +33,8 @@ module Fontisan
     # (`Subset::Builder.new(font, ...)`, `Variable::Instancer.new(font)`) are
     # not Reference operations, so they never reach a gate and stay on Ruby.
     OPERATIONS = %i[read audit audit_dir scan convert extract instance subset
-                    glyph_ids outline_hashes].freeze
+                    glyph_ids outline_hashes facts
+                    instance_postscript_name].freeze
 
     # Raised by the extension for an engine failure; `details` is
     # `[class name, message, [[cause class, cause message], ...], error kind]`;
@@ -103,6 +104,8 @@ module Fontisan
         when :outline_hashes then outline_hashes_options?(options, path)
         when :audit, :audit_dir then audit_options?(options)
         when :scan then options.empty?
+        when :facts then options.empty?
+        when :instance_postscript_name then psname_options?(options, path)
         else false
         end
       end
@@ -119,6 +122,8 @@ module Fontisan
         when :subset then subset(*, **)
         when :glyph_ids then glyph_ids(*, **)
         when :outline_hashes then outline_hashes(*, **)
+        when :facts then facts(*)
+        when :instance_postscript_name then instance_postscript_name(*, **)
         else raise Fontisan::Error, "native tier cannot serve #{operation}"
         end
       rescue Failure => e
@@ -241,6 +246,18 @@ module Fontisan
 
       def read(path, mode: :metadata, lazy: true)
         native_read(File.path(path), mode == :metadata, lazy)
+      end
+
+      # Per-face facts: the engine's canonical face-facts documents (the same
+      # schema as Reference.facts), sorted keys as the extension's rows are.
+      def facts(path)
+        native_facts(File.path(path))
+      end
+
+      # The TN 5902 instance PostScript name (nil for a static font).
+      def instance_postscript_name(path, coords: {}, index: 0)
+        values = coords.to_h { |tag, value| [tag.to_s, Float(value)] }
+        native_instance_postscript_name(File.path(path), index, values.to_a)
       end
 
       def audit(path, validate: false)

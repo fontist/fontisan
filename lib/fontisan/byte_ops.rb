@@ -148,6 +148,30 @@ module Fontisan
       Array(options[:unicodes]).all? { |cp| cp.is_a?(Integer) && cp.between?(0, MAX_CODEPOINT) }
     end
 
+    # The instance PostScript name op: an optional `coords` hash (4-byte axis
+    # tags, exact 16.16 Fixed values) and an optional u32 face `index`. A
+    # coordinate that is not an exact 16.16 value would be rounded on the wire,
+    # so it stays with Ruby, like the instance op's fixed_coordinates?.
+    def psname_options?(options, path)
+      return false unless options.keys.all? { |key| %i[coords index].include?(key) }
+      return false unless path.is_a?(String) && File.file?(path)
+
+      index = options.fetch(:index, 0)
+      return false unless index.is_a?(Integer) && index.between?(0, MAX_FONT_INDEX)
+
+      coords = options.fetch(:coords, {})
+      return false unless coords.is_a?(Hash)
+
+      coords.all? { |tag, value| tag.to_s.b.bytesize == 4 && fixed_unit?(value) }
+    end
+
+    def fixed_unit?(value)
+      scaled = Float(value) * 65_536
+      scaled.finite? && scaled.abs < 2**31 && scaled == scaled.round
+    rescue ArgumentError, TypeError
+      false
+    end
+
     # One Integer face index on any detected input; Type 1 included (its
     # surface serves through the engine, #192 gap 4).
     def outline_hashes_options?(options, path)
