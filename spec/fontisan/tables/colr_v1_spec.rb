@@ -1383,4 +1383,127 @@ RSpec.describe Fontisan::Tables::Colr do
       expect(Fontisan::Tables::Cpal::FOREGROUND_PALETTE_INDEX).to eq(0xFFFF)
     end
   end
+
+  describe "paint_for_layer and validate_references" do
+    def raw_base_glyph_list(records)
+      header_size = 4 + (records.length * 6)
+      bgl = [records.length].pack("N")
+      offsets = []
+      cursor = header_size
+      records.map(&:last).each do |paint|
+        offsets << cursor
+        cursor += paint.bytesize
+      end
+      records.each_with_index do |(glyph_id, _), i|
+        bgl << [glyph_id].pack("n") << [offsets[i]].pack("N")
+      end
+      bgl << records.map(&:last).join
+      bgl
+    end
+
+    it "resolves a LayerList entry on demand" do
+      colr = parse_v1(
+        build_colr(
+          glyph_paints: [[1, paint_colr_layers(num_layers: 2)]],
+          layers: [paint_solid(palette_index: 0),
+                   paint_glyph(glyph_id: 5,
+                               child: paint_solid(palette_index: 2))],
+        ).data,
+      )
+      layer = colr.paint_for_layer(0)
+      expect(layer).to be_a(described_class::PaintSolid)
+      expect(layer.palette_index).to eq(0)
+      expect(colr.paint_for_layer(1)).to be_a(described_class::PaintGlyph)
+      expect(colr.paint_for_layer(2)).to be_nil
+      expect(colr.paint_for_layer(-1)).to be_nil
+    end
+
+    it "reports out-of-range glyph/palette references and unsorted records" do
+      paint5 = paint_glyph(glyph_id: 9,
+                           child: paint_solid(palette_index: 7))
+      paint3 = paint_solid(palette_index: 1)
+      bgl = raw_base_glyph_list([[5, paint5], [3, paint3]])
+      colr = parse_v1(build_colr(glyph_paints: bgl).data)
+
+      issues = colr.validate_references(num_glyphs: 8, palette_entries: 4)
+      locations = issues.map { |i| i[:location] }
+      expect(locations).to include("colr.order", "colr.glyph_id",
+                                   "colr.palette_index")
+      expect(issues.map { |i| i[:message] }).to include(
+        a_string_including("glyph 9 >= numGlyphs 8"),
+        a_string_including("palette index 7 >= numPaletteEntries 4"),
+      )
+      expect(colr.validate_references(num_glyphs: 10, palette_entries: 8)
+        .map { |i| i[:location] }).to eq(["colr.order"])
+      expect(colr.validate_references(num_glyphs: 10, palette_entries: nil)
+        .map { |i| i[:location] }).not_to include("colr.palette_index")
+    end
+
+    it "allows the foreground palette index 0xFFFF" do
+      colr = parse_v1(
+        build_colr(
+          glyph_paints: [[1, paint_solid(palette_index: 0xFFFF)]],
+        ).data,
+      )
+      expect(colr.validate_references(num_glyphs: 2, palette_entries: 1))
+        .to be_empty
+    end
+
+    it "reports varIndexBase sequences that overflow u32" do
+      paint = paint_transform(
+        child: paint_solid,
+        transform: affine(var_index_base: 0xFFFF_FFFE),
+        var: true,
+      )
+      colr = parse_v1(build_colr(glyph_paints: [[1, paint]]).data)
+      issues = colr.validate_references(num_glyphs: 10, palette_entries: 4)
+      expect(issues.map { |i| i[:location] }).to include("colr.var_index")
+      expect(issues.map { |i| i[:message] }).to include(
+        a_string_including("varIndexBase 4294967294 + 6 overflows u32"),
+      )
+    end
+
+    it "reports overlapping clip records" do
+      colr = parse_v1(
+        build_colr(
+          glyph_paints: [[1, paint_solid]],
+          clips: [
+            { start: 1, end: 3, box: clip_box(format: 1) },
+            { start: 2, end: 5, box: clip_box(format: 1) },
+          ],
+        ).data,
+      )
+      issues = colr.validate_references(num_glyphs: 10, palette_entries: 4)
+      expect(issues.map { |i| i[:location] }).to include("colr.clip")
+      expect(issues.map { |i| i[:message] }).to include(
+        a_string_including("overlaps the previous range 1..3"),
+      )
+    end
+
+    it "rejects a reversed clip range at parse time" do
+      expect do
+        parse_v1(
+          build_colr(
+            glyph_paints: [[1, paint_solid]],
+            clips: [{ start: 9, end: 8, box: clip_box(format: 1) }],
+          ).data,
+        )
+      end.to raise_error(Fontisan::CorruptedTableError,
+                         /Invalid ClipRecord glyph range: 9\.\.8/)
+    end
+
+    it "reports a base glyph layer range past the layer records" do
+      colr = parse_v1(
+        build_colr(
+          v0_base_glyphs: [[1, 0, 2]],
+          v0_layers: [[5, 1]],
+        ).data,
+      )
+      issues = colr.validate_references(num_glyphs: 10, palette_entries: 4)
+      expect(issues.map { |i| i[:location] }).to include("colr.paint")
+      expect(issues.map { |i| i[:message] }).to include(
+        a_string_including("layer range 0..2 exceeds 1 layer records"),
+      )
+    end
+  end
 end

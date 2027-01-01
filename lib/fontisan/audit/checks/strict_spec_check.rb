@@ -15,8 +15,9 @@ module Fontisan
       #   - checksums: per-table directory checksums and
       #     head.checkSumAdjustment against the whole-font checksum
       #   - glyph-indexed tables: loca monotonicity/bounds, composite glyph
-      #     component GIDs, cmap glyph IDs, hmtx/metrics consistency and
-      #     GSUB/GPOS/GDEF offsets
+      #     component GIDs, cmap glyph IDs, hmtx/metrics consistency,
+      #     GSUB/GPOS/GDEF offsets and COLR structure/references (glyph IDs,
+      #     palette indices, varIndexBase sequences, clip ranges)
       #
       # Malformed tables never raise out of the check: each rule catches parse
       # failures and reports a structured issue instead.
@@ -130,6 +131,7 @@ module Fontisan
           safe("cmap.glyph_id") { validate_cmap }
           safe("hmtx.metric_count") { validate_hmtx_metrics }
           safe("layout.offset") { validate_layout }
+          safe("colr.paint") { validate_colr }
           @issues
         end
 
@@ -1041,6 +1043,46 @@ module Fontisan
                "hmtx table is #{hmtx.bytesize} byte(s) but " \
                "hhea.numberOfHMetrics=#{metrics} and maxp.numGlyphs=" \
                "#{num_glyphs} require #{expected}")
+        end
+
+        # ---------- COLR / CPAL references ----------
+
+        # COLR structure and references: glyph IDs below maxp.numGlyphs,
+        # palette indices below CPAL.numPaletteEntries (0xFFFF is the text
+        # foreground colour), paint graphs and LayerList entries that resolve,
+        # varIndexBase sequences that do not overflow, sorted base glyph /
+        # clip records and non-overlapping clip ranges.
+        def validate_colr
+          return unless @font.has_table?("COLR")
+
+          colr = load_colr_table
+          return unless colr
+
+          num_glyphs = maxp_num_glyphs || 0xFFFF_FFFF
+          palette_entries = colr_palette_entries
+          colr.validate_references(num_glyphs: num_glyphs,
+                                   palette_entries: palette_entries)
+            .each { |issue| emit(issue[:location], issue[:message]) }
+        end
+
+        # @return [Tables::Colr, nil] nil (with an issue emitted) when the
+        #   COLR table cannot be parsed
+        def load_colr_table
+          @font.table("COLR")
+        rescue StandardError => e
+          emit("colr.paint",
+               "COLR table could not be parsed: #{e.class}: #{e.message}")
+          nil
+        end
+
+        def colr_palette_entries
+          return nil unless @font.has_table?("CPAL")
+
+          @font.table("CPAL").num_palette_entries
+        rescue StandardError => e
+          emit("colr.palette_index",
+               "CPAL table could not be parsed: #{e.class}: #{e.message}")
+          nil
         end
 
         # ---------- GSUB / GPOS / GDEF ----------

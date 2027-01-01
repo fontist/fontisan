@@ -281,4 +281,67 @@ RSpec.describe Fontisan::Audit::Checks::StrictSpecCheck do
       expect(issues.map(&:severity)).not_to include("fatal")
     end
   end
+
+  describe "COLR rules" do
+    def offset24(value)
+      [(value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF].pack("C3")
+    end
+
+    # COLR v1: glyph 1 -> PaintGlyph(glyph_id) over PaintSolid(palette_index).
+    def colr_v1_bytes(glyph_id:, palette_index:)
+      header = [1, 0, 0, 0, 0, 34, 0, 0, 0, 0].pack("nnNNnN5")
+      bgl = [1].pack("N") + [1].pack("n") + [10].pack("N")
+      paint = [10].pack("C") + offset24(6) + [glyph_id].pack("n") +
+        [2].pack("C") + [palette_index].pack("n") + [0x4000].pack("s>")
+      header + bgl + paint
+    end
+
+    def cpal_bytes(num_entries: 2)
+      records = Array.new(num_entries) { |i| [i * 30, 0, 0, 255].pack("C4") }
+        .join
+      [0, num_entries, 1, num_entries, 14].pack("nnnnN") +
+        [0].pack("n") + records
+    end
+
+    def font_with_tables(extra)
+      base = Fontisan::FontLoader.load(ttf_path).table_data.dup
+      extra.each { |tag, bytes| base[tag] = bytes }
+      Fontisan::FontWriter.write_font(base)
+    end
+
+    it "reports COLR glyph and palette references out of range" do
+      bytes = font_with_tables(
+        "COLR" => colr_v1_bytes(glyph_id: 9, palette_index: 3),
+        "CPAL" => cpal_bytes(num_entries: 2),
+      )
+      issues = strict_issues_for(bytes)
+      expect(locations(issues)).to include("colr.glyph_id",
+                                           "colr.palette_index")
+      messages = issues.map(&:message)
+      expect(messages).to include(
+        a_string_including("glyph 9 >= numGlyphs 6"),
+        a_string_including("palette index 3 >= numPaletteEntries 2"),
+      )
+      expect(issues.select { |i| i.location.start_with?("colr.") }
+        .map(&:category)).to all(eq("strict_spec"))
+    end
+
+    it "accepts COLR references that are in range" do
+      bytes = font_with_tables(
+        "COLR" => colr_v1_bytes(glyph_id: 5, palette_index: 1),
+        "CPAL" => cpal_bytes(num_entries: 2),
+      )
+      issues = strict_issues_for(bytes)
+      expect(locations(issues).grep(/\Acolr\./)).to be_empty
+    end
+
+    it "skips palette checks without a CPAL table" do
+      bytes = font_with_tables(
+        "COLR" => colr_v1_bytes(glyph_id: 9, palette_index: 3),
+      )
+      issues = strict_issues_for(bytes)
+      expect(locations(issues)).to include("colr.glyph_id")
+      expect(locations(issues)).not_to include("colr.palette_index")
+    end
+  end
 end
