@@ -1,4 +1,4 @@
-# Fontisan SOTA audit — improvements list
+# Fontisan quality audit — improvements list
 
 Review rounds: 6 of 6 (complete — written once, then re-audited and rewritten five
 times).
@@ -8,7 +8,7 @@ and the sibling faces (fontisan-python, fontist-py, fontist-ts). Evidence: repo 
 main `5e64704`, GitHub issues, CI runs, docs build (`astro build`: 103 pages, 0 broken
 internal/sidebar links).
 
-## P0 — blocking SOTA parity / correctness
+## P0 — blocking parity / correctness
 
 1. **Fontspector parity programme (#247)** — 188 open parity issues remain (9 closed of
    197): ~87 `googlefonts/*` checks, ~101 universal/opentype checks. The `fontspector`
