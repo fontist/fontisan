@@ -7,11 +7,7 @@ module Fontisan
       #
       # Fontspector runs this check over a collection of sibling font files; the
       # per-font audit has no collection context, so it skips (emits no issues).
-      class GooglefontsFamilyTnumHorizontalMetricsCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsFamilyTnumHorizontalMetricsCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/family/tnum_horizontal_metrics"
         end

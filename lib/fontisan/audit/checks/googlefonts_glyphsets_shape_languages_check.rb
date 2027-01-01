@@ -8,11 +8,7 @@ module Fontisan
       # the per-font fontisan audit does not carry, so no issues are reported.
       #
       # Port of Fontspector's `googlefonts/glyphsets/shape_languages` check.
-      class GooglefontsGlyphsetsShapeLanguagesCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsGlyphsetsShapeLanguagesCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/glyphsets/shape_languages"
         end

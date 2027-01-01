@@ -28,7 +28,7 @@ Run `fontisan validate --list` for the full list. The main profiles are:
 | `production` | 42 | full | Comprehensive production quality |
 | `web` | 26 | full | Web embedding readiness (web-font requirements + `ots_compatibility`, `woff2_validation`) |
 | `spec_compliance` | 42 | full | Full OpenType specification compliance |
-| `fontspector` | 41 | full | The Fontspector universal checks |
+| `fontspector` | 229 | full | Fontspector parity checks: upstream universal + OpenType + Google Fonts union (153 implemented, 76 context-skipped) |
 
 The remaining profiles are `basic`, `font_book`, `opentype`, `web_font`,
 `audit_default`, and the audit sub-profiles `structural`, `ots`, `layout`,

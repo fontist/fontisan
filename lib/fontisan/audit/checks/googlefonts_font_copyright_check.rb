@@ -7,11 +7,7 @@ module Fontisan
       #
       # Fontspector runs this check over a collection of sibling font files; the
       # per-font audit has no collection context, so it skips (emits no issues).
-      class GooglefontsFontCopyrightCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsFontCopyrightCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/font_copyright"
         end

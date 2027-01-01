@@ -8,11 +8,7 @@ module Fontisan
       # font's vertical metrics against the family's Regular style fetched
       # from the Google Fonts API. The fontisan audit is offline and per-font,
       # with no remote history context, so the check skips without issues.
-      class GooglefontsVerticalMetricsRegressionsCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsVerticalMetricsRegressionsCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/vertical_metrics_regressions"
         end

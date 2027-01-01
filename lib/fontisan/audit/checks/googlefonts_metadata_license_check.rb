@@ -7,11 +7,7 @@ module Fontisan
       #
       # Fontspector runs this check over a collection of sibling font files; the
       # per-font audit has no collection context, so it skips (emits no issues).
-      class GooglefontsMetadataLicenseCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsMetadataLicenseCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/metadata/license"
         end

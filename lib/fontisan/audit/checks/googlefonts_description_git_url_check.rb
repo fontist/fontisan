@@ -8,11 +8,7 @@ module Fontisan
       # Fontspector applies this check to DESC side-car files in a
       # collection; the per-font audit has no such file context, so it skips
       # (emits no issues).
-      class GooglefontsDescriptionGitUrlCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsDescriptionGitUrlCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/description/git_url"
         end

@@ -8,11 +8,7 @@ module Fontisan
       # Fontspector applies this check to LICENSE side-car files in a
       # collection; the per-font audit has no such file context, so it skips
       # (emits no issues).
-      class GooglefontsLicenseOflCopyrightCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsLicenseOflCopyrightCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/license/OFL_copyright"
         end

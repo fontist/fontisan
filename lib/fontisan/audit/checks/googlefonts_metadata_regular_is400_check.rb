@@ -7,11 +7,7 @@ module Fontisan
       #
       # Fontspector runs this check over a collection of sibling font files; the
       # per-font audit has no collection context, so it skips (emits no issues).
-      class GooglefontsMetadataRegularIs400Check < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsMetadataRegularIs400Check < ContextSkippedCheck
         def self.code
           :"googlefonts/metadata/regular_is_400"
         end

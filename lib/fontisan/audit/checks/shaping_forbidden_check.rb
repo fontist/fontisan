@@ -9,11 +9,7 @@ module Fontisan
       # reported.
       #
       # Port of Fontspector's `shaping/forbidden` check.
-      class ShapingForbiddenCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class ShapingForbiddenCheck < ContextSkippedCheck
         def self.code
           :"shaping/forbidden"
         end

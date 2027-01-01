@@ -8,11 +8,7 @@ module Fontisan
       # Fontspector applies this check to MDPB side-car files in a
       # collection; the per-font audit has no such file context, so it skips
       # (emits no issues).
-      class GooglefontsMetadataFamilyDirectoryNameCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsMetadataFamilyDirectoryNameCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/metadata/family_directory_name"
         end

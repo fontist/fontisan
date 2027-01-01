@@ -31,7 +31,8 @@ adds on top of its imports.
 | `basic` | — | 10 | metadata | Essential identity and structural checks |
 | `default` | `basic`, `audit_default` | 31 | full | Default: basic model requirements + the 21 default audit checks |
 | `font_book` | `basic` | 34 | full | Font Book installation checks |
-| `fontspector` | — | 41 | full | The Fontspector universal checks |
+| `fontspector` | — | 229 | full | Fontspector parity checks: upstream universal + OpenType + Google Fonts union (153 implemented, 76 context-skipped) |
+| `hint_bytecode` | — | 1 | full | Bounded TrueType bytecode and CFF hint validation |
 | `hinting` | — | 1 | full | Hinting audit check |
 | `indexability` | `basic` | 10 | metadata | Fast validation for font discovery and indexing |
 | `layout` | — | 4 | full | Layout audit checks |
@@ -41,6 +42,7 @@ adds on top of its imports.
 | `production` | `opentype` | 42 | full | Comprehensive quality checks |
 | `spec` | — | 12 | full | OpenType specification audit checks |
 | `spec_compliance` | `opentype` | 42 | full | Full OpenType spec compliance |
+| `strict` | — | 1 | full | Strict OpenType specification compliance checks |
 | `structural` | — | 3 | full | Structural audit checks |
 | `usability` | `font_book` | 34 | full | Basic usability for installation |
 | `variable` | — | 1 | full | Variable font audit check |
@@ -60,8 +62,16 @@ descriptions.
 | Release / production quality | `production` |
 | Web embedding (`ots_compatibility`, `woff2_validation`) | `web` |
 | Full OpenType spec compliance | `spec_compliance` |
-| Fontspector universal checks | `fontspector` |
+| Fontspector parity checks | `fontspector` |
 | A focused audit subset | `structural`, `ots`, `layout`, `variable`, `hinting`, `spec`, `per_table` |
+
+The `fontspector` profile carries the 229-check union of upstream
+Fontspector's `opentype` (52), `universal` (130, including `opentype`) and
+`googlefonts` additions (99): 153 checks are implemented in both engines and
+76 are deliberate per-font context skips (sibling fonts, side-car files, file
+paths, network, project configuration, external shaping/interpolation). See
+[Validation Overview](/guide/validation/) and `docs/VALIDATION.adoc` for the
+upstream comparison.
 
 ## Adding a profile
 

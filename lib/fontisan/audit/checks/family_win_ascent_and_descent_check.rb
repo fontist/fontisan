@@ -7,11 +7,7 @@ module Fontisan
       #
       # Fontspector runs this check over a collection of sibling font files; the
       # per-font audit has no collection context, so it skips (emits no issues).
-      class FamilyWinAscentAndDescentCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class FamilyWinAscentAndDescentCheck < ContextSkippedCheck
         def self.code
           :"family/win_ascent_and_descent"
         end

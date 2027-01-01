@@ -228,7 +228,7 @@ full reference.
 
 | `fontTools.fontBuilder` (validation hooks)
 | `Fontisan::Validation::Runner` (unified profiles)
-| 19 YAML profiles (default, production, web, fontspector,
+| 21 YAML profiles (default, production, web, fontspector,
   spec_compliance, ...) built from 17 requirement types; the Ruby,
   native and FFI tiers serve the same profiles.
 

@@ -9,11 +9,7 @@ module Fontisan
       # engine loads fonts from bytes), so no issues are reported.
       #
       # Port of Fontspector's `googlefonts/canonical_filename` check.
-      class GooglefontsCanonicalFilenameCheck < Check
-        def self.call(_font)
-          []
-        end
-
+      class GooglefontsCanonicalFilenameCheck < ContextSkippedCheck
         def self.code
           :"googlefonts/canonical_filename"
         end
