@@ -452,7 +452,7 @@ jobs:
       - name: Install the platform gem and run the corpus
         run: |
           docker run --rm -v "$PWD:/w:ro" ruby:4.1-alpine sh -ec '
-            apk add --no-cache build-base git
+            apk add --no-cache build-base git linux-headers
             gem install --no-document /w/pkg/fontisan-*.gem
             cd /tmp
             ruby /w/scripts/tier_smoke.rb native /w/corpus

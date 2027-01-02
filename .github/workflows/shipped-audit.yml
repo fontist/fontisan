@@ -90,7 +90,7 @@ jobs:
         shell: bash
         run: |
           docker run --rm -v "$PWD:/w:ro" ruby:4.1-alpine sh -ec '
-            apk add --no-cache build-base git
+            apk add --no-cache build-base git linux-headers
             # ruby:4.1-alpine resolves the gnu gem on musl — and even
             # --platform only widens the acceptable set rather than
             # excluding the local match — so the cell fetches the
