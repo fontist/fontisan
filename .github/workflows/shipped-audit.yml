@@ -43,7 +43,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - name: Fetch ci-tier corpus (sha256 verified)
         shell: bash
@@ -89,9 +89,9 @@ jobs:
       - name: Install the published gem and run the corpus (Alpine)
         shell: bash
         run: |
-          docker run --rm -v "$PWD:/w:ro" ruby:3.4-alpine sh -ec '
+          docker run --rm -v "$PWD:/w:ro" ruby:4.1-alpine sh -ec '
             apk add --no-cache build-base git
-            # ruby:3.4-alpine resolves the gnu gem on musl — and even
+            # ruby:4.1-alpine resolves the gnu gem on musl — and even
             # --platform only widens the acceptable set rather than
             # excluding the local match — so the cell fetches the
             # published musl file from rubygems by exact platform and

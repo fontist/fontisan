@@ -117,7 +117,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
 
       # The dock's `bundle install` resolves the runtime dependencies in
@@ -245,7 +245,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -282,7 +282,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -354,7 +354,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
 
       - uses: actions/download-artifact@v4
@@ -437,7 +437,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/download-artifact@v4
         with:
@@ -451,7 +451,7 @@ jobs:
       # Alpine: the C compiler is for the brotli dependency only, not Rust.
       - name: Install the platform gem and run the corpus
         run: |
-          docker run --rm -v "$PWD:/w:ro" ruby:3.4-alpine sh -ec '
+          docker run --rm -v "$PWD:/w:ro" ruby:4.1-alpine sh -ec '
             apk add --no-cache build-base git
             gem install --no-document /w/pkg/fontisan-*.gem
             cd /tmp
@@ -471,7 +471,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - name: Remove Rust and prove it is gone
         run: |
@@ -507,7 +507,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - run: gem build fontisan.gemspec
 
@@ -529,7 +529,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - name: Build lib-only platform stub
         run: |

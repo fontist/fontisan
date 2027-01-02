@@ -40,7 +40,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
       - run: gem build fontisan.gemspec -o fontisan-source.gem
       - uses: actions/upload-artifact@v4
         with:
@@ -81,7 +81,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
 
       - uses: actions/setup-python@v5
         with:

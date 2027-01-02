@@ -58,7 +58,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
 
       - name: Fetch ci-tier corpus
@@ -111,7 +111,7 @@ jobs:
 
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.4"
+          ruby-version: "4.1"
           bundler-cache: true
 
       - uses: dtolnay/rust-toolchain@stable
@@ -187,7 +187,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/w" -w /w \
             -e RUSTFLAGS="-C target-feature=-crt-static" \
-            ruby:3.4-alpine sh -ec '
+            ruby:4.1-alpine sh -ec '
               # time: GNU time for /usr/bin/time -v (busybox has no -v), the RSS floor needs it.
               apk add --no-cache build-base git make bash time rust cargo clang-dev linux-headers openssl-dev yaml-dev
               bundle install --jobs 4
