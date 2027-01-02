@@ -28,6 +28,12 @@ module CorpusGoldens
   MALFORMED = /\Amalformed-/
   VARIANTS = [[:metadata, true], [:metadata, false], [:full, true], [:full, false]].freeze
   SCHEMA = 1
+  # Fontspector outline checks list every affected glyph with full segment
+  # geometry; on the large CJK fonts one message can exceed a megabyte and the
+  # golden would pass GitHub's 100 MB blob limit. Keep a deterministic prefix
+  # plus a SHA-256 of the full message so the large-tier goldens stay small
+  # while still pinning the exact diagnostic text.
+  LARGE_MESSAGE_LIMIT = 4096
 
   # TRIAGE.md ids of Ruby results that are kept as the reference (the golden
   # keeps Ruby's output and Rust reproduces it). Keyed by manifest id; "*"
@@ -144,7 +150,38 @@ module CorpusGoldens
       "audit" => audit_variants(path),
     }
     doc["known_reference_bug"] = reference_bugs(entry["id"], doc["audit"])
+    if tier == "large"
+      doc = Fontisan::Reference.normalize(doc)
+      doc["audit"] = compact_large_messages(doc["audit"])
+    end
     Fontisan::Reference.canonical_json(doc)
+  end
+
+  # Summarise over-long audit messages in the large-tier goldens (see
+  # LARGE_MESSAGE_LIMIT): a deterministic prefix plus a digest of the full
+  # message, applied recursively to every `message` string.
+  def compact_large_messages(value)
+    case value
+    when Hash
+      value.each_with_object({}) do |(key, item), out|
+        out[key] = if key == "message" && item.is_a?(String) &&
+          item.length > LARGE_MESSAGE_LIMIT
+                     compact_message(item)
+                   else
+                     compact_large_messages(item)
+                   end
+      end
+    when Array
+      value.map { |item| compact_large_messages(item) }
+    else
+      value
+    end
+  end
+
+  def compact_message(message)
+    digest = Digest::SHA256.hexdigest(message)
+    "#{message[0, LARGE_MESSAGE_LIMIT]}\n" \
+      "...[truncated #{message.length} chars; sha256=#{digest}]"
   end
 
   # Cases that hit the audit's error-swallowing paths on purpose, so a native
