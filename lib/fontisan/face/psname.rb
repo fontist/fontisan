@@ -114,7 +114,7 @@ module Fontisan
       # The value of +axis+ at +coords+ (its default when absent), inside the
       # axis. Compared, not clamped -- `fvar` is font data, and an f32 `clamp`
       # panics on a range whose minimum is past its maximum.
-      # rubocop:disable Style/ComparableClamp
+      # rubocop:disable-next Style/ComparableClamp
       def effective(axis, coords)
         tag = axis_tag(axis)
         default = fixed_to_f32(axis.default_value_raw)
@@ -127,7 +127,6 @@ module Fontisan
 
         asked
       end
-      # rubocop:enable Style/ComparableClamp
 
       # A user coordinate as `fvar`'s 16.16 fixed point (saturating as Rust's
       # `as i32`).

@@ -20,9 +20,8 @@ module Fontisan
       CLASSES = %w[serif slab_serif sans_serif script monospaced decorative symbol other].freeze
 
       # A face's format, class and PANOSE numbers.
-      # rubocop:disable Lint/StructNewOverride -- `class` is the JSON field name.
+      # rubocop:disable-next Lint/StructNewOverride -- `class` is the JSON field name.
       Info = Struct.new(:format, :class, :panose, keyword_init: true)
-      # rubocop:enable Lint/StructNewOverride
 
       module_function
 

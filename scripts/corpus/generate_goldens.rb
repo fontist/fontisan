@@ -164,12 +164,9 @@ module CorpusGoldens
     case value
     when Hash
       value.each_with_object({}) do |(key, item), out|
-        out[key] = if key == "message" && item.is_a?(String) &&
+        long_message = key == "message" && item.is_a?(String) &&
           item.length > LARGE_MESSAGE_LIMIT
-                     compact_message(item)
-                   else
-                     compact_large_messages(item)
-                   end
+        out[key] = long_message ? compact_message(item) : compact_large_messages(item)
       end
     when Array
       value.map { |item| compact_large_messages(item) }

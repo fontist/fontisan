@@ -29,7 +29,7 @@ module Fontisan
       # read-fonts 0.46 carries it (`tables/name/language.rs`, borrowed from
       # Skia; MIT OR Apache-2.0). Macintosh ids are <= 151, Windows ids >=
       # 0x0401; the two ranges do not overlap.
-      # rubocop:disable Metrics/CollectionLiteralLength
+      # rubocop:disable-next Metrics/CollectionLiteralLength
       LANGUAGE_ID_TO_BCP47 = {
         0 => "en",
         1 => "fr",
@@ -362,7 +362,6 @@ module Fontisan
         0x500a => "es-PR",
         0x540a => "es-US",
       }.freeze
-      # rubocop:enable Metrics/CollectionLiteralLength
 
       module_function
 
